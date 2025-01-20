@@ -4,4 +4,4 @@ stages:
 compile: 
   stage: compile
   script:
-    - make
+    - scala compile .
