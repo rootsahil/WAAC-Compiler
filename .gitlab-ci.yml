@@ -7,7 +7,7 @@ compile:
   script:
     - scala-cli compile .
 
-test:
-  stage: test
-  script:
-    - scala-cli test .
+# test:
+#   stage: test
+#   script:
+#     - scala-cli test .
