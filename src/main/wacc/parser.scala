@@ -12,9 +12,11 @@ object parser {
     
     private val add = (x: BigInt, y: BigInt) => x + y
     private val sub = (x: BigInt, y: BigInt) => x - y
+    private val mul = (x: BigInt, y: BigInt) => x * y
+    private val div = (x: BigInt, y: BigInt) => x / y
 
     private lazy val expr: Parsley[BigInt] =
         chain.left1(integer | "(" ~> expr <~ ")")(
-            ("+" as add) | ("-" as sub)
+            ("+" as add) | ("-" as sub) | ("*" as mul) | ("/" as div)
         )
 }
