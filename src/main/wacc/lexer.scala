@@ -1,7 +1,7 @@
 package wacc
 
 import parsley.Parsley
-import parsley.token.Lexer
+import parsley.token.{Lexer, Basic}
 import parsley.token.descriptions.*
 
 object lexer {
@@ -40,15 +40,25 @@ object lexer {
                 "fst", "snd")
         ),
         numericDesc = NumericDesc.plain.copy(
-            decimalBase = Base.Decimal,          
-            hexadecimalBase = Base.NotSupported, 
-            octalBase = Base.NotSupported,     
-            binaryBase = Base.NotSupported,      
+            integerNumbersCanBeBinary = false,
+            integerNumbersCanBeHexadecimal = false, 
+            integerNumbersCanBeOctal = false,
+            realNumbersCanBeBinary = false,
+            realNumbersCanBeHexadecimal = false,
+            realNumbersCanBeOctal = false,
+            binaryLeads = Set.empty, 
+            hexadecimalLeads = Set.empty,
+            octalLeads = Set.empty, 
             leadingZerosAllowed = false,         
-            positiveSign = PlusSignPresence.Optional, 
-            literalBreakChar = BreakCharDesc.NotSupported, 
-            floatingPoint = FloatingPointDesc.Disabled 
-        )
+            decimalExponentDesc = ExponentDesc.NoExponents,
+            hexadecimalExponentDesc = ExponentDesc.NoExponents,
+            octalExponentDesc = ExponentDesc.NoExponents,
+            binaryExponentDesc = ExponentDesc.NoExponents,
+            leadingDotAllowed = false, 
+            trailingDotAllowed = false,
+            positiveSign = PlusSignPresence.Optional,
+            literalBreakChar = BreakCharDesc.NoBreakChar
+        ),
 
         // textDesc = TextDesc.plain.copy(
         //     escapeSequences = EscapeDesc.plain
