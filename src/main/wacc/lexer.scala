@@ -1,7 +1,7 @@
 package wacc
 
 import parsley.Parsley
-import parsley.token.{Lexer, Basic}
+import parsley.token.{Lexer, Basic, Unicode}
 import parsley.token.descriptions.*
 
 object lexer {
@@ -60,9 +60,25 @@ object lexer {
             literalBreakChar = BreakCharDesc.NoBreakChar
         ),
 
-        // textDesc = TextDesc.plain.copy(
-        //     escapeSequences = EscapeDesc.plain
-        // ),
+        textDesc =  TextDesc.plain.copy(
+        escapeSequences =EscapeDesc.plain.copy(
+            escBegin = '\\', 
+            literals = Set('"', '\'', '\\'), 
+            mapping = Map(
+                "0" -> 0x00, 
+                "b" -> 0x08, 
+                "t" -> 0x09, 
+                "n" -> 0x0A, 
+                "f" -> 0x0C, 
+                "r" -> 0x0D),
+            ),         
+        characterLiteralEnd = '\'',              
+        stringEnds = Set("\"" -> "\""),           
+        graphicCharacter = Unicode( c =>
+            c >= ' ' && c != '"' && c != '\'' && c != '\\'
+        )
+        ),
+
         spaceDesc = SpaceDesc.plain.copy(
             lineCommentStart = "#", 
             lineCommentAllowsEOF = true 
@@ -70,7 +86,51 @@ object lexer {
     )
     private val lexer = Lexer(desc)
 
-    val integer = lexer.lexeme.integer.decimal
     val implicits = lexer.lexeme.symbol.implicits
+
+     // Numbers
+    val integer = lexer.lexeme.integer.decimal
+
+    // Keywords
+    val begin = lexer.lexeme.symbol("begin")
+    val end = lexer.lexeme.symbol("end")
+    val is = lexer.lexeme.symbol("is")
+    val skip = lexer.lexeme.symbol("skip")
+    val read = lexer.lexeme.symbol("read")
+    val free = lexer.lexeme.symbol("free")
+    val returnKW = lexer.lexeme.symbol("return")
+    val exit = lexer.lexeme.symbol("exit")
+    val print = lexer.lexeme.symbol("print")
+    val println = lexer.lexeme.symbol("println")
+    val ifKW = lexer.lexeme.symbol("if")
+    val thenKW = lexer.lexeme.symbol("then")
+    val elseKW = lexer.lexeme.symbol("else")
+    val fi = lexer.lexeme.symbol("fi")
+    val whileKW = lexer.lexeme.symbol("while")
+    val doKW = lexer.lexeme.symbol("do")
+    val done = lexer.lexeme.symbol("done")
+    val call = lexer.lexeme.symbol("call")
+    val newpair = lexer.lexeme.symbol("newpair")
+    val nullLiteral = lexer.lexeme.symbol("null")
+
+    // Operators
+    val assign = lexer.lexeme.symbol("=")
+    val plus = lexer.lexeme.symbol("+")
+    val minus = lexer.lexeme.symbol("-")
+    val greaterThan = lexer.lexeme.symbol(">")
+
+    // Identifiers
+    val identifier = lexer.lexeme.names.identifier
+
+    // Literals
+    val booleanLiteral = lexer.lexeme.symbol("true") <|> 
+        lexer.lexeme.symbol("false")
+    val characterLiteral = lexer.lexeme.character
+    val stringLiteral = lexer.lexeme.string
+
+    // Whitespace and Comments
+    // val whitespace = lexer.space
+    // val comment = lexer.space.comment.many.void
+
     def fully[A](p: Parsley[A]): Parsley[A] = lexer.fully(p)
 }
