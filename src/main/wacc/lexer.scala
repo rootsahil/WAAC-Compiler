@@ -117,8 +117,43 @@ object lexer {
     val assign = lexer.lexeme.symbol("=")
     val plus = lexer.lexeme.symbol("+")
     val minus = lexer.lexeme.symbol("-")
+    val multiply = lexer.lexeme.symbol("*")
+    val divide = lexer.lexeme.symbol("/")
+    val modulo = lexer.lexeme.symbol("%")
     val greaterThan = lexer.lexeme.symbol(">")
+    val greaterThanOrEqual = lexer.lexeme.symbol(">=")
+    val lessThan = lexer.lexeme.symbol("<")
+    val lessThanOrEqual = lexer.lexeme.symbol("<=")
+    val equals = lexer.lexeme.symbol("==")
+    val notEquals = lexer.lexeme.symbol("!=")
+    val and = lexer.lexeme.symbol("&&")
+    val or = lexer.lexeme.symbol("||")
+    val not = lexer.lexeme.symbol("!")
 
+    // Pair element accessors
+    val fst = lexer.lexeme.symbol("fst")
+    val snd = lexer.lexeme.symbol("snd")
+
+    // Brackets and delimiters
+    val leftParen = lexer.lexeme.symbol("(")
+    val rightParen = lexer.lexeme.symbol(")")
+    val leftSquareBracket = lexer.lexeme.symbol("[")
+    val rightSquareBracket = lexer.lexeme.symbol("]")
+    val comma = lexer.lexeme.symbol(",")
+    val semicolon = lexer.lexeme.symbol(";")
+    
+    // Type keywords
+    val intType = lexer.lexeme.symbol("int")
+    val boolType = lexer.lexeme.symbol("bool")
+    val charType = lexer.lexeme.symbol("char")
+    val stringType = lexer.lexeme.symbol("string")
+    val pairType = lexer.lexeme.symbol("pair")
+    
+    // Unary operators
+    val len = lexer.lexeme.symbol("len")
+    val ord = lexer.lexeme.symbol("ord")
+    val chr = lexer.lexeme.symbol("chr")
+    
     // Identifiers
     val identifier = lexer.lexeme.names.identifier
 
