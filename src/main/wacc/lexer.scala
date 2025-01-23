@@ -158,8 +158,8 @@ object lexer {
     val identifier = lexer.lexeme.names.identifier
 
     // Literals
-    val booleanLiteral = lexer.lexeme.symbol("true") <|> 
-        lexer.lexeme.symbol("false")
+    val trueLiteral = lexer.lexeme.symbol("true")
+    val falseLiteral = lexer.lexeme.symbol("false")
     val characterLiteral = lexer.lexeme.character
     val stringLiteral = lexer.lexeme.string
 
