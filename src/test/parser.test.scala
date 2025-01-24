@@ -96,16 +96,97 @@ class ParserSpec extends AnyFlatSpec {
     }
   }
 
-  it should "fail on invalid input" in {
-    parser.parse("123invalid") match {
-      case Success(_) => fail("Expected Failure, but got Success")
-      case Failure(_) => succeed
-    }
-
-    parser.parse("!") match {
-      case Success(_) => fail("Expected Failure, but got Success")
-      case Failure(_) => succeed
-    }
+  it should "parse unary operators correctly" in {
+  parser.parse("-5") match {
+    case Success(expr) => expr shouldBe Neg(Int(5))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
   }
 
+  parser.parse("! true") match {
+    case Success(expr) => expr shouldBe Not(Bool(true))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+
+  parser.parse("len arr") match {
+    case Success(expr) => expr shouldBe Len(Ident("arr"))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+}
+
+it should "parse multiplicative operators correctly" in {
+  parser.parse("3 * 4 / 2") match {
+    case Success(expr) => expr shouldBe Div(Mul(Int(3), Int(4)), Int(2))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+
+  parser.parse("10 % 3") match {
+    case Success(expr) => expr shouldBe Mod(Int(10), Int(3))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+}
+
+it should "parse additive operators correctly" in {
+  parser.parse("3 + 4 - 2") match {
+    case Success(expr) => expr shouldBe Sub(Add(Int(3), Int(4)), Int(2))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+}
+
+it should "parse relational operators correctly" in {
+  parser.parse("5 > 3") match {
+    case Success(expr) => expr shouldBe Gt(Int(5), Int(3))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+
+  parser.parse("x <= y") match {
+    case Success(expr) => expr shouldBe Lte(Ident("x"), Ident("y"))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+}
+
+it should "parse equality operators correctly" in {
+  parser.parse("x == y") match {
+    case Success(expr) => expr shouldBe Eq(Ident("x"), Ident("y"))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+
+  parser.parse("x != y") match {
+    case Success(expr) => expr shouldBe Neq(Ident("x"), Ident("y"))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+}
+
+it should "parse logical operators correctly" in {
+  parser.parse("true || false && true") match {
+    case Success(expr) => expr shouldBe Or(Bool(true), And(Bool(false), Bool(true)))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
+}
+
+it should "fail on invalid input" in {
+  parser.parse("123invalid") match {
+    case Success(_) => fail("Expected Failure, but got Success")
+    case Failure(_) => succeed
+  }
+
+  parser.parse("!") match {
+    case Success(_) => fail("Expected Failure, but got Success")
+    case Failure(_) => succeed
+  }
+
+  parser.parse("x > > y") match {
+    case Success(_) => fail("Expected Failure, but got Success")
+    case Failure(_) => succeed
+  }
+
+  parser.parse("true ==") match {
+    case Success(_) => fail("Expected Failure, but got Success")
+    case Failure(_) => succeed
+  }
+}
+
+  parser.parse("(true || false) && true") match {
+    case Success(expr) => expr shouldBe And(Or(Bool(true), Bool(false)), Bool(true))
+    case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+  }
 }

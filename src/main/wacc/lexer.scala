@@ -124,7 +124,7 @@ object lexer {
     val greaterThanOrEqual = lexer.lexeme.symbol(">=")
     val lessThan = lexer.lexeme.symbol("<")
     val lessThanOrEqual = lexer.lexeme.symbol("<=")
-    val equals = lexer.lexeme.symbol("==")
+    val equalsOp = lexer.lexeme.symbol("==")
     val notEquals = lexer.lexeme.symbol("!=")
     val and = lexer.lexeme.symbol("&&")
     val or = lexer.lexeme.symbol("||")
