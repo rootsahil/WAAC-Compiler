@@ -1,6 +1,6 @@
 package wacc
 
-import parsley.generic.{ParserBridge2, ParserBridge1}
+import parsley.generic.{ParserBridge2, ParserBridge1, ParserBridge0}
 
 sealed trait Expr
 
@@ -14,21 +14,21 @@ object Bool extends ParserBridge1[Boolean, Expr]
 case class Char(value: Char) extends Expr
 object Char extends ParserBridge1[Char, Expr]
 
-
 case class Str(value: String) extends Expr
 object Str extends ParserBridge1[String, Expr]
 
 
-case class Pair(left: Expr, right: Expr) extends Expr
-object Pair extends ParserBridge2[Expr, Expr, Expr]
+// case class Pair(left: Expr, right: Expr) extends Expr
+// object Pair extends ParserBridge2[Expr, Expr, Expr]
 
+case object PairLiteral extends Expr, ParserBridge0[Expr]
 
 case class Ident(v: String) extends Expr
 object Ident extends ParserBridge1[String, Expr]
 
 
-case class ArrayElem(name: Ident, indices: List[Expr]) extends Expr
-object ArrayElem extends ParserBridge2[Ident, List[Expr], Expr]
+case class ArrayElem(name: Expr, indices: List[Expr]) extends Expr
+object ArrayElem extends ParserBridge2[Expr, List[Expr], Expr]
 
 // Unary and binary operators
 case class Not(x: Expr) extends Expr

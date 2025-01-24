@@ -190,9 +190,17 @@ class ParserSpec extends AnyFlatSpec {
       case Success(expr) => expr shouldBe And(Or(Bool(true), Bool(false)), Bool(true))
       case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
     }
+  }
+
+  it should "parse the pair literal correctly" in {
+    parser.parse("null") match {
+      case Success(expr) => expr shouldBe PairLiteral
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
 
     // it should "parse array elements correctly" in {
-    //   parser.parse("arr[0]") match {
+    //   parser.parse("arr [ 0 ]") match {
     //       case Success(expr) => expr shouldBe ArrayElem(Ident("arr"), List(Int(0)))
     //       case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
     //   }
@@ -202,5 +210,5 @@ class ParserSpec extends AnyFlatSpec {
     //       case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
     //   }
     // }
-    }
+  
 }

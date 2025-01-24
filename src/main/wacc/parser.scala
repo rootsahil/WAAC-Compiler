@@ -8,6 +8,7 @@ import parsley.expr.Ops
 import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
 import lexer.implicits.implicitSymbol
 import lexer.{integer, fully}
+import parsley.Parsley.{many, some}
 
 object parser {
     def parse(input: String): Result[String, Expr] = parser.parse(input)
@@ -15,13 +16,26 @@ object parser {
 
     private lazy val intLiteral: Parsley[Expr] = Int(integer)
     private lazy val boolLiteral: Parsley[Expr] =
-        (trueLiteral.as(Bool(true)) | falseLiteral.as(Bool(false)))
+        (trueLiteral.as(Bool(true))  | falseLiteral.as(Bool(false)))
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen
     private val identifier: Parsley[Expr] = Ident(lexer.identifier)
 
+    private lazy val arrayElem: Parsley[Expr] =
+        ArrayElem(Ident(lexer.identifier), 
+        some(leftSquareBracket ~> expr <~ rightSquareBracket))
+
+    // private lazy val identifierOrArrayElem: Parsley[Expr] =
+    // ArrayElem((Ident(lexer.identifier), some(leftSquareBracket ~> expr <~ rightSquareBracket)))
+    // <|> Ident(lexer.identifier)
+
+    // private lazy val stringLiteralExpr: Parsley[Expr] = Parsley(lexer.stringLiteral).map(Str(_))
+
+    // private lazy val charLiteralExpr: Parsley[Expr] = Char(lexer.characterLiteral.parser)
+
+    private lazy val pairLiteral: Parsley[Expr] = PairLiteral <# nullLiteral
 
     private lazy val atom: Parsley[Expr] =
-        intLiteral | boolLiteral | parenExpr | identifier
+        intLiteral | boolLiteral | parenExpr | identifier | pairLiteral
 
     private lazy val expr: Parsley[Expr] = 
         precedence(atom)( 
