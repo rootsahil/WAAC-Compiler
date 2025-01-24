@@ -2,7 +2,7 @@ package wacc
 
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers.*
-import parsley.{Parsley,Success, Failure}
+import parsley.{Success, Failure}
 import wacc.lexer.*
 
 class LexerSpec extends AnyFlatSpec {

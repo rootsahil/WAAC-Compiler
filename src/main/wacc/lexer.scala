@@ -8,7 +8,7 @@ object lexer {
     private val desc = LexicalDesc.plain.copy(
         // your configuration goes here
         nameDesc = NameDesc.plain.copy(
-            identifierStart = Basic(_.isLetter),
+            identifierStart = Basic( c => c.isLetter || c == '_'),
             identifierLetter = Basic(c => c.isLetterOrDigit || c == '_'),
             operatorStart = Basic(_ => false),
             operatorLetter = Basic(_ => false)
