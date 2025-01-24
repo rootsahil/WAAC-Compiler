@@ -84,3 +84,43 @@ object And extends ParserBridge2[Expr, Expr, Expr]
 
 case class Or(x: Expr, y: Expr) extends Expr
 object Or extends ParserBridge2[Expr, Expr, Expr]
+
+sealed trait Stmt
+
+case class VarDeclStmt(varType: Type, ident: Expr, value: Rvalue) extends Stmt
+
+case class AssignmentStmt(ident: Lvalue, value: Rvalue) extends Stmt
+
+case class ReadStmt(value: Lvalue) extends Stmt
+
+case class FreeStmt(expr: Expr)extends Stmt
+
+case class ReturnStmt(expr: Expr)extends Stmt
+
+case class ExitStmt(expr: Expr)extends Stmt
+
+case class PrintStmt(expr: Expr)extends Stmt
+
+case class PrintlnStmt(expr: Expr)extends Stmt
+
+case class IfStmt(cond: Expr, thenBranch: Stmt, elseBranch: Stmt) extends Stmt
+
+case class WhileStmt(cond: Expr, body: Stmt) extends Stmt
+
+case class BeginEndStmt(stmt: Stmt) extends Stmt
+
+case class BlockStmt(statements: List[Stmt]) extends Stmt
+
+case object Skip extends Stmt
+
+sealed trait Lvalue
+
+sealed trait Rvalue
+
+sealed trait Type 
+
+case class Program(functions: List[Func], stmt: Stmt)
+
+case class Func(funcReturnType: Type, ident: Expr, params: List[Param], stmt: Stmt)
+
+case class Param(paramType: Type, ident: Expr)
