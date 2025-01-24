@@ -13,11 +13,11 @@ object parser {
     def parse(input: String): Result[String, Expr] = parser.parse(input)
     private lazy val parser = fully(expr)
 
-    private lazy val intLiteral: Parsley[Expr] = integer.map(wacc.Int.apply)
+    private lazy val intLiteral: Parsley[Expr] = Int(integer)
     private lazy val boolLiteral: Parsley[Expr] =
         (trueLiteral.as(Bool(true)) | falseLiteral.as(Bool(false)))
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen
-    private val identifier: Parsley[Expr] = lexer.identifier.map(Ident)
+    private val identifier: Parsley[Expr] = Ident(lexer.identifier)
 
 
     private lazy val atom: Parsley[Expr] =
@@ -25,13 +25,16 @@ object parser {
 
     private lazy val expr: Parsley[Expr] = 
         precedence(atom)( 
-            Ops(Prefix)(minus as Neg, not as Not, 
-                len as Len, chr as Chr, ord as Ord),
-            Ops(InfixL)(multiply as Mul, divide as Div, modulo as Mod), 
-            Ops(InfixL)(plus as Add, minus as Sub),
-            Ops(InfixN)(greaterThan as Gt, greaterThanOrEqual as Gte,
-                lessThan as Lt, lessThanOrEqual as Lte),
-            Ops(InfixN)(equalsOp as Eq, notEquals as Neq),
-            Ops(InfixR)(and as And, or as Or)) 
-
+            Ops(Prefix)(Neg <# minus, Not <# not, 
+                Len <# len, Chr <# chr, Ord <# ord),
+            Ops(InfixL)(Mul <# multiply, Div <# divide, Mod <# modulo), 
+            Ops(InfixL)(Add <# plus, Sub <# minus),
+            Ops(InfixN)(Gt <# greaterThan , 
+                        Gte <# greaterThanOrEqual,
+                        Lt <# lessThan, 
+                        Lte <# lessThanOrEqual ),
+            Ops(InfixN)(Eq <# equalsOp, 
+                        Neq <# notEquals),
+            Ops(InfixR)(And <# and, 
+                        Or <# or)) 
 }
