@@ -1,6 +1,7 @@
 package wacc
 
-import parsley.generic.{ParserBridge2, ParserBridge1, ParserBridge0, ParserBridge3}
+import parsley.generic.{ParserBridge2, ParserBridge1, 
+                        ParserBridge0, ParserBridge3}
 import parsley.combinator.option
 import parsley.Parsley
 
@@ -89,78 +90,96 @@ object And extends ParserBridge2[Expr, Expr, Expr]
 case class Or(x: Expr, y: Expr) extends Expr
 object Or extends ParserBridge2[Expr, Expr, Expr]
 
+// statement classes 
 sealed trait Stmt
 
 case object SkipStmt extends Stmt, ParserBridge0[Stmt]
 
 case class VarDeclStmt(varType: Type, ident: Expr, value: Rvalue) extends Stmt
-// object VarDeclStmt extends ParserBridge3[Type, Ident, Rvalue, VarDeclStmt] {
-//     lazy val parser: Parsley[VarDeclStmt] =
-//     for {
-//       varType <- Type.parser
-//       ident   <- Ident.parser
-//       value   <- lexer.assign *> Rvalue.parser
-//     } yield VarDeclStmt(varType, ident, value)
-// }
+case object VarDeclStmt extends ParserBridge3[Type, Expr, Rvalue, Stmt]
 
-case class AssignmentStmt(ident: Lvalue, value: Rvalue) extends Stmt
+case class AssignmentStmt(lhs: Lvalue, rhs: Rvalue) extends Stmt
+case object AssignmentStmt extends ParserBridge2[Lvalue, Rvalue, Stmt]
 
 case class ReadStmt(value: Lvalue) extends Stmt
+case object ReadStmt extends ParserBridge1[Lvalue, Stmt]
 
 case class FreeStmt(expr: Expr)extends Stmt
+case object FreeStmt extends ParserBridge1[Expr, Stmt]
 
 case class ReturnStmt(expr: Expr)extends Stmt
+case object ReturnStmt extends ParserBridge1[Expr, Stmt]
 
 case class ExitStmt(expr: Expr)extends Stmt
+case object ExitStmt extends ParserBridge1[Expr, Stmt]
 
 case class PrintStmt(expr: Expr)extends Stmt
+case object PrintStmt extends ParserBridge1[Expr, Stmt]
 
 case class PrintlnStmt(expr: Expr)extends Stmt
+case object PrintlnStmt extends ParserBridge1[Expr, Stmt]
 
 case class IfStmt(cond: Expr, thenBranch: Stmt, elseBranch: Stmt) extends Stmt
+case object IfStmt extends ParserBridge3[Expr, Stmt, Stmt, Stmt]
 
 case class WhileStmt(cond: Expr, body: Stmt) extends Stmt
+case object WhileStmt extends ParserBridge2[Expr, Stmt, Stmt]
 
 case class BlockStmt(stmt: Stmt) extends Stmt
-// object BlockStmt extends ParserBridge0[Stmt] {
-//   def parser: Parsley[Stmt] =
-//     (lexer.begin *> Stmt.parser <* lexer.end).map(BlockStmt)
-// }
+case object BlockStmt extends ParserBridge1[Stmt, Stmt]
 
 case class CompoundStmt(statements: List[Stmt]) extends Stmt
-// object CompoundStmt extends ParserBridge0[List[Stmt]] {
-//   def parser: Parsley[List[Stmt]] =
-//     Stmt.parser.sepBy1(lexer.semicolon)
-// }
+object CompoundStmt extends ParserBridge1[List[Stmt], Stmt] 
 
+// Lvalue classes 
 sealed trait Lvalue
 
+case class LvalueIdent(ident: Expr) extends Lvalue
+object LvalueIdent extends ParserBridge1[Expr, Lvalue]
+
+case class LvalueArrayElem(arrayElem: Expr) extends Lvalue
+object LvalueArrayElem extends ParserBridge1[Expr, Lvalue]
+
+case class LvaluePairElem(pairElem: PairElem) extends Lvalue
+object LvaluePairElem extends ParserBridge1[PairElem, Lvalue]
+
+// Rvalue classes
 sealed trait Rvalue
+
 case class RvalueExpr(expr: Expr) extends Rvalue
+object RvalueExpr extends ParserBridge1[Expr, Rvalue]
+
 case class ArrayLiteral(elements: List[Expr]) extends Rvalue
+object ArrayLiteral extends ParserBridge1[List[Expr], Rvalue]
+
 case class NewPair(first: Expr, second: Expr) extends Rvalue
+object NewPair extends ParserBridge2[Expr, Expr, Rvalue]
+
 case class PairElement(pairElem: PairElem) extends Rvalue
+object PairElement extends ParserBridge1[PairElem, Rvalue]
+
 case class FunctionCall(ident: Expr, args: List[Expr]) extends Rvalue
+object FunctionCall extends ParserBridge2[Expr, List[Expr], Rvalue]
 
-// object Rvalue extends ParserBridge0[Rvalue] {
-//   def parser: Parsley[Rvalue] =
-//       RvalueExpr.parser <|>
-//       ArrayLiteral.parser <|>
-//       NewPair.parser <|>
-//       PairElement.parser <|>
-//       FunctionCall.parser
-// }
-
+// Pair Elem classes 
 sealed  trait PairElem 
+
 case class Fst(value: Lvalue) extends PairElem
+object Fst extends ParserBridge1[Lvalue, PairElem]
+
 case class Snd(value: Rvalue) extends PairElem
+object Snd extends ParserBridge1[Rvalue, PairElem]
 
+// Type classes
 sealed trait Type 
-// object Type extends ParserBridge0[Type] {
-//   def parser: Parsley[Type] =
-//     Parsley.pure(IntType) // Always returns `IntType` as a placeholder
-// }
 
+// case class Fst(value: Lvalue) extends PairElem
+// object Fst extends ParserBridge1[Lvalue, PairElem]
+
+// case class Snd(value: Rvalue) extends PairElem
+// object Snd extends ParserBridge1[Rvalue, PairElem]
+
+// Other classes 
 case class Program(functions: List[Func], stmt: Stmt)
 
 case class Func(funcReturnType: Type, ident: Expr, params: List[Param], stmt: Stmt)

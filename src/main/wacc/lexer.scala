@@ -110,7 +110,7 @@ object lexer {
     val doKW = lexer.lexeme.symbol("do")
     val done = lexer.lexeme.symbol("done")
     val call = lexer.lexeme.symbol("call")
-    val newpair = lexer.lexeme.symbol("newpair")
+    val newPairLiteral = lexer.lexeme.symbol("newpair")
     val nullLiteral = lexer.lexeme.symbol("null")
 
     // Operators
@@ -131,8 +131,8 @@ object lexer {
     val not = lexer.lexeme.symbol("!")
 
     // Pair element accessors
-    val fst = lexer.lexeme.symbol("fst")
-    val snd = lexer.lexeme.symbol("snd")
+    val fstKW = lexer.lexeme.symbol("fst")
+    val sndKW = lexer.lexeme.symbol("snd")
 
     // Brackets and delimiters
     val leftParen = lexer.lexeme.symbol("(")
