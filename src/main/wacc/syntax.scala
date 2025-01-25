@@ -13,8 +13,8 @@ object Int extends ParserBridge1[BigInt, Expr]
 case class Bool(value: Boolean) extends Expr
 object Bool extends ParserBridge1[Boolean, Expr]
 
-case class Char(value: Char) extends Expr
-object Char extends ParserBridge1[Char, Expr]
+case class Ch(value: Char) extends Expr
+object Ch extends ParserBridge1[Char, Expr]
 
 case class Str(value: String) extends Expr
 object Str extends ParserBridge1[String, Expr]

@@ -23,14 +23,14 @@ object parser {
     private lazy val identifierOrArrayElem: Parsley[Expr] =
     ArrayOrIdent(lexer.identifier, option(some(leftSquareBracket ~> expr <~ rightSquareBracket)))
 
-    // private lazy val stringLiteralExpr: Parsley[Expr] = Parsley(lexer.stringLiteral).map(Str(_))
+    private lazy val stringLiteralExpr: Parsley[Expr] = Str(stringLiteral)
 
-    // private lazy val charLiteralExpr: Parsley[Expr] = Char(lexer.characterLiteral.parser)
+    private lazy val charLiteralExpr: Parsley[Expr] = Ch(characterLiteral)
 
     private lazy val pairLiteral: Parsley[Expr] = PairLiteral <# nullLiteral
 
     private lazy val atom: Parsley[Expr] =
-        intLiteral | boolLiteral | parenExpr | identifierOrArrayElem | pairLiteral
+        intLiteral | boolLiteral | charLiteralExpr | stringLiteralExpr | pairLiteral | identifierOrArrayElem | parenExpr
 
     private lazy val expr: Parsley[Expr] = 
         precedence(atom)( 

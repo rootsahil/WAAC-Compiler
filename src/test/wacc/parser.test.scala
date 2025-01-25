@@ -24,6 +24,76 @@ class ParserSpec extends AnyFlatSpec {
     }
   }
 
+  it should "parse characters correctly" in {
+    parser.parse("'\\n'") match {
+      case Success(expr) => expr shouldBe Ch('\n')
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse strings correctly" in {
+    parser.parse("\"Hello world\\n\"") match {
+      case Success(expr) => expr shouldBe Str("Hello world\n")
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse empty strings correctly" in {
+    parser.parse("\"\"") match {
+      case Success(expr) => expr shouldBe Str("")
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse single-quoted characters correctly" in {
+    parser.parse("'a'") match {
+      case Success(expr) => expr shouldBe Ch('a')
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "handle invalid single-character literals" in {
+    parser.parse("'abc'") match {
+      case Success(_) => fail("Expected Failure, but got Success")
+      case Failure(msg) => succeed
+    }
+  }
+
+  it should "handle invalid string literals with unclosed quotes" in {
+    parser.parse("\"Unclosed string") match {
+      case Success(_) => fail("Expected Failure, but got Success")
+      case Failure(msg) => succeed
+    }
+  }
+
+  it should "parse escape sequences correctly in strings" in {
+    parser.parse("\"Tab\\tNewline\\n\"") match {
+      case Success(expr) => expr shouldBe Str("Tab\tNewline\n")
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "handle invalid escape sequences in strings" in {
+    parser.parse("\"Invalid\\xEscape\"") match {
+      case Success(_) => fail("Expected Failure, but got Success")
+      case Failure(msg) => succeed
+    }
+  }
+
+  it should "handle nested quotes in strings correctly" in {
+    parser.parse("\"He said, \\\"Hello!\\\"\"") match {
+      case Success(expr) => expr shouldBe Str("He said, \"Hello!\"")
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "handle backslashes in strings correctly" in {
+    parser.parse("\"Path\\\\to\\\\file\"") match {
+      case Success(expr) => expr shouldBe Str("Path\\to\\file")
+      case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
   it should "parse parentheses correctly" in {
     parser.parse("(123)") match {
       case Success(expr) => expr shouldBe wacc.Int(123)
@@ -102,7 +172,7 @@ class ParserSpec extends AnyFlatSpec {
     case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
   }
 
-  parser.parse("! true") match {
+  parser.parse("!true") match {
     case Success(expr) => expr shouldBe Not(Bool(true))
     case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
   }
@@ -199,16 +269,21 @@ class ParserSpec extends AnyFlatSpec {
     }
   }
 
-    // it should "parse array elements correctly" in {
-    //   parser.parse("arr [ 0 ]") match {
-    //       case Success(expr) => expr shouldBe ArrayElem(Ident("arr"), List(Int(0)))
-    //       case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
-    //   }
+    it should "parse array elements correctly" in {
+      parser.parse("arr [ 0 ]") match {
+          case Success(expr) => expr shouldBe ArrayElem(Ident("arr"), List(Int(0)))
+          case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+      }
 
-    //   parser.parse("matrix[1][2][3]") match {
-    //       case Success(expr) => expr shouldBe ArrayElem(Ident("matrix"), List(Int(1), Int(2), Int(3)))
-    //       case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
-    //   }
-    // }
+      parser.parse("matrix[1][2][3]") match {
+          case Success(expr) => expr shouldBe ArrayElem(Ident("matrix"), List(Int(1), Int(2), Int(3)))
+          case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+      }
+
+      parser.parse("mat") match {
+          case Success(expr) => expr shouldBe Ident("mat")
+          case Failure(msg)  => fail(s"Expected Success, but got Failure: $msg")
+      }
+    }
   
 }

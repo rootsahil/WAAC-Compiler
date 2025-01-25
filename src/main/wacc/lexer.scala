@@ -160,8 +160,8 @@ object lexer {
     // Literals
     val trueLiteral = lexer.lexeme.symbol("true")
     val falseLiteral = lexer.lexeme.symbol("false")
-    val characterLiteral = lexer.lexeme.character
-    val stringLiteral = lexer.lexeme.string
+    val characterLiteral = lexer.lexeme.character.ascii
+    val stringLiteral = lexer.lexeme.string.ascii
 
     // Whitespace and Comments
     // val whitespace = lexer.space
