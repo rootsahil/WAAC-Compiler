@@ -128,13 +128,19 @@ case object WhileStmt extends ParserBridge2[Expr, Stmt, Stmt]
 case class BlockStmt(stmt: Stmt) extends Stmt
 case object BlockStmt extends ParserBridge1[Stmt, Stmt]
 
-case class CompoundStmt(statements: List[Stmt]) extends Stmt
-object CompoundStmt extends ParserBridge1[List[Stmt], Stmt] 
+case class Stmts(statements: List[Stmt]) extends Stmt
+object Stmts extends ParserBridge1[List[Stmt], Stmt] 
 
 // Lvalue classes 
 sealed trait Lvalue
 
-case class LvalueIdent(ident: Expr) extends Lvalue
+object LvalueIdentOrArrayElem extends ParserBridge1[Expr, Lvalue] {
+    def apply(identOrArrayElem: Expr) = identOrArrayElem match {
+        case Ident(_)=> LvalueIdent(identOrArrayElem)
+        case ArrayElem(_, _) => LvalueArrayElem(identOrArrayElem)
+    }
+}
+case class LvalueIdent(arrayElem: Expr) extends Lvalue
 object LvalueIdent extends ParserBridge1[Expr, Lvalue]
 
 case class LvalueArrayElem(arrayElem: Expr) extends Lvalue
@@ -173,11 +179,24 @@ object Snd extends ParserBridge1[Rvalue, PairElem]
 // Type classes
 sealed trait Type 
 
-// case class Fst(value: Lvalue) extends PairElem
-// object Fst extends ParserBridge1[Lvalue, PairElem]
+case class ArrayType(arrayType: Type) extends Type
 
-// case class Snd(value: Rvalue) extends PairElem
-// object Snd extends ParserBridge1[Rvalue, PairElem]
+case class PairType(type1: PairElemType, type2: PairElemType) extends Type
+
+sealed trait PairElemType
+
+// object TypeOrArrayType extends ParserBridge2[Type, , Type] {
+//     def apply(typeOrArrayType: String, squareBrackets: Option[]) = squareBrackets match {
+//         case None => Type(typeOrArrayType)
+//         case Some() => ArrayType(typeOrArrayType)
+//     }
+// }
+
+sealed trait BaseTypes 
+case object IntType extends Type, ParserBridge0[Type]
+case object BoolType extends BaseTypes, ParserBridge0[BaseTypes]
+case object CharType extends BaseTypes, ParserBridge0[BaseTypes]
+case object StringType extends BaseTypes, ParserBridge0[BaseTypes]
 
 // Other classes 
 case class Program(functions: List[Func], stmt: Stmt)

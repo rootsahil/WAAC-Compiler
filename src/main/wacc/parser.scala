@@ -13,7 +13,7 @@ import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
     def parse(input: String): Result[String, Stmt] = parser.parse(input)
-    private lazy val parser = fully(compoundStmts)
+    private lazy val parser = fully(stmts)
 
     private lazy val intLiteral: Parsley[Expr] = Int(integer)
     private lazy val boolLiteral: Parsley[Expr] =
@@ -59,9 +59,9 @@ object parser {
 
     private lazy val skipLiteral: Parsley[Stmt] = SkipStmt <# skip
     private lazy val varDeclStmt: Parsley[Stmt] = 
-        VarDeclStmt(typeParse, identifierOrArrayElem, equalsOp ~> rvalue) 
+        VarDeclStmt(typeParse, identifierOrArrayElem, assign ~> rvalue) 
     private lazy val assignmentStmt: Parsley[Stmt] = 
-        AssignmentStmt(lvalue, equalsOp ~> rvalue)
+        AssignmentStmt(lvalue, assign ~> rvalue)
     private lazy val printStmt: Parsley[Stmt] = PrintStmt(print ~> expr)
     private lazy val printlnStmt: Parsley[Stmt] = PrintlnStmt(println ~> expr)
     private lazy val ifStmt: Parsley[Stmt] = 
@@ -75,7 +75,7 @@ object parser {
     private lazy val returnStmt: Parsley[Stmt] = ReturnStmt(returnKW ~> expr)
     private lazy val exitStmt: Parsley[Stmt] = ExitStmt(exit ~> expr)
 
-    private lazy val compoundStmts = CompoundStmt(sepBy1(stmt, semicolon))
+    private lazy val stmts = Stmts(sepBy1(stmt, semicolon))
 
     // Rvalue parsing 
     private lazy val rvalue: Parsley[Rvalue] = 
@@ -93,17 +93,22 @@ object parser {
 
     // Lvalue parsing
     private lazy val lvalue : Parsley[Lvalue] = 
-        lvalueIdent | lvalueArrayElem | lvaluePairElem
+        lvalueIdentorArrayElem | lvaluePairElem
 
-    private lazy val lvalueIdent: Parsley[Lvalue] = 
-        LvalueIdent(identifierOrArrayElem)
-    private lazy val lvalueArrayElem: Parsley[Lvalue] = 
-        LvalueArrayElem(identifierOrArrayElem)
+    private lazy val lvalueIdentorArrayElem: Parsley[Lvalue] = 
+        LvalueIdentOrArrayElem(identifierOrArrayElem)
     private lazy val lvaluePairElem: Parsley[Lvalue] = 
         LvaluePairElem(pairElem)
 
     // Type parsing 
-    private lazy val typeParse = ???
+    private lazy val typeParse = IntType <# intType  
+    //     typeOrArrayType | pairType
+
+    // private lazy val typeOrArrayType: Parsley[Type] = 
+    //     TypeOrArrayType(typeParse, option(leftSquareBracket, rightSquareBracket))
+
+    // private lazy val 
+
 
     // PairElem parsing
     private lazy val pairElem: Parsley[PairElem] = fst | snd

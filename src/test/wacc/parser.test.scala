@@ -1,5 +1,6 @@
-package wacc
+package exprTest
 
+import wacc._
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers.*
 import parsley.{Success, Failure}
