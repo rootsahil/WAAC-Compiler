@@ -1,4 +1,4 @@
-package statementTest
+package statementParsingTest
 
 import wacc._
 
@@ -129,6 +129,78 @@ class ParserSpec extends AnyFlatSpec with Matchers {
           PrintlnStmt(Str("World"))
         ))
       case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+  it should "parse variable declarations with base types correctly" in {
+    parser.parse("int x = 5") match {
+      case Success(result) => result shouldBe 
+      Stmts(List(VarDeclStmt(IntType, Ident("x"), RvalueExpr(Int(5)))))
+      case Failure(msg)    => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse variable declarations with arrays correctly" in {
+    parser.parse("int[] arr = [1, 2, 3]") match {
+      case Success(result) => result shouldBe Stmts(List(VarDeclStmt(
+        ArrayType(IntType),
+        Ident("arr"),
+        ArrayLiteral(List(Int(1), Int(2), Int(3)))
+      )))
+      case Failure(msg)    => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse variable declarations with pairs correctly" in {
+    parser.parse("pair(int, bool) p = newpair(1, true)") match {
+      case Success(result) => result shouldBe Stmts(List(VarDeclStmt(
+        PairType(IntType, BoolType),
+        Ident("p"),
+        NewPair(Int(1), Bool(true))
+      )))
+      case Failure(msg)    => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "fail on invalid variable declarations" in {
+    parser.parse("int 5x = 10") match {
+      case Success(_) => fail("Expected Failure, but parsing succeeded.")
+      case Failure(_) => succeed 
+    }
+  }
+
+  it should "parse nested variable declarations correctly" in {
+    parser.parse("pair(int[], bool) p = newpair(a[1], true)") match {
+      case Success(result) => result shouldBe Stmts(List(VarDeclStmt(
+        PairType(ArrayType(IntType), BoolType),
+        Ident("p"),
+        NewPair(
+          ArrayElem(Ident("a"), List(Int(1))),
+          Bool(true)
+        )
+      )))
+      case Failure(msg)    => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse empty array declarations correctly" in {
+    parser.parse("int[] arr = [1]") match {
+      case Success(result) => result shouldBe Stmts(List(VarDeclStmt(
+        ArrayType(IntType),
+        Ident("arr"),
+        ArrayLiteral(List(Int(1)))
+      )))
+      case Failure(msg)    => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
+  it should "parse variable declarations with string type correctly" in {
+    parser.parse("string s = \"hello\"") match {
+      case Success(result) => result shouldBe Stmts(List(VarDeclStmt(
+        StringType,
+        Ident("s"),
+        RvalueExpr(Str("hello"))
+      )))
+      case Failure(msg)    => fail(s"Expected Success, but got Failure: $msg")
     }
   }
 }

@@ -12,8 +12,8 @@ import parsley.Parsley.{many, some}
 import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
-    def parse(input: String): Result[String, Type] = parser.parse(input)
-    private lazy val parser = fully(typeParse)
+    def parse(input: String): Result[String, Stmt] = parser.parse(input)
+    private lazy val parser = fully(stmts)
 
     // expression parsing 
     private lazy val intLiteral: Parsley[Expr] = Int(integer)
