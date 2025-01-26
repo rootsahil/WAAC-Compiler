@@ -1,6 +1,6 @@
 package wacc
 
-import parsley.generic.{ParserBridge2, ParserBridge1, 
+import parsley.generic.{ParserBridge2, ParserBridge1, ParserBridge4,
                         ParserBridge0, ParserBridge3}
 import parsley.combinator.option
 import parsley.Parsley
@@ -205,15 +205,29 @@ object TypeOrArrayType1 extends ParserBridge2[Type, Option[List[Unit]], Type] {
 object TypeOrArrayType2 extends ParserBridge2[Type & PairElemType, Option[List[Unit]], PairElemType] {
   def apply(base: Type & PairElemType, brackets: Option[List[Unit]])
     = brackets match {
-    case None    => base                                  
-    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+        case None         => base                                  
+        case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
   }
 }
 
 
 // Other classes 
 case class Program(functions: List[Func], stmt: Stmt)
+object Program extends ParserBridge2[List[Func], Stmt, Program]
 
+trait ParamOrFuncTrait
 case class Func(funcReturnType: Type, ident: Expr, params: List[Param], stmt: Stmt)
+object Func extends ParserBridge4[Type, Expr, List[Param], Stmt, Func]
 
-case class Param(paramType: Type, ident: Expr)
+case class Param(paramType: Type, ident: Expr) 
+object Param extends ParserBridge2[Type, Expr, Param]
+
+// object ParamOrFunction extends ParserBridge3[Type, Expr, Option[(List[Param], Stmt)], ParamOrFuncTrait] {
+//     def apply(typeOfPOrF: Type, ident: Expr, 
+//               paramListAndStmt: Option[(List[Param], Stmt)]) 
+//         = paramListAndStmt match {
+//             case None               => Param(typeOfPOrF, ident)
+//             case Some(params, stmt) => Func(typeOfPOrF, ident, params, stmt)
+
+//         }
+// }

@@ -94,7 +94,7 @@ object lexer {
     // Keywords
     val begin = lexer.lexeme.symbol("begin")
     val end = lexer.lexeme.symbol("end")
-    val is = lexer.lexeme.symbol("is")
+    val isKW = lexer.lexeme.symbol("is")
     val skip = lexer.lexeme.symbol("skip")
     val read = lexer.lexeme.symbol("read")
     val free = lexer.lexeme.symbol("free")

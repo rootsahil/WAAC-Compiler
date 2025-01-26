@@ -12,8 +12,8 @@ import parsley.Parsley.{many, some}
 import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
-    def parse(input: String): Result[String, Stmt] = parser.parse(input)
-    private lazy val parser = fully(stmts)
+    def parse(input: String): Result[String, Program] = parser.parse(input)
+    private lazy val parser = fully(program)
 
     // expression parsing 
     private lazy val intLiteral: Parsley[Expr] = Int(integer)
@@ -49,7 +49,6 @@ object parser {
                         Neq <# notEquals),
             Ops(InfixR)(And <# and, 
                         Or <# or)) 
-
 
     // Statement parsing 
     private lazy val stmt: Parsley[Stmt] = 
@@ -132,4 +131,14 @@ object parser {
     private lazy val pairElem: Parsley[PairElem] = fst | snd
     private lazy val fst: Parsley[PairElem]= Fst(fstKW ~> lvalue)
     private lazy val snd: Parsley[PairElem]= Snd(sndKW ~> rvalue)
+
+    // Program parsing 
+    private lazy val program: Parsley[Program] = 
+        Program(begin ~> many(func), stmts <~ end)
+    private lazy val func = 
+        Func(typeParse, identifierOrArrayElem, 
+                        leftParen ~> sepBy(param, comma) <~ rightParen, 
+                        isKW ~> stmts <~ end)
+    private lazy val param = 
+        Param(typeParse, identifierOrArrayElem)
 }
