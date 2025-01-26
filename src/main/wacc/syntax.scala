@@ -138,6 +138,7 @@ object LvalueIdentOrArrayElem extends ParserBridge1[Expr, Lvalue] {
     def apply(identOrArrayElem: Expr) = identOrArrayElem match {
         case Ident(_)=> LvalueIdent(identOrArrayElem)
         case ArrayElem(_, _) => LvalueArrayElem(identOrArrayElem)
+        case _ => ??? // Error parsing comes here
     }
 }
 case class LvalueIdent(arrayElem: Expr) extends Lvalue

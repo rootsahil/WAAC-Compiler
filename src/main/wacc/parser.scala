@@ -65,9 +65,9 @@ object parser {
     private lazy val printStmt: Parsley[Stmt] = PrintStmt(print ~> expr)
     private lazy val printlnStmt: Parsley[Stmt] = PrintlnStmt(println ~> expr)
     private lazy val ifStmt: Parsley[Stmt] = 
-        IfStmt(ifKW ~> expr, thenKW ~> stmt, elseKW ~> stmt <~ fi)
+        IfStmt(ifKW ~> expr, thenKW ~> stmts, elseKW ~> stmts <~ fi)
     private lazy val whileStmt: Parsley[Stmt] = 
-        WhileStmt(whileKW ~> expr, doKW ~> stmt <~ done)
+        WhileStmt(whileKW ~> expr, doKW ~> stmts <~ done)
     private lazy val blockStmt: Parsley[Stmt] = 
         BlockStmt(begin ~> stmt <~ end)
     private lazy val readStmt: Parsley[Stmt] = ReadStmt(read ~> lvalue)

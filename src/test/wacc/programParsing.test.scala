@@ -1,4 +1,4 @@
-package programParsingTest 
+package programParsingTest
 
 import wacc._
 import org.scalatest.flatspec.AnyFlatSpec
@@ -6,77 +6,116 @@ import org.scalatest.matchers.should.Matchers.*
 import parsley.{Success, Failure}
 
 class ParserSpec extends AnyFlatSpec {
-   "The parser" should "parse a program with an exit statement correctly" in {
-  parser.parse("""
+  "The parser" should "parse a program with an exit statement correctly" in {
+    parser.parse("""
     begin
+      println "this will just exit";
       exit -1
     end
   """) match {
-    case Success(result) =>
-      result shouldBe Program(Nil, Stmts(List(ExitStmt(Neg(Int(1))))))
-    case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
-  }
-}
-it should "parse a program with a recursive fibonacci function correctly" in {
-  parser.parse("""
-    begin
-      int fibonacci(int n) is
-        if n <= 1
-        then
-          return n
-        else
-          skip
-        fi ;
-        int f1 = call fibonacci(n - 1) ;
-        int f2 = call fibonacci(n - 2) ;
-        return f1 + f2
-      end
-
-      println "This program calculates the nth fibonacci number recursively." ;
-      print "Please enter n (should not be too large): " ;
-      int n = 0;
-      read n ;
-      print "The input n is " ;
-      println n ;
-      print "The nth fibonacci number is " ;
-      int result = call fibonacci(n) ;
-      println result
-    end
-  """) match {
-    case Success(result) =>
-      result shouldBe Program(
-        List(
-          Func(
-            IntType,
-            Ident("fibonacci"),
-            List(Param(IntType, Ident("n"))),
-            Stmts(List(
-              IfStmt(
-                Lte(Ident("n"), Int(1)),
-                ReturnStmt(Ident("n")),
-                SkipStmt
-              ),
-              VarDeclStmt(IntType, Ident("f1"), FunctionCall(Ident("fibonacci"), List(Sub(Ident("n"), Int(1))))),
-              VarDeclStmt(IntType, Ident("f2"), FunctionCall(Ident("fibonacci"), List(Sub(Ident("n"), Int(2))))),
-              ReturnStmt(Add(Ident("f1"), Ident("f2")))
-            ))
+      case Success(result) =>
+        result shouldBe Program(
+          Nil,
+          Stmts(
+            List(PrintlnStmt(Str("this will just exit")), ExitStmt(Neg(Int(1))))
           )
-        ),
-        Stmts(List(
-          PrintlnStmt(Str("This program calculates the nth fibonacci number recursively.")),
-          PrintStmt(Str("Please enter n (should not be too large): ")),
-          VarDeclStmt(IntType, Ident("n"), RvalueExpr(Int(0))),
-          ReadStmt(LvalueIdent(Ident("n"))),
-          PrintStmt(Str("The input n is ")),
-          PrintlnStmt(Ident("n")),
-          PrintStmt(Str("The nth fibonacci number is ")),
-          VarDeclStmt(IntType, Ident("result"), FunctionCall(Ident("fibonacci"), List(Ident("n")))),
-          PrintlnStmt(Ident("result"))
-        ))
-      )
-    case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
+        )
+      case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
+    }
   }
-}
-
+  it should "parse a program with a recursive fibonacci function correctly" in {
+    parser.parse("""
+      # this is a test comment
+      # hiii
+      ######## valid
+      begin
+        int fibonacci(int n) is
+          if n <= 1
+          then
+            println "in then block";
+            return n
+          else
+            skip
+          fi ; # comment in line end end!
+          int f1 = call fibonacci(n - 1) ;
+          int f2 = call fibonacci(n - 2) ;
+          return f1 + f2
+        end
+        println "This program calculates the nth fibonacci number recursively." ;
+        print "Please enter n (should not be too large): " ;
+        int n = 0;
+        read n ;
+        print "The input n is " ;
+        println n ;
+        print "The nth fibonacci number is " ;
+        int result = call fibonacci(n) ;
+        println result
+      end
+    """) match {
+      case Success(result) =>
+        result shouldBe Program(
+          List(
+            Func(
+              IntType,
+              Ident("fibonacci"),
+              List(Param(IntType, Ident("n"))),
+              Stmts(
+                List(
+                  IfStmt(
+                    Lte(Ident("n"), Int(1)),
+                    Stmts(
+                      List(
+                        PrintlnStmt(Str("in then block")),
+                        ReturnStmt(Ident("n"))
+                      )
+                    ),
+                    Stmts(List(SkipStmt))
+                  ),
+                  VarDeclStmt(
+                    IntType,
+                    Ident("f1"),
+                    FunctionCall(
+                      Ident("fibonacci"),
+                      List(Sub(Ident("n"), Int(1)))
+                    )
+                  ),
+                  VarDeclStmt(
+                    IntType,
+                    Ident("f2"),
+                    FunctionCall(
+                      Ident("fibonacci"),
+                      List(Sub(Ident("n"), Int(2)))
+                    )
+                  ),
+                  ReturnStmt(Add(Ident("f1"), Ident("f2")))
+                )
+              )
+            )
+          ),
+          Stmts(
+            List(
+              PrintlnStmt(
+                Str(
+                  "This program calculates the nth fibonacci number recursively."
+                )
+              ),
+              PrintStmt(Str("Please enter n (should not be too large): ")),
+              VarDeclStmt(IntType, Ident("n"), RvalueExpr(Int(0))),
+              ReadStmt(LvalueIdent(Ident("n"))),
+              PrintStmt(Str("The input n is ")),
+              PrintlnStmt(Ident("n")),
+              PrintStmt(Str("The nth fibonacci number is ")),
+              VarDeclStmt(
+                IntType,
+                Ident("result"),
+                FunctionCall(Ident("fibonacci"), List(Ident("n")))
+              ),
+              PrintlnStmt(Ident("result"))
+            )
+          )
+        )
+      case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
 
 }
