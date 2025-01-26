@@ -4,6 +4,13 @@
 # but do *not* change its name.
 
 # feel free to adjust to suit the specific internal flags of your compiler
-./wacc-compiler "$@"
+# Check if a file is passed as an argument
+if [[ $# -eq 1 && -f $1 ]]; then
+  # Pass the contents of the file to the compiler
+  cat "$1" | ./wacc-compiler
+else
+  echo "Usage: ./wacc-run <file>"
+  exit 1
+fi
 
 exit $?
