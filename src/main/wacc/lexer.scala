@@ -147,7 +147,7 @@ object lexer {
     val boolType = lexer.lexeme.symbol("bool")
     val charType = lexer.lexeme.symbol("char")
     val stringType = lexer.lexeme.symbol("string")
-    val pairType = lexer.lexeme.symbol("pair")
+    val pairKW = lexer.lexeme.symbol("pair")
     
     // Unary operators
     val len = lexer.lexeme.symbol("len")

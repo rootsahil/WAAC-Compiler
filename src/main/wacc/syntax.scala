@@ -178,25 +178,38 @@ object Snd extends ParserBridge1[Rvalue, PairElem]
 
 // Type classes
 sealed trait Type 
-
-case class ArrayType(arrayType: Type) extends Type
-
-case class PairType(type1: PairElemType, type2: PairElemType) extends Type
-
 sealed trait PairElemType
 
-// object TypeOrArrayType extends ParserBridge2[Type, , Type] {
-//     def apply(typeOrArrayType: String, squareBrackets: Option[]) = squareBrackets match {
-//         case None => Type(typeOrArrayType)
-//         case Some() => ArrayType(typeOrArrayType)
-//     }
-// }
+case class BaseTypes() extends Type, PairElemType
+object IntType extends BaseTypes, ParserBridge0[Type & PairElemType]
+object BoolType extends BaseTypes, ParserBridge0[Type & PairElemType]
+object CharType extends BaseTypes, ParserBridge0[Type & PairElemType]
+object StringType extends BaseTypes, ParserBridge0[Type & PairElemType]
 
-sealed trait BaseTypes 
-case object IntType extends Type, ParserBridge0[Type]
-case object BoolType extends BaseTypes, ParserBridge0[BaseTypes]
-case object CharType extends BaseTypes, ParserBridge0[BaseTypes]
-case object StringType extends BaseTypes, ParserBridge0[BaseTypes]
+case class ArrayType(arrayType: Type) extends Type, PairElemType
+
+case class PairType(type1: PairElemType, type2: PairElemType) extends Type
+object PairType extends ParserBridge2[PairElemType, PairElemType,Type]
+
+object PairKeyWord extends PairElemType, ParserBridge0[PairElemType]
+
+object TypeOrArrayType1 extends ParserBridge2[Type, Option[List[Unit]], Type] {
+  def apply(base: Type, brackets: Option[List[Unit]])
+    = brackets match {
+    case None    => base                                  
+    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+  }
+}
+
+
+object TypeOrArrayType2 extends ParserBridge2[Type & PairElemType, Option[List[Unit]], PairElemType] {
+  def apply(base: Type & PairElemType, brackets: Option[List[Unit]])
+    = brackets match {
+    case None    => base                                  
+    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+  }
+}
+
 
 // Other classes 
 case class Program(functions: List[Func], stmt: Stmt)

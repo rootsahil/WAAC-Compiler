@@ -12,9 +12,10 @@ import parsley.Parsley.{many, some}
 import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
-    def parse(input: String): Result[String, Stmt] = parser.parse(input)
-    private lazy val parser = fully(stmts)
+    def parse(input: String): Result[String, Type] = parser.parse(input)
+    private lazy val parser = fully(typeParse)
 
+    // expression parsing 
     private lazy val intLiteral: Parsley[Expr] = Int(integer)
     private lazy val boolLiteral: Parsley[Expr] =
         (trueLiteral.as(Bool(true))  | falseLiteral.as(Bool(false)))
@@ -101,13 +102,30 @@ object parser {
         LvaluePairElem(pairElem)
 
     // Type parsing 
-    private lazy val typeParse = IntType <# intType  
-    //     typeOrArrayType | pairType
+    private lazy val typeParse = 
+        TypeOrArrayType1((baseTypes | pairType), 
+                        option(many(leftSquareBracket ~> rightSquareBracket)))
 
-    // private lazy val typeOrArrayType: Parsley[Type] = 
-    //     TypeOrArrayType(typeParse, option(leftSquareBracket, rightSquareBracket))
+    private lazy val baseTypes: Parsley[Type & PairElemType] = 
+        intTypeParse | boolTypeParse | charTypeParse | stringTypeParse
+    private lazy val intTypeParse: Parsley[Type & PairElemType] = 
+        IntType <# intType  
+    private lazy val boolTypeParse: Parsley[Type & PairElemType] = 
+        BoolType <# boolType
+    private lazy val charTypeParse: Parsley[Type & PairElemType] = 
+        CharType <# charType
+    private lazy val stringTypeParse: Parsley[Type & PairElemType] = 
+        StringType <# stringType
+    
+    private lazy val pairType: Parsley[Type] = 
+        PairType(pairKW ~> leftParen ~> pairElemType, 
+                comma ~> pairElemType <~ rightParen)
 
-    // private lazy val 
+    private lazy val pairElemType: Parsley[PairElemType] = 
+        (TypeOrArrayType2(baseTypes, 
+            option(many(leftSquareBracket ~> rightSquareBracket))))
+            | pair
+    private lazy val pair: Parsley[PairElemType] = PairKeyWord <# pairKW
 
 
     // PairElem parsing
