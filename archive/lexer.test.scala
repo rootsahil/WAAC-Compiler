@@ -1,20 +1,21 @@
-package wacc
+// package lexerTest
 
-import org.scalatest.flatspec.AnyFlatSpec
-import org.scalatest.matchers.should.Matchers.*
-import parsley.{Success, Failure}
-import wacc.lexer.*
+// import wacc._
+// import org.scalatest.flatspec.AnyFlatSpec
+// import org.scalatest.matchers.should.Matchers.*
+// import parsley.{Success, Failure}
+// import wacc.lexer.*
 
-class LexerSpec extends AnyFlatSpec {
+// class LexerSpec extends AnyFlatSpec {
 
-  "The lexer" should "parse integers" in {
-    integer.parse("123") shouldBe Success(123)
-    integer.parse("-456") shouldBe Success(-456)
-    integer.parse("+789") shouldBe Success(789)
-    integer.parse("2147483647") shouldBe Success(2147483647) // Max 32-bit int
-    integer.parse("-2147483648") shouldBe Success(-2147483648) // Min 32-bit int
-    integer.parse("0") shouldBe Success(0)
-  }
+  // "The lexer" should "parse integers" in {
+  //   integer.parse("123") shouldBe Success(123)
+  //   integer.parse("-456") shouldBe Success(-456)
+  //   integer.parse("+789") shouldBe Success(789)
+  //   integer.parse("2147483647") shouldBe Success(2147483647) // Max 32-bit int
+  //   integer.parse("-2147483648") shouldBe Success(-2147483648) // Min 32-bit int
+  //   integer.parse("0") shouldBe Success(0)
+  // }
 
   // it should "parse string literals correctly" in {
   //   stringLiteral.parse("\"hello\"") shouldBe Success("hello")
@@ -68,4 +69,4 @@ class LexerSpec extends AnyFlatSpec {
     // and.parse("&&") shouldBe a[Success[_]]
     // or.parse("||") shouldBe a[Success[_]]
   // }
-}
+// }

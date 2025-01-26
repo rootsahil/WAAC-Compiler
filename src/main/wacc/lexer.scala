@@ -94,7 +94,7 @@ object lexer {
     // Keywords
     val begin = lexer.lexeme.symbol("begin")
     val end = lexer.lexeme.symbol("end")
-    val is = lexer.lexeme.symbol("is")
+    val isKW = lexer.lexeme.symbol("is")
     val skip = lexer.lexeme.symbol("skip")
     val read = lexer.lexeme.symbol("read")
     val free = lexer.lexeme.symbol("free")
@@ -110,7 +110,7 @@ object lexer {
     val doKW = lexer.lexeme.symbol("do")
     val done = lexer.lexeme.symbol("done")
     val call = lexer.lexeme.symbol("call")
-    val newpair = lexer.lexeme.symbol("newpair")
+    val newPairLiteral = lexer.lexeme.symbol("newpair")
     val nullLiteral = lexer.lexeme.symbol("null")
 
     // Operators
@@ -131,8 +131,8 @@ object lexer {
     val not = lexer.lexeme.symbol("!")
 
     // Pair element accessors
-    val fst = lexer.lexeme.symbol("fst")
-    val snd = lexer.lexeme.symbol("snd")
+    val fstKW = lexer.lexeme.symbol("fst")
+    val sndKW = lexer.lexeme.symbol("snd")
 
     // Brackets and delimiters
     val leftParen = lexer.lexeme.symbol("(")
@@ -147,7 +147,7 @@ object lexer {
     val boolType = lexer.lexeme.symbol("bool")
     val charType = lexer.lexeme.symbol("char")
     val stringType = lexer.lexeme.symbol("string")
-    val pairType = lexer.lexeme.symbol("pair")
+    val pairKW = lexer.lexeme.symbol("pair")
     
     // Unary operators
     val len = lexer.lexeme.symbol("len")
@@ -160,8 +160,8 @@ object lexer {
     // Literals
     val trueLiteral = lexer.lexeme.symbol("true")
     val falseLiteral = lexer.lexeme.symbol("false")
-    val characterLiteral = lexer.lexeme.character
-    val stringLiteral = lexer.lexeme.string
+    val characterLiteral = lexer.lexeme.character.ascii
+    val stringLiteral = lexer.lexeme.string.ascii
 
     // Whitespace and Comments
     // val whitespace = lexer.space

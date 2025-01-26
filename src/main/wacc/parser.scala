@@ -9,33 +9,31 @@ import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
 import lexer.implicits.implicitSymbol
 import lexer.{integer, fully}
 import parsley.Parsley.{many, some}
+import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
-    def parse(input: String): Result[String, Expr] = parser.parse(input)
-    private lazy val parser = fully(expr)
+    def parse(input: String): Result[String, Program] = parser.parse(input)
+    private lazy val parser = fully(program)
 
+    // expression parsing 
     private lazy val intLiteral: Parsley[Expr] = Int(integer)
     private lazy val boolLiteral: Parsley[Expr] =
         (trueLiteral.as(Bool(true))  | falseLiteral.as(Bool(false)))
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen
-    private val identifier: Parsley[Expr] = Ident(lexer.identifier)
 
-    private lazy val arrayElem: Parsley[Expr] =
-        ArrayElem(Ident(lexer.identifier), 
-        some(leftSquareBracket ~> expr <~ rightSquareBracket))
+    private lazy val identifierOrArrayElem: Parsley[Expr] =
+    ArrayOrIdent(lexer.identifier, 
+                option(some(leftSquareBracket ~> expr <~ rightSquareBracket)))
 
-    // private lazy val identifierOrArrayElem: Parsley[Expr] =
-    // ArrayElem((Ident(lexer.identifier), some(leftSquareBracket ~> expr <~ rightSquareBracket)))
-    // <|> Ident(lexer.identifier)
+    private lazy val stringLiteralExpr: Parsley[Expr] = Str(stringLiteral)
 
-    // private lazy val stringLiteralExpr: Parsley[Expr] = Parsley(lexer.stringLiteral).map(Str(_))
-
-    // private lazy val charLiteralExpr: Parsley[Expr] = Char(lexer.characterLiteral.parser)
+    private lazy val charLiteralExpr: Parsley[Expr] = Ch(characterLiteral)
 
     private lazy val pairLiteral: Parsley[Expr] = PairLiteral <# nullLiteral
 
     private lazy val atom: Parsley[Expr] =
-        intLiteral | boolLiteral | parenExpr | identifier | pairLiteral
+        intLiteral | boolLiteral | charLiteralExpr | stringLiteralExpr | 
+        pairLiteral | identifierOrArrayElem | parenExpr
 
     private lazy val expr: Parsley[Expr] = 
         precedence(atom)( 
@@ -51,4 +49,96 @@ object parser {
                         Neq <# notEquals),
             Ops(InfixR)(And <# and, 
                         Or <# or)) 
+
+    // Statement parsing 
+    private lazy val stmt: Parsley[Stmt] = 
+        skipLiteral | varDeclStmt | assignmentStmt |
+        printStmt   | printlnStmt | ifStmt |
+        whileStmt   | blockStmt   | readStmt |
+        freeStmt    | returnStmt  | exitStmt 
+
+    private lazy val skipLiteral: Parsley[Stmt] = SkipStmt <# skip
+    private lazy val varDeclStmt: Parsley[Stmt] = 
+        VarDeclStmt(typeParse, identifierOrArrayElem, assign ~> rvalue) 
+    private lazy val assignmentStmt: Parsley[Stmt] = 
+        AssignmentStmt(lvalue, assign ~> rvalue)
+    private lazy val printStmt: Parsley[Stmt] = PrintStmt(print ~> expr)
+    private lazy val printlnStmt: Parsley[Stmt] = PrintlnStmt(println ~> expr)
+    private lazy val ifStmt: Parsley[Stmt] = 
+        IfStmt(ifKW ~> expr, thenKW ~> stmts, elseKW ~> stmts <~ fi)
+    private lazy val whileStmt: Parsley[Stmt] = 
+        WhileStmt(whileKW ~> expr, doKW ~> stmts <~ done)
+    private lazy val blockStmt: Parsley[Stmt] = 
+        BlockStmt(begin ~> stmt <~ end)
+    private lazy val readStmt: Parsley[Stmt] = ReadStmt(read ~> lvalue)
+    private lazy val freeStmt: Parsley[Stmt] = FreeStmt(free ~> expr)
+    private lazy val returnStmt: Parsley[Stmt] = ReturnStmt(returnKW ~> expr)
+    private lazy val exitStmt: Parsley[Stmt] = ExitStmt(exit ~> expr)
+
+    private lazy val stmts = Stmts(sepBy1(stmt, semicolon))
+
+    // Rvalue parsing 
+    private lazy val rvalue: Parsley[Rvalue] = 
+        rvalueExpr | arrayLiteral | newPair | rvaluePairElem | functionCall
+
+    private lazy val rvalueExpr: Parsley[Rvalue] = RvalueExpr(expr)    
+    private lazy val arrayLiteral: Parsley[Rvalue] = 
+    ArrayLiteral(leftSquareBracket ~> sepBy1(expr, comma) <~ rightSquareBracket)
+    private lazy val newPair: Parsley[Rvalue] =
+        NewPair(newPairLiteral ~> leftParen ~> expr, comma ~> expr <~ rightParen)
+    private lazy val rvaluePairElem: Parsley[Rvalue] = PairElement(pairElem)
+    private lazy val functionCall: Parsley[Rvalue] = 
+        FunctionCall(call ~> identifierOrArrayElem, 
+                       leftParen ~> sepBy(expr, comma) <~ rightParen)
+
+    // Lvalue parsing
+    private lazy val lvalue : Parsley[Lvalue] = 
+        lvalueIdentorArrayElem | lvaluePairElem
+
+    private lazy val lvalueIdentorArrayElem: Parsley[Lvalue] = 
+        LvalueIdentOrArrayElem(identifierOrArrayElem)
+    private lazy val lvaluePairElem: Parsley[Lvalue] = 
+        LvaluePairElem(pairElem)
+
+    // Type parsing 
+    private lazy val typeParse = 
+        TypeOrArrayType1((baseTypes | pairType), 
+                        option(many(leftSquareBracket ~> rightSquareBracket)))
+
+    private lazy val baseTypes: Parsley[Type & PairElemType] = 
+        intTypeParse | boolTypeParse | charTypeParse | stringTypeParse
+    private lazy val intTypeParse: Parsley[Type & PairElemType] = 
+        IntType <# intType  
+    private lazy val boolTypeParse: Parsley[Type & PairElemType] = 
+        BoolType <# boolType
+    private lazy val charTypeParse: Parsley[Type & PairElemType] = 
+        CharType <# charType
+    private lazy val stringTypeParse: Parsley[Type & PairElemType] = 
+        StringType <# stringType
+    
+    private lazy val pairType: Parsley[Type] = 
+        PairType(pairKW ~> leftParen ~> pairElemType, 
+                comma ~> pairElemType <~ rightParen)
+
+    private lazy val pairElemType: Parsley[PairElemType] = 
+        (TypeOrArrayType2(baseTypes, 
+            option(many(leftSquareBracket ~> rightSquareBracket))))
+            | pair
+    private lazy val pair: Parsley[PairElemType] = PairKeyWord <# pairKW
+
+
+    // PairElem parsing
+    private lazy val pairElem: Parsley[PairElem] = fst | snd
+    private lazy val fst: Parsley[PairElem]= Fst(fstKW ~> lvalue)
+    private lazy val snd: Parsley[PairElem]= Snd(sndKW ~> rvalue)
+
+    // Program parsing 
+    private lazy val program: Parsley[Program] = 
+        Program(begin ~> many(func), stmts <~ end)
+    private lazy val func = 
+        Func(typeParse, identifierOrArrayElem, 
+                        leftParen ~> sepBy(param, comma) <~ rightParen, 
+                        isKW ~> stmts <~ end)
+    private lazy val param = 
+        Param(typeParse, identifierOrArrayElem)
 }
