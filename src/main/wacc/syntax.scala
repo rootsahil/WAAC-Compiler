@@ -174,8 +174,8 @@ sealed  trait PairElem
 case class Fst(value: Lvalue) extends PairElem
 object Fst extends ParserBridge1[Lvalue, PairElem]
 
-case class Snd(value: Rvalue) extends PairElem
-object Snd extends ParserBridge1[Rvalue, PairElem]
+case class Snd(value: Lvalue) extends PairElem
+object Snd extends ParserBridge1[Lvalue, PairElem]
 
 // Type classes
 sealed trait Type 
