@@ -7,9 +7,9 @@
 # Check if a file is passed as an argument
 if [[ $# -eq 1 && -f $1 ]]; then
   # Pass the contents of the file to the compiler
-  cat "$1" | ./wacc-compiler
+  ./wacc-compiler "$1"
 else
-  echo "Usage: ./wacc-run <file>"
+  echo "Usage: ./compile <file>"
   exit 1
 fi
 

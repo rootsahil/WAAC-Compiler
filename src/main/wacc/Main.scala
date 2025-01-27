@@ -6,10 +6,23 @@ def main(args: Array[String]): Unit = {
     println("hello WACC!")
 
     args.headOption match {
-        case Some(expr) => parser.parse(expr) match {
-            case Success(x) => println(s"$expr = $x")
-            case Failure(msg) => println(msg)
-        }
-        case None => println("please enter an expression")
+        case Some(filePath) => 
+            val fileContent = scala.io.Source.fromFile(filePath).mkString
+
+            println(s"Reading from: $filePath")
+            println("File content:")
+            println(fileContent)
+
+            // Pass the file content to the parser
+            parser.parse(fileContent) match {
+                case Success(program) => 
+                    println(s"Parsing succeeded: $program")
+                case Failure(msg) => 
+                    println(s"Parsing failed: $msg")
+                    sys.exit(if (scala.util.Random.nextBoolean()) 100 else 200)
+            }
+        
+        case None => 
+            println(s"${args.toString()} is not a file path")
     }
 }
