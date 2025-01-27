@@ -26,7 +26,10 @@ object lexer {
                 "is", "skip", "read", "free", "return", "exit",
                 "print", "println", "if", "then", "else", "fi",
                 "while", "do", "done", "call",
-                "newpair"),
+                "newpair",
+                // pair keywords
+                "fst", "snd"
+                ),
             hardOperators = Set(
                 // unaryy operators
                 "!", "-", "len", "ord", "chr",
@@ -35,9 +38,8 @@ object lexer {
                 ">", ">=", "<", "<=", 
                 "==", "!=", "&&", "||",
                 // special symbols 
-                "=", ";", "(", ")", "[", "]",
-                // pair operators
-                "fst", "snd")
+                "=", ";", "(", ")", "[", "]"
+                )
         ),
         numericDesc = NumericDesc.plain.copy(
             integerNumbersCanBeBinary = false,
@@ -49,7 +51,7 @@ object lexer {
             binaryLeads = Set.empty, 
             hexadecimalLeads = Set.empty,
             octalLeads = Set.empty, 
-            leadingZerosAllowed = false,         
+            leadingZerosAllowed = true,         
             decimalExponentDesc = ExponentDesc.NoExponents,
             hexadecimalExponentDesc = ExponentDesc.NoExponents,
             octalExponentDesc = ExponentDesc.NoExponents,

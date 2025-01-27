@@ -8,7 +8,7 @@ import parsley.expr.Ops
 import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
 import lexer.implicits.implicitSymbol
 import lexer.{integer, fully}
-import parsley.Parsley.{many, some}
+import parsley.Parsley.{atomic, many, some}
 import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
@@ -69,7 +69,7 @@ object parser {
     private lazy val whileStmt: Parsley[Stmt] = 
         WhileStmt(whileKW ~> expr, doKW ~> stmts <~ done)
     private lazy val blockStmt: Parsley[Stmt] = 
-        BlockStmt(begin ~> stmt <~ end)
+        BlockStmt(begin ~> stmts <~ end)
     private lazy val readStmt: Parsley[Stmt] = ReadStmt(read ~> lvalue)
     private lazy val freeStmt: Parsley[Stmt] = FreeStmt(free ~> expr)
     private lazy val returnStmt: Parsley[Stmt] = ReturnStmt(returnKW ~> expr)
@@ -83,7 +83,7 @@ object parser {
 
     private lazy val rvalueExpr: Parsley[Rvalue] = RvalueExpr(expr)    
     private lazy val arrayLiteral: Parsley[Rvalue] = 
-    ArrayLiteral(leftSquareBracket ~> sepBy1(expr, comma) <~ rightSquareBracket)
+    ArrayLiteral(leftSquareBracket ~> sepBy(expr, comma) <~ rightSquareBracket)
     private lazy val newPair: Parsley[Rvalue] =
         NewPair(newPairLiteral ~> leftParen ~> expr, comma ~> expr <~ rightParen)
     private lazy val rvaluePairElem: Parsley[Rvalue] = PairElement(pairElem)
@@ -130,15 +130,15 @@ object parser {
     // PairElem parsing
     private lazy val pairElem: Parsley[PairElem] = fst | snd
     private lazy val fst: Parsley[PairElem]= Fst(fstKW ~> lvalue)
-    private lazy val snd: Parsley[PairElem]= Snd(sndKW ~> rvalue)
+    private lazy val snd: Parsley[PairElem]= Snd(sndKW ~> lvalue)
 
     // Program parsing 
     private lazy val program: Parsley[Program] = 
         Program(begin ~> many(func), stmts <~ end)
     private lazy val func = 
-        Func(typeParse, identifierOrArrayElem, 
+        atomic(Func(typeParse, identifierOrArrayElem, 
                         leftParen ~> sepBy(param, comma) <~ rightParen, 
-                        isKW ~> stmts <~ end)
+                        isKW ~> stmts <~ end))
     private lazy val param = 
         Param(typeParse, identifierOrArrayElem)
 }
