@@ -1,4 +1,8 @@
+# Scala-related directories
 .metals/
 .bsp/
 .scala-build/
 .vscode/
+
+# Ignore wacc-compiler binary or compiled file
+wacc-compiler
