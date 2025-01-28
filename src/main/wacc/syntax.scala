@@ -180,13 +180,12 @@ object Snd extends ParserBridge1[Lvalue, PairElem]
 // Type classes
 sealed trait Type 
 sealed trait PairElemType
+sealed trait BaseTypes extends Type, PairElemType
 
-case class BaseTypes() extends Type, PairElemType
-object IntType extends BaseTypes, ParserBridge0[Type & PairElemType]
-object BoolType extends BaseTypes, ParserBridge0[Type & PairElemType]
-object CharType extends BaseTypes, ParserBridge0[Type & PairElemType]
-object StringType extends BaseTypes, ParserBridge0[Type & PairElemType]
-
+case object IntType extends BaseTypes with ParserBridge0[BaseTypes]
+case object BoolType extends BaseTypes with ParserBridge0[BaseTypes]
+case object CharType extends BaseTypes with ParserBridge0[BaseTypes]
+case object StringType extends BaseTypes with ParserBridge0[BaseTypes]
 case class ArrayType(arrayType: Type) extends Type, PairElemType
 
 case class PairType(type1: PairElemType, type2: PairElemType) extends Type
