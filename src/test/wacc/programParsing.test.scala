@@ -45,6 +45,46 @@ class ParserSpec extends AnyFlatSpec {
       case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
     }
   }
+
+  it should "parse a program with a function ret" in {
+    parser.parse("""
+    begin
+      bool f() is
+        if true then
+          return true
+        else
+          return false
+        fi
+      end
+      skip
+    end
+    """) match {
+      case Success(result) =>
+        result shouldBe Program(List(
+          Func(
+            BoolType,
+            Ident("f"),
+            List(),
+            Stmts(
+              List(
+                IfStmt(
+                  Bool(true),
+                  Stmts(List(ReturnStmt(Bool(true)))),
+                  Stmts(List(ReturnStmt(Bool(false))))
+                )
+              )
+            )
+          )),
+          Stmts(
+            List(
+              SkipStmt
+            )
+          )
+        )
+      case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
+    }
+  }
+
   it should "parse a program with a recursive fibonacci function correctly" in {
     parser.parse("""
       # this is a test comment
