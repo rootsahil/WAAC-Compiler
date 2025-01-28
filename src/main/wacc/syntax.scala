@@ -219,8 +219,31 @@ trait ParamOrFuncTrait
 case class Func(funcReturnType: Type, ident: Expr, params: List[Param], stmt: Stmt)
 object Func extends ParserBridge4[Type, Expr, List[Param], Stmt, Func]
 
+object ValidFunc extends ParserBridge4[Type, Expr, List[Param], Stmt, Func] {
+  def apply(funcReturnType: Type, ident: Expr, params: List[Param], stmt: Stmt) =
+    if checkReturn(stmt) then
+      Func(funcReturnType, ident, params, stmt)
+    else
+      sys.exit(100)      
+  }
+
+def checkReturn(stmt: Stmt): Boolean = lastStmt(stmt) match {
+  case ReturnStmt(_) => true
+  case ExitStmt(_) => true
+  case IfStmt(_, t, e) => checkReturn(t) && checkReturn(e) 
+  case _ => false
+}
+
+def lastStmt(stmt: Stmt): Stmt = stmt match {
+  case Stmts(statements) => statements.last
+  case _ => stmt
+}
+
 case class Param(paramType: Type, ident: Expr) 
 object Param extends ParserBridge2[Type, Expr, Param]
+
+case class ReturningBlock(statements: (List[Stmt], Stmt)) extends Stmt
+object ReturningBlock extends ParserBridge1[(List[Stmt], Stmt), Stmt]
 
 // object ParamOrFunction extends ParserBridge3[Type, Expr, Option[(List[Param], Stmt)], ParamOrFuncTrait] {
 //     def apply(typeOfPOrF: Type, ident: Expr, 

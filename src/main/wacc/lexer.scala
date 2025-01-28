@@ -91,7 +91,7 @@ object lexer {
     val implicits = lexer.lexeme.symbol.implicits
 
      // Numbers
-    val integer = lexer.lexeme.integer.decimal
+    val integer = lexer.lexeme.integer.decimal32[BigInt]
 
     // Keywords
     val begin = lexer.lexeme.symbol("begin")

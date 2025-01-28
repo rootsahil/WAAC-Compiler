@@ -19,7 +19,7 @@ def main(args: Array[String]): Unit = {
                     println(s"Parsing succeeded: $program")
                 case Failure(msg) => 
                     println(s"Parsing failed: $msg")
-                    sys.exit(if (scala.util.Random.nextBoolean()) 100 else 200)
+                    sys.exit(100)
             }
         
         case None => 

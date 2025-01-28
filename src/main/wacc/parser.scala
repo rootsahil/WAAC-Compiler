@@ -6,6 +6,7 @@ import parsley.{Parsley, Result}
 import parsley.expr.{chain, precedence}
 import parsley.expr.Ops
 import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
+import parsley.debug.DebugCombinators
 import lexer.implicits.implicitSymbol
 import lexer.{integer, fully}
 import parsley.Parsley.{atomic, many, some}
@@ -136,9 +137,10 @@ object parser {
     private lazy val program: Parsley[Program] = 
         Program(begin ~> many(func), stmts <~ end)
     private lazy val func = 
-        atomic(Func(typeParse, identifierOrArrayElem, 
+        atomic(ValidFunc(typeParse, identifierOrArrayElem, 
                         leftParen ~> sepBy(param, comma) <~ rightParen, 
                         isKW ~> stmts <~ end))
+
     private lazy val param = 
         Param(typeParse, identifierOrArrayElem)
 }
