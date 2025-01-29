@@ -1,7 +1,7 @@
 stages:         
   - compile
   - unit-tests
-  - integeration-tests
+  - integration-tests
 
 compile: 
   stage: compile
