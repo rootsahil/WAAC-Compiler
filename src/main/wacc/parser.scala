@@ -9,7 +9,8 @@ import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
 import parsley.debug.DebugCombinators
 import lexer.implicits.implicitSymbol
 import lexer.{integer, fully}
-import parsley.Parsley.{atomic, many, some}
+import parsley.Parsley.{atomic, many, notFollowedBy, some}
+import parsley.character.digit
 import parsley.combinator.{option, sepBy1, sepBy}
 
 object parser {
@@ -38,7 +39,7 @@ object parser {
 
     private lazy val expr: Parsley[Expr] = 
         precedence(atom)( 
-            Ops(Prefix)(Neg <# minus, Not <# not, 
+            Ops(Prefix)(atomic(Neg <# minus <~ notFollowedBy(digit)), Not <# not, 
                 Len <# len, Chr <# chr, Ord <# ord),
             Ops(InfixL)(Mul <# multiply, Div <# divide, Mod <# modulo), 
             Ops(InfixL)(Add <# plus, Sub <# minus),

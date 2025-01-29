@@ -191,7 +191,7 @@ case class ArrayType(arrayType: Type) extends Type, PairElemType
 case class PairType(type1: PairElemType, type2: PairElemType) extends Type
 object PairType extends ParserBridge2[PairElemType, PairElemType,Type]
 
-object PairKeyWord extends PairElemType, ParserBridge0[PairElemType]
+case object PairKeyWord extends PairElemType with ParserBridge0[PairElemType]
 
 object TypeOrArrayType1 extends ParserBridge2[Type, Option[List[Unit]], Type] {
   def apply(base: Type, brackets: Option[List[Unit]])
