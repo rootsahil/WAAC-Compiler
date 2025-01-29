@@ -10,6 +10,7 @@ class ParserSpec extends AnyFlatSpec {
     parser.parse("""
     begin
       println "this will just exit";
+      println -2147483648;
       exit -1
     end
   """) match {
@@ -17,7 +18,10 @@ class ParserSpec extends AnyFlatSpec {
         result shouldBe Program(
           Nil,
           Stmts(
-            List(PrintlnStmt(Str("this will just exit")), ExitStmt(Neg(Int(1))))
+            List(
+              PrintlnStmt(Str("this will just exit")),
+              PrintlnStmt(Int(-2147483648)),
+              ExitStmt(Int(-1)))
           )
         )
       case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
