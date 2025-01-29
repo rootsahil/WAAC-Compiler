@@ -3,7 +3,7 @@ package wacc
 import parsley.{Success, Failure}
 
 def main(args: Array[String]): Unit = {
-    println("hello WACC!")
+    println("Hello WACC!")
 
     args.headOption match {
         case Some(filePath) => 
