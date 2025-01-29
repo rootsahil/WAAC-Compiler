@@ -7,7 +7,6 @@ compile:
   stage: compile
   script:
     - scala-cli compile .
-    - make
 
 unit-tests:
   stage: unit-tests
