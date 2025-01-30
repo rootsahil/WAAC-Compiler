@@ -18,7 +18,7 @@ object parser {
     private lazy val parser = fully(program)
 
     // expression parsing 
-    private lazy val intLiteral: Parsley[Expr] = Int(integer)
+    private lazy val intLiteral: Parsley[Expr] = IntExpr(integer)
     private lazy val boolLiteral: Parsley[Expr] =
         (trueLiteral.as(Bool(true))  | falseLiteral.as(Bool(false)))
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen

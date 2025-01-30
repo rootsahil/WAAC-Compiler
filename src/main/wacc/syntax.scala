@@ -8,8 +8,8 @@ import parsley.Parsley
 sealed trait Expr
 
 // Base expressions
-case class Int(x: BigInt) extends Expr
-object Int extends ParserBridge1[BigInt, Expr]
+case class IntExpr(x: BigInt) extends Expr
+object IntExpr extends ParserBridge1[BigInt, Expr]
 
 case class Bool(value: Boolean) extends Expr
 object Bool extends ParserBridge1[Boolean, Expr]
