@@ -44,7 +44,7 @@ class SemanticAnalyser {
 
         case VarDeclStmt(varType, Ident(name), value) =>
         if (!symTab.insertVar(name, varType)) {
-        println(s"Semantic Error: Variable '$name' already declared.")
+            println(s"Semantic Error: Variable '$name' already declared.")
         }
         analyseRvalue(value, symTab)
 
