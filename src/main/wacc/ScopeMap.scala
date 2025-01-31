@@ -2,26 +2,26 @@ package wacc
 
 import scala.collection.mutable
 
-sealed trait SymbolEntry
+sealed trait ScopeMapEntry
 
-case class VarEntry(tpe: Type) extends SymbolEntry
-case class FuncEntry(paramTypes: List[Type], returnType: Type) extends SymbolEntry
+case class VarEntry(tpe: Type) extends ScopeMapEntry
+case class FuncEntry(paramTypes: List[Type], returnType: Type) extends ScopeMapEntry
 
-case class SymbolTable(
-  symbols: mutable.Map[String, SymbolEntry],
-  parent: Option[SymbolTable]
+case class ScopeMap(
+  entries: mutable.Map[String, ScopeMapEntry],
+  parent: Option[ScopeMap]
 ) {
 
-  def insert(name: String, entry: SymbolEntry): Boolean = {
-    if (symbols.contains(name)) false
+  def insert(name: String, entry: ScopeMapEntry): Boolean = {
+    if (entries.contains(name)) false
     else {
-      symbols(name) = entry
+      entries(name) = entry
       true
     }
   }
 
-  def lookup(name: String): Option[SymbolEntry] = {
-    symbols.get(name) match {
+  def lookup(name: String): Option[ScopeMapEntry] = {
+    entries.get(name) match {
       case Some(entry) => Some(entry)
       case None        => parent.flatMap(_.lookup(name)) // recursion yay : )
     }

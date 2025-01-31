@@ -4,6 +4,3 @@
 .scala-build/
 .vscode/
 *.log
-
-# Ignore wacc-compiler binary or compiled file
-wacc-compiler

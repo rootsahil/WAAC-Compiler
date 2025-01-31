@@ -15,12 +15,16 @@ def main(args: Array[String]): Unit = {
 
             // Pass the file content to the parser
             parser.parse(fileContent) match {
-                case Success(program) => 
+                case Success(program) => {
+                    val semAn = SemanticAnalyser()
+                    semAn.analyseProgram(program)
                     println(s"Parsing succeeded: $program")
+                }
                 case Failure(msg) => 
                     println(s"Parsing failed: $msg")
                     sys.exit(100)
             }
+            
         
         case None => 
             println(s"${args.toString()} is not a file path")
