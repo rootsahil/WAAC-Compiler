@@ -114,8 +114,8 @@ class ParserSpec extends AnyFlatSpec {
         print "The input n is " ;
         println n ;
         print "The nth fibonacci number is " ;
-        int result = call fibonacci(n) ;
-        println result
+        int length = call fibonacci(n) ;
+        println length
       end
     """) match {
       case Success(result) =>
@@ -173,10 +173,10 @@ class ParserSpec extends AnyFlatSpec {
               PrintStmt(Str("The nth fibonacci number is ")),
               VarDeclStmt(
                 IntType,
-                Ident("result"),
+                Ident("length"),
                 FunctionCall(Ident("fibonacci"), List(Ident("n")))
               ),
-              PrintlnStmt(Ident("result"))
+              PrintlnStmt(Ident("length"))
             )
           )
         )

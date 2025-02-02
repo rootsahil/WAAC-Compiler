@@ -2,6 +2,7 @@ package wacc
 import scala.collection.mutable
 
 class SemanticAnalyser {
+    val st = SymbolTable
   
     def analyseProgram(prog:Program): Unit = {
 
@@ -14,18 +15,18 @@ class SemanticAnalyser {
             if (!topLevelTable.insertFunc(funcName, paramTypes, retType)) {
                 println(s"Semantic Error: FUnction '$funcName' already declared : (")
                 sys.exit(200)
-
             }
+            st.addFunc(funcName, retType, params)
         }
 
         for (func <- prog.functions) {
             val Func(retType, Ident(funcName), params, funcBody) = func
 
-            val functionScope = ScopeMap(mutable.Map.empty, Some(topLevelTable))
-
+            val funcParent = ScopeMap(mutable.Map.empty, Some(topLevelTable))
+        
             params.foreach { 
                 case Param(paramType, Ident(paramName)) =>
-                    if (!functionScope.insertVar(paramName, paramType)) {
+                    if (!funcParent.insertVar(paramName, paramType)) {
                         print(s"semantic error: parameter '$paramName' is already defined")
                         sys.exit(200)
 
@@ -35,6 +36,9 @@ class SemanticAnalyser {
                     println(s"Semantic Error: Invalid parameter identifier: $otherExpr")
                     sys.exit(200)              
             }
+
+            val functionScope = ScopeMap(mutable.Map.empty, Some(funcParent))
+
             analyseStmt(funcBody, functionScope)
         }
         analyseStmt(prog.stmt, topLevelTable)
@@ -46,9 +50,13 @@ class SemanticAnalyser {
             stmts.foreach(s => analyseStmt(s, currScopeMap))
 
         case VarDeclStmt(varType, Ident(name), value) =>
-        if (!currScopeMap.insertVar(name, varType)) {
+        if (currScopeMap.lookupVarInCurrScope(name).isDefined) {
             println(s"Semantic Error: Variable '$name' already declared.")
             sys.exit(200)
+        }
+        else {
+            currScopeMap.insertVar(name, varType)
+            st.addVar(name, varType)
         }
         analyseRvalue(value, currScopeMap)
 

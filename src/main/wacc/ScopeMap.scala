@@ -34,6 +34,13 @@ case class ScopeMap(
     }
   }
 
+  def lookupVarInCurrScope(name: String): Option[Type] = {
+    entries.get(name) match {
+      case Some(VarEntry(tpe)) => Some(tpe)
+      case _                   => None
+    }
+  }
+
   def lookupFunc(name: String): Option[(List[Type], Type)] = {
     lookup(name) match {
       case Some(FuncEntry(params, ret)) => Some((params, ret))

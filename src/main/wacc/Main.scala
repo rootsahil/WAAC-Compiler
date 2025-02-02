@@ -19,6 +19,7 @@ def main(args: Array[String]): Unit = {
                     val semAn = SemanticAnalyser()
                     semAn.analyseProgram(program)
                     println(s"Parsing succeeded: $program")
+                    println(s"Symbol Table: vars: ${semAn.st.printSymbols()}")
                 }
                 case Failure(msg) => 
                     println(s"Parsing failed: $msg")

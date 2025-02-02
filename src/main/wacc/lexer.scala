@@ -15,6 +15,7 @@ object lexer {
         ),
         symbolDesc = SymbolDesc.plain.copy(
             hardKeywords = Set(
+                "len", "ord", "chr",
                 // bool-liter
                 "true", "false",
                 // pair liter
@@ -31,8 +32,8 @@ object lexer {
                 "fst", "snd"
                 ),
             hardOperators = Set(
-                // unaryy operators
-                "!", "-", "len", "ord", "chr",
+                // unary operators
+                "!", "-",
                 // binary operators
                 "+", "-", "*", "/", "%",
                 ">", ">=", "<", "<=", 
