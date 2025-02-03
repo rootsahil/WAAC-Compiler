@@ -1,8 +1,7 @@
 package wacc
 import scala.collection.mutable
 
-class SemanticAnalyser {
-    val st = SymbolTable
+object SemanticAnalyser {
   
     def analyseProgram(prog:Program): Program = {
 
@@ -16,7 +15,7 @@ class SemanticAnalyser {
                 println(s"Semantic Error: FUnction '$funcName' already declared : (")
                 sys.exit(200)
             }
-            st.addFunc(funcName, retType, params)
+            SymbolTable.addFunc(funcName, retType, params)
         }
         
         val analysedFuncs = prog.functions.map { func =>
@@ -56,7 +55,7 @@ class SemanticAnalyser {
         }
         else {
             currScopeMap.insertVar(name, varType)
-            st.addVar(name, varType)
+            SymbolTable.addVar(name, varType)
         }
         VarDeclStmt(varType, Ident(name), analyseRvalue(value, currScopeMap)) 
 

@@ -16,11 +16,10 @@ def main(args: Array[String]): Unit = {
             // Pass the file content to the parser
             parser.parse(fileContent) match {
                 case Success(program) => {
-                    val semAn = SemanticAnalyser()
-                    semAn.analyseProgram(program)
+                    SemanticAnalyser.analyseProgram(program)
                     TypeChecker.checkTypeProgram(program)
                     println(s"Parsing succeeded: $program")
-                    println(s"Symbol Table: vars: ${semAn.st.printSymbols()}")
+                    println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
                 }
                 case Failure(msg) => 
                     println(s"Parsing failed: $msg")
