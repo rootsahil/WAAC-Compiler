@@ -6,29 +6,46 @@ type Name = String
 type QualifiedName = Int
 
 object SymbolTable {
-  var qName: Int = 1
+  private var qName: QualifiedName = 0
 
-  val varMap: mutable.Map[QualifiedName, (Name, Type)] = mutable.Map()
+  private def getNextqName: QualifiedName = {
+    val current = qName
+    qName += 1
+    current
+  }
 
-  val funcMap: mutable.Map[QualifiedName, (Name, Type, List[Param])] = mutable.Map()
+  private val varMap: mutable.Map[QualifiedName, (Name, Type)] = mutable.Map()
+  private val funcMap: mutable.Map[QualifiedName, (Name, Type, List[Param])] = 
+    mutable.Map()
 
   def addVar(name: Name, tpe: Type): Unit = {
-    varMap += (SymbolTable.qName -> (name, tpe))
-    SymbolTable.qName += 1
+    varMap += (getNextqName -> (name, tpe))
   }
 
   def addFunc(name: Name, retType: Type, params: List[Param]): Unit = {
-    funcMap += (SymbolTable.qName -> (name, retType, params))
-    SymbolTable.qName += 1
+    funcMap += (getNextqName -> (name, retType, params))
   }
 
   def printSymbols(): Unit = {
     println(s"Funcs: ${funcMap.size}, Vars: ${varMap.size}")
     funcMap.foreach { case (qName, (name, retType, params)) =>
-      println(s"$qName -> $name: $retType(${params.map(_.ident).mkString(", ")})")
+       println(s"$qName -> $name: $retType(${params.map(_.ident).mkString(", ")})")
     }
     varMap.foreach { case (qName, (name, tpe)) => println(s"$qName -> $name: $tpe") }
   }
+
+  // lookup functions
+  def lookupVar(qn: QualifiedName): Option[Type] = {
+    varMap.get(qn).map(_._2)
+  }
+  def lookupFunc(qn: QualifiedName): Option[(Type, List[Param])] = {
+    funcMap.get(qn).map { case (_, retType, params) => (retType, params) }
+  }
+
+  // read only access to vars and func (uncomment if needed)
+  // def getVars: Map[QualifiedName, (Name, Type)] = varMap.toMap
+  // def getFuncs: Map[QualifiedName, (Name, Type, List[Param])] = funcMap.toMap
+
 
   //  // Stack of scopes: each scope is a map of var names to qualified names 
   // private var scopes: List[Map[String, String]] = List(Map())
