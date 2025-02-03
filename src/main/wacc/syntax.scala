@@ -191,6 +191,10 @@ case class ArrayType(arrayType: Type) extends Type, PairElemType
 case class PairType(type1: PairElemType, type2: PairElemType) extends Type
 object PairType extends ParserBridge2[PairElemType, PairElemType,Type]
 
+// Represents an erased pair (`pair` type without known elements)
+case object AnyPair extends PairElemType 
+
+
 case object PairKeyWord extends PairElemType with ParserBridge0[PairElemType]
 
 object TypeOrArrayType1 extends ParserBridge2[Type, Option[List[Unit]], Type] {
