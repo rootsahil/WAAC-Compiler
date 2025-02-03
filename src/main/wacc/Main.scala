@@ -18,6 +18,7 @@ def main(args: Array[String]): Unit = {
                 case Success(program) => {
                     val semAn = SemanticAnalyser()
                     semAn.analyseProgram(program)
+                    TypeChecker.checkTypeProgram(program)
                     println(s"Parsing succeeded: $program")
                     println(s"Symbol Table: vars: ${semAn.st.printSymbols()}")
                 }

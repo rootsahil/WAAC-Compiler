@@ -36,140 +36,47 @@ object ArrayOrIdent extends ParserBridge2[String, Option[List[Expr]], Expr] {
 }
 
 // Unary and binary operators
-case class Not(x: Expr)  extends Expr
-object Not extends UnaryTypeCheckingBridge[Expr, Expr]
-{
-  def checkType(x: Expr): Boolean = x match {
-    case Bool(_) => true 
-    case _       => false 
-  }
-  def errorMessage: String = 
-    "Logical NOT is not applied to a Boolean expression"
-}
+case class Not(x: Expr) extends Expr
+object Not extends ParserBridge1[Expr, Expr]
 
 case class Neg(x: Expr) extends Expr
-object Neg extends UnaryTypeCheckingBridge[Expr, Expr]
-{
-  def checkType(x: Expr): Boolean = x match {
-    case IntExpr(_) => true 
-    case _       => false 
-  }
-  def errorMessage: String = 
-    "Negation is not applied to an integer expression"
-}
+object Neg extends ParserBridge1[Expr, Expr]
 
 case class Len(x: Expr) extends Expr
 object Len extends ParserBridge1[Expr, Expr]
 
 case class Ord(x: Expr) extends Expr
-object Ord extends UnaryTypeCheckingBridge[Expr, Expr]
-{
-  def checkType(x: Expr): Boolean = x match {
-    case Ch(_) => true 
-    case _       => false 
-  }
-  def errorMessage: String = "Ord is not applied to a character"
-}
+object Ord extends ParserBridge1[Expr, Expr]
 
 case class Chr(x: Expr) extends Expr
-object Chr extends UnaryTypeCheckingBridge[Expr, Expr]
-{
-  def checkType(x: Expr): Boolean = x match {
-    case IntExpr(_) => true 
-    case _       => false 
-  }
-  def errorMessage: String = 
-    "Chr is not applied to an integer"
-}
+object Chr extends ParserBridge1[Expr, Expr]
 
 case class Mul(x: Expr, y: Expr) extends Expr
-object Mul extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (IntExpr(_), IntExpr(_)) => true
-    case _                        => false
-  }
-  def errorMessage: String = "Multiplication is only allowed between integers"
-}
+object Mul extends ParserBridge2[Expr, Expr, Expr]
 
 case class Div(x: Expr, y: Expr) extends Expr
-object Div extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (IntExpr(_), IntExpr(_)) => true
-    case _                        => false
-  }
-  def errorMessage: String = "Division is only allowed between integers"
-}
+object Div extends ParserBridge2[Expr, Expr, Expr]
 
 case class Mod(x: Expr, y: Expr) extends Expr
-object Mod extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (IntExpr(_), IntExpr(_)) => true
-    case _                        => false
-  }
-  def errorMessage: String = "Mod is only allowed between integers"
-}
+object Mod extends ParserBridge2[Expr, Expr, Expr]
 
 case class Add(x: Expr, y: Expr) extends Expr
-object Add extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (IntExpr(_), IntExpr(_)) => true
-    case _                        => false
-  }
-  def errorMessage: String = "Addition is only allowed between integers"
-}
+object Add extends ParserBridge2[Expr, Expr, Expr]
 
 case class Sub(x: Expr, y: Expr) extends Expr
-object Sub extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (IntExpr(_), IntExpr(_)) => true
-    case _                        => false
-  }
-  def errorMessage: String = "Subtraction is only allowed between integers"
-}
+object Sub extends ParserBridge2[Expr, Expr, Expr]
 
 case class Gt(x: Expr, y: Expr) extends Expr
-object Gt extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (Bool(_), Bool(_))        => true
-    case (IntExpr(_), IntExpr(_))  => true
-    case _                         => false
-  }
-  def errorMessage: String = 
-    "Gt(>) comparison is only allowed between integers or booleans"
-}
+object Gt extends ParserBridge2[Expr, Expr, Expr]
 
 case class Gte(x: Expr, y: Expr) extends Expr
-object Gte extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (Bool(_), Bool(_))        => true
-    case (IntExpr(_), IntExpr(_))  => true
-    case _                         => false
-  }
-  def errorMessage: String = 
-    "Gte(>=) comparison is only allowed between integers or booleans"
-}
+object Gte extends ParserBridge2[Expr, Expr, Expr]
 
 case class Lt(x: Expr, y: Expr) extends Expr
-object Lt extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (Bool(_), Bool(_))        => true
-    case (IntExpr(_), IntExpr(_))  => true
-    case _                         => false
-  }
-  def errorMessage: String = 
-    "Lt(<) comparison is only allowed between integers or booleans"
-}
+object Lt extends ParserBridge2[Expr, Expr, Expr]
 
 case class Lte(x: Expr, y: Expr) extends Expr
-object Lte extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (Bool(_), Bool(_))        => true
-    case (IntExpr(_), IntExpr(_))  => true
-    case _                         => false
-  }
-  def errorMessage: String = 
-    "Lte(<=) comparison is only allowed between integers or booleans"
-}
+object Lte extends ParserBridge2[Expr, Expr, Expr]
 
 case class Eq(x: Expr, y: Expr) extends Expr
 object Eq extends ParserBridge2[Expr, Expr, Expr]
@@ -178,24 +85,10 @@ case class Neq(x: Expr, y: Expr) extends Expr
 object Neq extends ParserBridge2[Expr, Expr, Expr]
 
 case class And(x: Expr, y: Expr) extends Expr
-object And extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (Bool(_), Bool(_)) => true
-    case _                  => false
-  }
-  def errorMessage: String = 
-    "Logical AND is only allowed between Boolean expressions"
-}
+object And extends ParserBridge2[Expr, Expr, Expr]
 
 case class Or(x: Expr, y: Expr) extends Expr
-object Or extends BinaryTypeCheckingBridge[Expr, Expr, Expr] {
-  def checkType(x: Expr, y: Expr): Boolean = (x, y) match {
-    case (Bool(_), Bool(_)) => true
-    case _                  => false
-  }
-  def errorMessage: String = 
-    "Logical OR is only allowed between Boolean expressions"
-}
+object Or extends ParserBridge2[Expr, Expr, Expr]
 
 // statement classes 
 sealed trait Stmt
