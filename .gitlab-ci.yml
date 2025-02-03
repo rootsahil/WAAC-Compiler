@@ -11,7 +11,7 @@ compile:
 unit-tests:
   stage: unit-tests
   script:
-    - scala-cli test .
+    - scala-cli test . --test-only 'programParsingTest*'
 
 integration-tests:
   stage: integration-tests

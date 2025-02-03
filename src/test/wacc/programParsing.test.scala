@@ -20,8 +20,8 @@ class ParserSpec extends AnyFlatSpec {
           Stmts(
             List(
               PrintlnStmt(Str("this will just exit")),
-              PrintlnStmt(Int(-2147483648)),
-              ExitStmt(Int(-1)))
+              PrintlnStmt(IntExpr(-2147483648)),
+              ExitStmt(IntExpr(-1)))
           )
         )
       case Failure(msg) => fail(s"Expected Success, but got Failure: $msg")
@@ -41,7 +41,7 @@ class ParserSpec extends AnyFlatSpec {
               VarDeclStmt(
                 IntType,
                 Ident("a"),
-                RvalueExpr(Int(5))
+                RvalueExpr(IntExpr(5))
               )
             )
           )
@@ -114,8 +114,8 @@ class ParserSpec extends AnyFlatSpec {
         print "The input n is " ;
         println n ;
         print "The nth fibonacci number is " ;
-        int result = call fibonacci(n) ;
-        println result
+        int length = call fibonacci(n) ;
+        println length
       end
     """) match {
       case Success(result) =>
@@ -128,7 +128,7 @@ class ParserSpec extends AnyFlatSpec {
               Stmts(
                 List(
                   IfStmt(
-                    Lte(Ident("n"), Int(1)),
+                    Lte(Ident("n"), IntExpr(1)),
                     Stmts(
                       List(
                         PrintlnStmt(Str("in then block")),
@@ -142,7 +142,7 @@ class ParserSpec extends AnyFlatSpec {
                     Ident("f1"),
                     FunctionCall(
                       Ident("fibonacci"),
-                      List(Sub(Ident("n"), Int(1)))
+                      List(Sub(Ident("n"), IntExpr(1)))
                     )
                   ),
                   VarDeclStmt(
@@ -150,7 +150,7 @@ class ParserSpec extends AnyFlatSpec {
                     Ident("f2"),
                     FunctionCall(
                       Ident("fibonacci"),
-                      List(Sub(Ident("n"), Int(2)))
+                      List(Sub(Ident("n"), IntExpr(2)))
                     )
                   ),
                   ReturnStmt(Add(Ident("f1"), Ident("f2")))
@@ -166,17 +166,17 @@ class ParserSpec extends AnyFlatSpec {
                 )
               ),
               PrintStmt(Str("Please enter n (should not be too large): ")),
-              VarDeclStmt(IntType, Ident("n"), RvalueExpr(Int(0))),
+              VarDeclStmt(IntType, Ident("n"), RvalueExpr(IntExpr(0))),
               ReadStmt(LvalueIdent(Ident("n"))),
               PrintStmt(Str("The input n is ")),
               PrintlnStmt(Ident("n")),
               PrintStmt(Str("The nth fibonacci number is ")),
               VarDeclStmt(
                 IntType,
-                Ident("result"),
+                Ident("length"),
                 FunctionCall(Ident("fibonacci"), List(Ident("n")))
               ),
-              PrintlnStmt(Ident("result"))
+              PrintlnStmt(Ident("length"))
             )
           )
         )
