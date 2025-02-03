@@ -8,7 +8,6 @@ def main(args: Array[String]): Unit = {
     args.headOption match {
         case Some(filePath) => 
             val fileContent = scala.io.Source.fromFile(filePath).mkString
-
             println(s"Reading from: $filePath")
             println("File content:")
             println(fileContent)
@@ -16,8 +15,8 @@ def main(args: Array[String]): Unit = {
             // Pass the file content to the parser
             parser.parse(fileContent) match {
                 case Success(program) => {
-                    SemanticAnalyser.analyseProgram(program)
-                    TypeChecker.checkTypeProgram(program)
+                    val checkedProgram = SemanticAnalyser.analyseProgram(program)
+                    TypeChecker.checkTypeProgram(checkedProgram)
                     println(s"Parsing succeeded: $program")
                     println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
                 }

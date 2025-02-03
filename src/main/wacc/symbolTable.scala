@@ -29,11 +29,9 @@ object SymbolTable {
   def printSymbols(): Unit = {
     println(s"Funcs: ${funcMap.size}, Vars: ${varMap.size}")
     funcMap.foreach { case (qName, (name, retType, params)) =>
-      println(s"$qName -> 
-              $name: $retType(${params.map(_.ident).mkString(", ")})")
+       println(s"$qName -> $name: $retType(${params.map(_.ident).mkString(", ")})")
     }
-    varMap.foreach { case (qName, (name, tpe)) => 
-                      println(s"$qName -> $name: $tpe") }
+    varMap.foreach { case (qName, (name, tpe)) => println(s"$qName -> $name: $tpe") }
   }
 
   // lookup functions
