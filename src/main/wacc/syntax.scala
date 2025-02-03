@@ -36,8 +36,17 @@ object ArrayOrIdent extends ParserBridge2[String, Option[List[Expr]], Expr] {
 }
 
 // Unary and binary operators
-case class Not(x: Expr) extends Expr
-object Not extends ParserBridge1[Expr, Expr]
+case class Not(x: Expr)  extends Expr
+object Not extends TypeCheckingBridge[Expr, Expr]
+{
+  // Type check: Ensure `x` is a boolean expression
+  def checkType(x: Expr): Boolean = x match {
+    case Bool(_) => true 
+    case _       => false 
+  }
+  def errorMessage: String = 
+    "Logical NOT is not applied to a Boolean expression"
+}
 
 case class Neg(x: Expr) extends Expr
 object Neg extends ParserBridge1[Expr, Expr]
