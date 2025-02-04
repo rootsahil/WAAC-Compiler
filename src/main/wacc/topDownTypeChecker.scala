@@ -1,0 +1,64 @@
+package wacc
+
+enum Constraint {
+    case Is(expectedType: Type)                
+    case IsArray                 
+    case IsPair                 
+    case IsReadable // Ensures `IntType` or `CharType` (for `read` statement)
+}
+
+extension (ty: Type) def satisfies(c: Constraint): Option[Type] = (ty, c) match {
+    case (ty, Constraint.Is(expected)) => if (ty == expected) Some(ty) else None
+    case (IntType, Constraint.IsInt) => Some(IntType)
+    case (BoolType, Constraint.IsBool) => Some(BoolType)
+    case (CharType, Constraint.IsChar) => Some(CharType)
+    case (StringType, Constraint.IsString) => Some(StringType)
+    case (ArrayType(_), Constraint.IsArray) => Some(ty)
+    case (PairType(_, _), Constraint.IsPair) => Some(ty)
+    case (IntType | CharType, Constraint.IsReadable) => Some(ty)  // ✅ `read` allows `int` or `char`
+    case _ => None 
+}
+
+object TypeChecker {
+    def checkTypeExpr(expr: Expr, c: Constraint): Option[Type] = expr match {
+    // Atoms
+    case IntExpr(_)     => IntType.satisfies(c)
+    case Bool(_)        => BoolType.satisfies(c)
+    case Ch(_)          => CharType.satisfies(c)
+    case Str(_)         => StringType.satisfies(c)
+    case PairLiteral    => PairType(AnyPair, AnyPair).satisfies(c)
+    case Ident(name)    => 
+        SymbolTable.lookUpVar(name).flatMap(_.satisfies(constraint))
+
+    case ArrayElem(Ident(name), indices) =>
+      SymbolTable.lookUpVar(name) match {
+          case Some(ArrayType(elemType)) =>
+              indices.foreach { index =>
+                  val indexType = checkTypeExpr(index)
+                  if (indexType != IntType) {
+                      println(s"Type Error: Array index $index must of type int, but found $indexType")
+                      sys.exit(200)
+                  }
+              }
+              elemType  
+
+          case Some(nonArrayType) =>
+              println(s"Type Error: Variable '$name' is not an array (found $nonArrayType).")
+              sys.exit(200)
+
+          case None =>
+              // should have been reported
+              assert(false, s"Internal Error: Array '$name' should have been declared in `SemanticAnalyser`, but was not found.")
+      }
+    case Not(e) => 
+        checkTypeExpr(e, Constraint.IsBool).flatMap(_.satisfies(c))
+    case Neg(e) =>
+        checkTypeExpr(e, Constraint.IsInt).flatMap(_.satisfies(c))
+    case Len(e) =>
+        checkTypeExpr(e, Constraint.IsArray).map(_ => IntType).flatMap(_.satisfies(c))
+    case Ord(e) =>
+        checkTypeExpr(e, Constraint.IsChar).map(_ => IntType).flatMap(_.satisfies(c))
+    case Chr(e) =>
+        checkTypeExpr(e, Constraint.IsInt).map(_ => CharType).flatMap(_.satisfies(c))
+}
+}

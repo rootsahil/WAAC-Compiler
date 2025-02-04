@@ -39,21 +39,26 @@ object TypeChecker {
               assert(false, s"Internal Error: Array '$name' should have been declared in `SemanticAnalyser`, but was not found.")
       }
 
-
-    //       // Unary Operators
-    //       case UnaryOp(op, e) =>
-    //           val exprType = typeCheckExpr(e, symbolTable)
-    //           op match {
-    //           case "-" if exprType == IntType  => IntType
-    //           case "!" if exprType == BoolType => BoolType
-    //           case "len" if exprType.isInstanceOf[ArrayType] => IntType
-    //           case "ord" if exprType == CharType => IntType
-    //           case "chr" if exprType == IntType  => CharType
-    //           case _ =>
-    //               println(s"Type Error: Unary operator '$op' cannot be applied to type $exprType")
-    //               UnknownType
-    //           }
-
+  // Unary Operators
+  case Not(e) => 
+    val exprType = typeCheckExpr(e)
+    if exprType == BoolType then BoolType
+    else {
+      println(s"Type Error: Unary operator '!' cannot be applied to type $exprType")
+      sys.exit(200)
+    }
+  case UnaryOp(op, e) =>
+      val exprType = typeCheckExpr(e, symbolTable)
+      op match {
+      case "-" if exprType == IntType  => IntType
+      case "!" if exprType == BoolType => BoolType
+      case "len" if exprType.isInstanceOf[ArrayType] => IntType
+      case "ord" if exprType == CharType => IntType
+      case "chr" if exprType == IntType  => CharType
+      case _ =>
+          println(s"Type Error: Unary operator '$op' cannot be applied to type $exprType")
+          UnknownType
+      }
     // // Binary Operators
     // case BinaryOp(op, l, r) =>
     //     val leftType = typeCheckExpr(l, symbolTable)
