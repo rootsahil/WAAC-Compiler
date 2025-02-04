@@ -12,14 +12,18 @@ object SymbolTable {
 
   val funcMap: mutable.Map[QualifiedName, (Name, Type, List[Param])] = mutable.Map()
 
-  def addVar(name: Name, tpe: Type): Unit = {
+  def addVar(name: Name, tpe: Type): QualifiedName = {
     varMap += (SymbolTable.qName -> (name, tpe))
+    val ret = SymbolTable.qName
     SymbolTable.qName += 1
+    return ret
   }
 
-  def addFunc(name: Name, retType: Type, params: List[Param]): Unit = {
+  def addFunc(name: Name, retType: Type, params: List[Param]): QualifiedName = {
     funcMap += (SymbolTable.qName -> (name, retType, params))
+    val ret = SymbolTable.qName
     SymbolTable.qName += 1
+    return ret
   }
 
   def printSymbols(): Unit = {

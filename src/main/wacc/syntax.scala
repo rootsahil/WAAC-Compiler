@@ -22,14 +22,20 @@ object Str extends ParserBridgePos1[String, Expr]
 
 case object PairLiteral extends Expr, ParserBridge0[Expr]
 
-case class Ident(v: String)(val pos: (Int, Int)) extends Expr
-object Ident extends ParserBridgePos1[String, Expr]
+sealed trait NameType
+case class StrName(value: String) extends NameType
+object StrName extends ParserBridge1[String, NameType]
+case class QualName(value: Int) extends NameType
+object QualName extends ParserBridge1[Int, NameType]
+
+case class Ident(v: NameType)(val pos: (Int, Int)) extends Expr
+object Ident extends ParserBridgePos1[NameType, Expr]
 
 case class ArrayElem(name: Expr, indices: List[Expr])(val pos: (Int, Int)) extends Expr
 object ArrayElem extends ParserBridgePos2[Expr, List[Expr], Expr]
 
-object ArrayOrIdent extends ParserBridgePos2[String, Option[List[Expr]], Expr] {
-    def apply(ident: String, indices: Option[List[Expr]])(pos: (Int, Int)) = indices match {
+object ArrayOrIdent extends ParserBridgePos2[NameType, Option[List[Expr]], Expr] {
+    def apply(ident: NameType, indices: Option[List[Expr]])(pos: (Int, Int)) = indices match {
         case None => Ident(ident)(pos)
         case Some(es) => ArrayElem(Ident(ident)(pos), es)(pos)
     }

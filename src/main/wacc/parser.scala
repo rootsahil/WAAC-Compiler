@@ -27,7 +27,7 @@ object parser {
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen
 
     private lazy val identifierOrArrayElem: Parsley[Expr] =
-    ArrayOrIdent(lexer.identifier, 
+    ArrayOrIdent(StrName(lexer.identifier), 
                 option(some(leftSquareBracket ~> expr <~ rightSquareBracket)))
 
     private lazy val stringLiteralExpr: Parsley[Expr] = Str(stringLiteral)
