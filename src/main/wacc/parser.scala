@@ -20,7 +20,7 @@ object parser {
     // expression parsing 
     private lazy val intLiteral: Parsley[Expr] = IntExpr(integer)
     private lazy val boolLiteral: Parsley[Expr] =
-        (trueLiteral.as(Bool(true))  | falseLiteral.as(Bool(false)))
+        (trueLiteral.as(Bool(true)((0,0)))  | falseLiteral.as(Bool(false)((0,0))))
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen
 
     private lazy val identifierOrArrayElem: Parsley[Expr] =
