@@ -17,7 +17,7 @@ def main(args: Array[String]): Unit = {
                 case Success(program) => {
                     val checkedProgram = SemanticAnalyser.analyseProgram(program)
                     TypeChecker.checkTypeProgram(checkedProgram)
-                    println(s"Parsing succeeded: $program")
+                    println(s"Parsing succeeded: $checkedProgram")
                     println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
                 }
                 case Failure(msg) => 

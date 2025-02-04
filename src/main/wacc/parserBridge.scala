@@ -4,58 +4,38 @@ import parsley.Parsley
 import parsley.position._
 import parsley.combinator._
 import parsley.ap._
+import parsley.generic
 
-// parser bridges for type checking
-trait UnaryTypeCheckingBridge[-A, +B] {
-  def apply(x: A): B // AST constructor
-  private def con: Parsley[A => B] = Parsley.pure { x =>
-    if (checkType(x)) this.apply(x)
-    else {
-        println(s"Semantic Error: $errorMessage") 
-        sys.exit(200) 
-      }
-  }
-  def checkType(x: A): Boolean 
-  def errorMessage: String 
-
-  def apply(x: Parsley[A]): Parsley[B] = ap1(con, x)
-  def from(op: Parsley[Unit]): Parsley[A => B] = con <~ op
-  final def <#(op: Parsley[Unit]): Parsley[A => B] = this from op
+trait ParserSingletonBridgePos[+A] extends generic.ErrorBridge {
+    protected def con(pos: (Int, Int)): A
+    def from[B](op: Parsley[B]): Parsley[A] = error(pos.map(this.con(_)) <* op)
+    final def <# [B](op: Parsley[B]): Parsley[A] = this from op
 }
 
-trait BinaryTypeCheckingBridge[-A, -B, +C] {
-  def apply(x: A, y: B): C
-  private def con: Parsley[(A, B) => C] = Parsley.pure { (x, y) =>
-    if (checkType(x, y)) this.apply(x, y) 
-    else {
-        println(s"Semantic Error: $errorMessage") 
-        sys.exit(200) 
-      }
-  }
-  def checkType(x: A, y: B): Boolean 
-  def errorMessage: String 
+trait ParserBridgePos1[-A, +B] extends ParserSingletonBridgePos[A => B] {
+    def apply(x: A)(pos: (Int, Int)): B
+    def apply(x: Parsley[A]): Parsley[B] = error(ap1(pos.map(con), x))
 
-  def apply(x: Parsley[A], y: =>Parsley[B]): Parsley[C] = ap2(con, x, y)
-  def from(op: Parsley[Unit]): Parsley[(A, B) => C] = con <* op
-  final def <#(op: Parsley[Unit]): Parsley[(A, B) => C] = this from op
+    override final def con(pos: (Int, Int)): A => B = this.apply(_)(pos)
 }
 
-// for reference
-// trait ParserBridgePos1[-A, +B] {
-//     def apply(x: A)(pos: (Int, Int)): B
-//     private def con(pos: (Int, Int)): A => B = this.apply(_)(pos)
+trait ParserBridgePos2[-A, -B, +C] extends ParserSingletonBridgePos[(A, B) => C] {
+    def apply(x: A, y: B)(pos: (Int, Int)): C
+    def apply(x: Parsley[A], y: => Parsley[B]): Parsley[C] = error(ap2(pos.map(con), x, y))
 
-//     def apply(x: Parsley[A]): Parsley[B] = ap1(pos.map(con), x)
-//     def from(op: Parsley[Unit]): Parsley[A => B] = pos.map(con) <~ op
-//     final def <#(op: Parsley[Unit]): Parsley[A => B] = this from op
+    override final def con(pos: (Int, Int)): (A, B) => C = this.apply(_, _)(pos)
+}
 
-// }
+trait ParserBridgePos3[-A, -B, -C, +D] extends ParserSingletonBridgePos[(A, B, C) => D] {
+    def apply(x: A, y: B, z: C)(pos: (Int, Int)): D
+    def apply(x: Parsley[A], y: => Parsley[B], z: => Parsley[C]): Parsley[D] = error(ap3(pos.map(con), x, y, z))
 
-// trait ParserBridgePos2[-A, -B, +C] {
-//     def apply(x: A, y: B)(pos: (Int, Int)): C
-//     private def con(pos: (Int, Int)): (A, B) => C = this.apply(_, _)(pos)
+    override final def con(pos: (Int, Int)): (A, B, C) => D = this.apply(_, _, _)(pos)
+}
 
-//     def apply(x: Parsley[A], y: =>Parsley[B]): Parsley[C] = ap2(pos.map(con), x, y)
-//     def from(op: Parsley[Unit]): Parsley[(A, B) => C] = pos.map(con) <* op
-//     final def <#(op: Parsley[Unit]): Parsley[(A, B) => C] = this from op
-// }
+trait ParserBridgePos4[-A, -B, -C, -D, +E] extends ParserSingletonBridgePos[(A, B, C, D) => E] {
+    def apply(x: A, y: B, z: C, m: D)(pos: (Int, Int)): E
+    def apply(x: Parsley[A], y: => Parsley[B], z: => Parsley[C], m: => Parsley[D]): Parsley[E] = error(ap4(pos.map(con), x, y, z, m))
+
+    override final def con(pos: (Int, Int)): (A, B, C, D) => E = this.apply(_, _, _, _)(pos)
+}
