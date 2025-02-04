@@ -8,36 +8,50 @@ object SemanticAnalyser {
 
 
         for (func <- prog.functions) {
-            val Func(retType, Ident(funcName), params, _) = func
+            val Func(retType, Ident(StrName(funcName)), params, _) = func
             val paramTypes = params.map(_.paramType)
-            if (!topLevelTable.insertFunc(funcName, paramTypes, retType)) {
-                println(s"Semantic Error: FUnction '$funcName' already declared : (")
+            if (topLevelTable.lookupFunc(funcName).isDefined) {
+                println(s"Semantic Error: Function '$funcName' already declared : (")
                 sys.exit(200)
             }
-            SymbolTable.addFunc(funcName, retType, params)
+            else {
+                val qn = SymbolTable.addFunc(funcName, retType, params)
+                topLevelTable.insertFunc(funcName, qn)
+            }
         }
         
         val analysedFuncs = prog.functions.map { func =>
-            val Func(retType, funcId@Ident(funcName), params, funcBody) = func
+            val Func(retType, funcId@Ident(StrName(funcName)), params, funcBody) = func
 
             val funcParent = ScopeMap(mutable.Map.empty, Some(topLevelTable))
         
-            params.foreach { 
-                case Param(paramType, Ident(paramName)) =>
-                    if (!funcParent.insertVar(paramName, paramType)) {
-                        print(s"semantic error: parameter '$paramName' is already defined")
-                        sys.exit(200)
-
-                    }
-                
-                case Param(_, otherExpr) =>
-                    println(s"Semantic Error: Invalid parameter identifier: $otherExpr")
-                    sys.exit(200)              
+            val analysedParams = params.map { param =>
+                param match {
+                    case p@Param(paramType, pid@Ident(StrName(paramName))) =>
+                        if (funcParent.lookupVar(paramName).isDefined) {
+                            print(s"semantic error: parameter '$paramName' is already defined")
+                            sys.exit(200)
+                        }
+                        else {
+                            val qn = SymbolTable.addVar(paramName, paramType)
+                            funcParent.insertVar(paramName, qn)
+                            Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
+                        }
+                    
+                    case Param(_, otherExpr) =>
+                        println(s"Semantic Error: Invalid parameter identifier: $otherExpr")
+                        sys.exit(200)    
+                }          
             }
 
             val functionScope = ScopeMap(mutable.Map.empty, Some(funcParent))
-
-            Func(retType, Ident(funcName)(funcId.pos), params, analyseStmt(funcBody, functionScope))(func.pos)
+            val qn = topLevelTable.lookupFunc(funcName) match {
+                case Some(n) => n
+                case None =>
+                println(s"func $funcName not found")
+                sys.exit(200)
+            }
+            Func(retType, Ident(QualName(qn))(funcId.pos), analysedParams, analyseStmt(funcBody, functionScope))(func.pos)
         }
         Program(analysedFuncs, analyseStmt(prog.stmt, topLevelTable))(prog.pos)
     }
@@ -47,17 +61,17 @@ object SemanticAnalyser {
         case s@Stmts(stmts) =>
             Stmts(stmts.map(s => analyseStmt(s, currScopeMap)))(s.pos)
 
-        case v@VarDeclStmt(varType, vid@Ident(name), value) =>
+        case v@VarDeclStmt(varType, vid@Ident(StrName(name)), value) =>
         if (currScopeMap.lookupVarInCurrScope(name).isDefined) {
-            
             println(s"Semantic Error at ${vid.pos}: Variable '$name' already declared.")
             sys.exit(200)
         }
         else {
-            currScopeMap.insertVar(name, varType)
-            SymbolTable.addVar(name, varType)
+            val qn = SymbolTable.addVar(name, varType)
+            currScopeMap.insertVar(name, qn)
+            VarDeclStmt(varType, Ident(QualName(qn))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }
-        VarDeclStmt(varType, Ident(name)(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
+        
 
         case a@AssignmentStmt(lhs, rhs) =>
         AssignmentStmt(analyseLvalue(lhs, currScopeMap), analyseRvalue(rhs, currScopeMap))(a.pos)         
@@ -99,13 +113,22 @@ object SemanticAnalyser {
 
     def analyseExpr(expr: Expr, currScopeMap: ScopeMap): Expr = expr match {
 
-        case i@Ident(name) =>
+        case i@Ident(StrName(name)) =>
             if (currScopeMap.lookupVar(name).isEmpty && currScopeMap.lookupFunc(name).isEmpty) {
                 println(s"Semantic Error at ${i.pos}: '$name' is not declared as variable or function")
                 sys.exit(200)
                 
             }
-            Ident(name)(i.pos)
+            val qn = currScopeMap.lookupVar(name) match {
+                    case Some(n) => n
+                    case None => currScopeMap.lookupFunc(name) match {
+                        case Some(n) => n
+                        case None =>
+                        println(s"var $name in epxr not found")
+                        sys.exit(200)
+                    }
+                }
+            Ident(QualName(qn))(i.pos)
         
         
         case literal@(IntExpr(_) | Bool(_) | Ch(_) | Str(_) | PairLiteral) =>
@@ -167,12 +190,15 @@ object SemanticAnalyser {
     }
 
     def analyseLvalue(lv: Lvalue, currScopeMap: ScopeMap): Lvalue = lv match {
-        case l@LvalueIdent(i@Ident(name)) =>
-            if (currScopeMap.lookupVar(name).isEmpty) {
+        case l@LvalueIdent(i@Ident(StrName(name))) => 
+        val qn = currScopeMap.lookupVar(name) match {
+            case Some(n) => n
+            case None => {
                 println(s"Semantic Error at ${i.pos}: variable '$name' not declared.")
                 sys.exit(200)
             }
-            LvalueIdent(Ident(name)(i.pos))(l.pos)
+        }
+            LvalueIdent(Ident(QualName(qn))(i.pos))(l.pos)
 
         case l@LvalueArrayElem(a@ArrayElem(base, indices)) =>
             val analysedBase = analyseExpr(base, currScopeMap)
@@ -196,10 +222,10 @@ object SemanticAnalyser {
         case p@PairElement(pairElem) =>
             PairElement(analysePairElem(pairElem, currScopeMap))(p.pos)
 
-        case f@FunctionCall(i@Ident(funcName), args) =>
+        case f@FunctionCall(i@Ident(StrName(funcName)), args) =>
             currScopeMap.lookupFunc(funcName) match {
-                case Some((paramTypes, retType)) =>
-                    FunctionCall(Ident(funcName)(i.pos), args.map(arg => analyseExpr(arg, currScopeMap)))(f.pos)
+                case Some(qn) =>
+                    FunctionCall(Ident(QualName(qn))(i.pos), args.map(arg => analyseExpr(arg, currScopeMap)))(f.pos)
                 case None =>
                     println(s"Semantic Error: function '$funcName' not declared.")
                     sys.exit(200)
