@@ -4,8 +4,8 @@ import scala.collection.mutable
 
 sealed trait ScopeMapEntry
 
-case class VarEntry(tpe: Type) extends ScopeMapEntry
-case class FuncEntry(paramTypes: List[Type], returnType: Type) extends ScopeMapEntry
+case class VarEntry(qn: QualifiedName) extends ScopeMapEntry
+case class FuncEntry(qn: QualifiedName) extends ScopeMapEntry
 
 case class ScopeMap(
   entries: mutable.Map[String, ScopeMapEntry],
@@ -27,32 +27,32 @@ case class ScopeMap(
     }
   }
 
-  def lookupVar(name: String): Option[Type] = {
+  def lookupVar(name: String): Option[QualifiedName] = {
     lookup(name) match {
-      case Some(VarEntry(tpe)) => Some(tpe)
+      case Some(VarEntry(qn)) => Some(qn)
       case _                   => None
     }
   }
 
-  def lookupVarInCurrScope(name: String): Option[Type] = {
+  def lookupVarInCurrScope(name: String): Option[QualifiedName] = {
     entries.get(name) match {
-      case Some(VarEntry(tpe)) => Some(tpe)
+      case Some(VarEntry(qn)) => Some(qn)
       case _                   => None
     }
   }
 
-  def lookupFunc(name: String): Option[(List[Type], Type)] = {
+  def lookupFunc(name: String): Option[QualifiedName] = {
     lookup(name) match {
-      case Some(FuncEntry(params, ret)) => Some((params, ret))
+      case Some(FuncEntry(qn)) => Some(qn)
       case _                            => None
     }
   }
 
   // Convenience for adding variables
-  def insertVar(name: String, tpe: Type): Boolean =
-    insert(name, VarEntry(tpe))
+  def insertVar(name: String, qn: QualifiedName): Boolean =
+    insert(name, VarEntry(qn))
 
   // Convenience for adding functions
-  def insertFunc(name: String, paramTypes: List[Type], returnType: Type): Boolean =
-    insert(name, FuncEntry(paramTypes, returnType))
+  def insertFunc(name: String, qn: QualifiedName): Boolean =
+    insert(name, FuncEntry(qn))
 }
