@@ -1,5 +1,7 @@
 package wacc
 
+import scala.collection.mutable
+
 sealed trait WaccError {
     val message: String
     val pos: (Int, Int)
@@ -9,11 +11,14 @@ sealed trait SyntaxError extends WaccError
 
 sealed trait SemanticError extends WaccError
 
-case class TypeMismatch(expected: Type, unexpected: Type, expr: Expr) extends SemanticError
+case class TypeMismatch(expected: Type, unexpected: Type, expr: Expr) extends SemanticError {
+    override val message = ???
+    override val pos = ???
+}
 
 
 object ErrorHandler {
-    private val syntaxErrorList = mutableListBuffer.empty[SyntaxError]
+    private val syntaxErrorList = mutable.ListBuffer.empty[SyntaxError]
 
     private val semanticErrorList = mutable.ListBuffer.empty[SemanticError]
 
