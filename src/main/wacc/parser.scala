@@ -12,6 +12,7 @@ import lexer.{integer, fully}
 import parsley.Parsley.{atomic, many, notFollowedBy, some}
 import parsley.character.digit
 import parsley.combinator.{option, sepBy1, sepBy}
+import parsley.position.pos
 
 object parser {
     def parse(input: String): Result[String, Program] = parser.parse(input)
@@ -19,8 +20,10 @@ object parser {
 
     // expression parsing 
     private lazy val intLiteral: Parsley[Expr] = IntExpr(integer)
-    private lazy val boolLiteral: Parsley[Expr] =
-        (trueLiteral.as(Bool(true)((0,0)))  | falseLiteral.as(Bool(false)((0,0))))
+    private lazy val boolLiteral: Parsley[Expr] = for {
+        position <- pos
+        expr <- trueLiteral.as(Bool(true)(position)) | falseLiteral.as(Bool(false)(position))
+    } yield expr
     private lazy val parenExpr: Parsley[Expr] = leftParen ~> expr <~ rightParen
 
     private lazy val identifierOrArrayElem: Parsley[Expr] =
