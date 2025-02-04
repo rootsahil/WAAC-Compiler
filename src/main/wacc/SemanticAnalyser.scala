@@ -1,8 +1,7 @@
 package wacc
 import scala.collection.mutable
 
-class SemanticAnalyser {
-    val st = SymbolTable
+object SemanticAnalyser {
   
     def analyseProgram(prog:Program): Program = {
         val topLevelTable = ScopeMap(mutable.Map.empty, parent = None)
@@ -16,7 +15,7 @@ class SemanticAnalyser {
                 sys.exit(200)
             }
             else {
-                val qn = st.addFunc(funcName, retType, params)
+                val qn = SymbolTable.addFunc(funcName, retType, params)
                 topLevelTable.insertFunc(funcName, qn)
             }
         }
@@ -34,7 +33,7 @@ class SemanticAnalyser {
                             sys.exit(200)
                         }
                         else {
-                            val qn = st.addVar(paramName, paramType)
+                            val qn = SymbolTable.addVar(paramName, paramType)
                             funcParent.insertVar(paramName, qn)
                             Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
                         }
@@ -68,7 +67,7 @@ class SemanticAnalyser {
             sys.exit(200)
         }
         else {
-            val qn = st.addVar(name, varType)
+            val qn = SymbolTable.addVar(name, varType)
             currScopeMap.insertVar(name, qn)
             VarDeclStmt(varType, Ident(QualName(qn))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }
@@ -119,8 +118,8 @@ class SemanticAnalyser {
                 println(s"Semantic Error at ${i.pos}: '$name' is not declared as variable or function")
                 sys.exit(200)
                 
-            } else {
-                val qn = currScopeMap.lookupVar(name) match {
+            }
+            val qn = currScopeMap.lookupVar(name) match {
                     case Some(n) => n
                     case None => currScopeMap.lookupFunc(name) match {
                         case Some(n) => n
@@ -129,7 +128,6 @@ class SemanticAnalyser {
                         sys.exit(200)
                     }
                 }
-            }
             Ident(QualName(qn))(i.pos)
         
         
