@@ -1,94 +1,107 @@
 package wacc
 import scala.collection.mutable
 
-class SemanticAnalyser {
-    val st = SymbolTable
+object SemanticAnalyser {
   
     def analyseProgram(prog:Program): Program = {
-
         val topLevelTable = ScopeMap(mutable.Map.empty, parent = None)
 
 
         for (func <- prog.functions) {
-            val Func(retType, Ident(funcName), params, _) = func
+            val Func(retType, Ident(StrName(funcName)), params, _) = func
             val paramTypes = params.map(_.paramType)
-            if (!topLevelTable.insertFunc(funcName, paramTypes, retType)) {
-                println(s"Semantic Error: FUnction '$funcName' already declared : (")
+            if (topLevelTable.lookupFunc(funcName).isDefined) {
+                println(s"Semantic Error: Function '$funcName' already declared : (")
                 sys.exit(200)
             }
-            st.addFunc(funcName, retType, params)
+            else {
+                val qn = SymbolTable.addFunc(funcName, retType, params)
+                topLevelTable.insertFunc(funcName, qn)
+            }
         }
         
         val analysedFuncs = prog.functions.map { func =>
-            val Func(retType, Ident(funcName), params, funcBody) = func
+            val Func(retType, funcId@Ident(StrName(funcName)), params, funcBody) = func
 
             val funcParent = ScopeMap(mutable.Map.empty, Some(topLevelTable))
         
-            params.foreach { 
-                case Param(paramType, Ident(paramName)) =>
-                    if (!funcParent.insertVar(paramName, paramType)) {
-                        print(s"semantic error: parameter '$paramName' is already defined")
-                        sys.exit(200)
-
-                    }
-                
-                case Param(_, otherExpr) =>
-                    println(s"Semantic Error: Invalid parameter identifier: $otherExpr")
-                    sys.exit(200)              
+            val analysedParams = params.map { param =>
+                param match {
+                    case p@Param(paramType, pid@Ident(StrName(paramName))) =>
+                        if (funcParent.lookupVar(paramName).isDefined) {
+                            print(s"semantic error: parameter '$paramName' is already defined")
+                            sys.exit(200)
+                        }
+                        else {
+                            val qn = SymbolTable.addVar(paramName, paramType)
+                            funcParent.insertVar(paramName, qn)
+                            Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
+                        }
+                    
+                    case Param(_, otherExpr) =>
+                        println(s"Semantic Error: Invalid parameter identifier: $otherExpr")
+                        sys.exit(200)    
+                }          
             }
 
             val functionScope = ScopeMap(mutable.Map.empty, Some(funcParent))
-
-            Func(retType, Ident(funcName), params, analyseStmt(funcBody, functionScope))
+            val qn = topLevelTable.lookupFunc(funcName) match {
+                case Some(n) => n
+                case None =>
+                println(s"func $funcName not found")
+                sys.exit(200)
+            }
+            Func(retType, Ident(QualName(qn))(funcId.pos), analysedParams, analyseStmt(funcBody, functionScope))(func.pos)
         }
-        Program(analysedFuncs, analyseStmt(prog.stmt, topLevelTable))
+        Program(analysedFuncs, analyseStmt(prog.stmt, topLevelTable))(prog.pos)
     }
 
 
     def analyseStmt(stmt: Stmt, currScopeMap: ScopeMap): Stmt = stmt match {
-        case Stmts(stmts) =>
-            Stmts(stmts.map(s => analyseStmt(s, currScopeMap)))
+        case s@Stmts(stmts) =>
+            Stmts(stmts.map(s => analyseStmt(s, currScopeMap)))(s.pos)
 
-        case VarDeclStmt(varType, Ident(name), value) =>
+        case v@VarDeclStmt(varType, vid@Ident(StrName(name)), value) =>
         if (currScopeMap.lookupVarInCurrScope(name).isDefined) {
-            println(s"Semantic Error: Variable '$name' already declared.")
+            println(s"Semantic Error at ${vid.pos}: Variable '$name' already declared.")
             sys.exit(200)
         }
         else {
-            currScopeMap.insertVar(name, varType)
-            st.addVar(name, varType)
+            val qn = SymbolTable.addVar(name, varType)
+            currScopeMap.insertVar(name, qn)
+            VarDeclStmt(varType, Ident(QualName(qn))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }
-        VarDeclStmt(varType, Ident(name), analyseRvalue(value, currScopeMap)) 
+        
 
-        case AssignmentStmt(lhs, rhs) =>
-        AssignmentStmt(analyseLvalue(lhs, currScopeMap), analyseRvalue(rhs, currScopeMap))          
+        case a@AssignmentStmt(lhs, rhs) =>
+        AssignmentStmt(analyseLvalue(lhs, currScopeMap), analyseRvalue(rhs, currScopeMap))(a.pos)         
            
-        case ReadStmt(lv) =>
-        ReadStmt(analyseLvalue(lv, currScopeMap))
+        case r@ReadStmt(lv) =>
+        ReadStmt(analyseLvalue(lv, currScopeMap))(r.pos)
 
-        case PrintStmt(expr)      => PrintStmt(analyseExpr(expr, currScopeMap))
-        case PrintlnStmt(expr)    => PrintlnStmt(analyseExpr(expr, currScopeMap))
-        case FreeStmt(expr)       => FreeStmt(analyseExpr(expr, currScopeMap))
-        case ReturnStmt(expr)     => ReturnStmt(analyseExpr(expr, currScopeMap))
-        case ExitStmt(expr)       => ExitStmt(analyseExpr(expr, currScopeMap))
+        case p@PrintStmt(expr)      => PrintStmt(analyseExpr(expr, currScopeMap))(p.pos)
+        case p@PrintlnStmt(expr)    => PrintlnStmt(analyseExpr(expr, currScopeMap))(p.pos)
+        case f@FreeStmt(expr)       => FreeStmt(analyseExpr(expr, currScopeMap))(f.pos)
+        case r@ReturnStmt(expr)     => ReturnStmt(analyseExpr(expr, currScopeMap))(r.pos)
+        case e@ExitStmt(expr)       => ExitStmt(analyseExpr(expr, currScopeMap))(e.pos)
 
-        case IfStmt(cond, thenBranch, elseBranch) =>
+        case i@IfStmt(cond, thenBranch, elseBranch) =>
             val condAnalyse = analyseExpr(cond, currScopeMap)
             val thenScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
             val thenBranchAnalyse = analyseStmt(thenBranch, thenScope)
             val elseScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
             val elseBranchAnalyse = analyseStmt(elseBranch, elseScope)
-            IfStmt(condAnalyse, thenBranchAnalyse, elseBranchAnalyse)
+            IfStmt(condAnalyse, thenBranchAnalyse, elseBranchAnalyse)(i.pos)
 
-         case WhileStmt(cond, body) =>
+         case w@WhileStmt(cond, body) =>
             val condAnalyse = analyseExpr(cond, currScopeMap)
             val loopScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
             val bodyAnalyse = analyseStmt(body, loopScope)
-            WhileStmt(condAnalyse, bodyAnalyse)
+            WhileStmt(condAnalyse, bodyAnalyse)(w.pos)
 
-        case BlockStmt(subStmt) =>
+        case b@BlockStmt(subStmt) =>
             val blockScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
-            BlockStmt(analyseStmt(subStmt, blockScope))
+            BlockStmt(analyseStmt(subStmt, blockScope))(b.pos)
         
         case SkipStmt =>
             // Do nothing
@@ -100,115 +113,127 @@ class SemanticAnalyser {
 
     def analyseExpr(expr: Expr, currScopeMap: ScopeMap): Expr = expr match {
 
-        case Ident(name) =>
+        case i@Ident(StrName(name)) =>
             if (currScopeMap.lookupVar(name).isEmpty && currScopeMap.lookupFunc(name).isEmpty) {
-                println(s"Semantic Error: '$name' is not declared as variable or function")
+                println(s"Semantic Error at ${i.pos}: '$name' is not declared as variable or function")
                 sys.exit(200)
                 
             }
-            Ident(name)
+            val qn = currScopeMap.lookupVar(name) match {
+                    case Some(n) => n
+                    case None => currScopeMap.lookupFunc(name) match {
+                        case Some(n) => n
+                        case None =>
+                        println(s"var $name in epxr not found")
+                        sys.exit(200)
+                    }
+                }
+            Ident(QualName(qn))(i.pos)
         
         
         case literal@(IntExpr(_) | Bool(_) | Ch(_) | Str(_) | PairLiteral) =>
             // Literals dont need to be checked in the symbol table
             literal
 
-        case ArrayElem(base, indices) =>
+        case a@ArrayElem(base, indices) =>
             val analysedBase: Expr = analyseExpr(base, currScopeMap)
             val analysedIndices: List[Expr] = indices.map(ix => analyseExpr(ix, currScopeMap))
-            ArrayElem(analysedBase, analysedIndices)
+            ArrayElem(analysedBase, analysedIndices)(a.pos)
         
-        case Not(e) =>
-            Not(analyseExpr(e, currScopeMap))
-        case Neg(e) =>
-            Neg(analyseExpr(e, currScopeMap))
-        case Len(e) =>
-            Len(analyseExpr(e, currScopeMap))
-        case Ord(e) =>
-            Ord(analyseExpr(e, currScopeMap))
-        case Chr(e) =>
-            Chr(analyseExpr(e, currScopeMap))
+        case n@Not(e) =>
+            Not(analyseExpr(e, currScopeMap))(n.pos)
+        case n@Neg(e) =>
+            Neg(analyseExpr(e, currScopeMap))(n.pos)
+        case l@Len(e) =>
+            Len(analyseExpr(e, currScopeMap))(l.pos)
+        case o@Ord(e) =>
+            Ord(analyseExpr(e, currScopeMap))(o.pos)
+        case c@Chr(e) =>
+            Chr(analyseExpr(e, currScopeMap))(c.pos)
         
-        case Add(l, r) =>
-            Add(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Sub(l, r) =>
-            Sub(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Mul(l, r) =>
-            Mul(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Div(l, r) =>
-            Div(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Mod(l, r) =>
-            Mod(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Gt(l, r) =>
-            Gt(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Gte(l, r) =>
-            Gte(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Lt(l, r) =>
-            Lt(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Lte(l, r) =>
-            Lte(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Eq(l, r) =>
-            Eq(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Neq(l, r) =>
-            Neq(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case And(l, r) =>
-            And(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
-        case Or(l, r) =>
-            Or(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))
+        case a@Add(l, r) =>
+            Add(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(a.pos)
+        case s@Sub(l, r) =>
+            Sub(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(s.pos)
+        case m@Mul(l, r) =>
+            Mul(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(m.pos)
+        case d@Div(l, r) =>
+            Div(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(d.pos)
+        case m@Mod(l, r) =>
+            Mod(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(m.pos)
+        case g@Gt(l, r) =>
+            Gt(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(g.pos)
+        case g@Gte(l, r) =>
+            Gte(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(g.pos)
+        case lt@Lt(l, r) =>
+            Lt(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(lt.pos)
+        case lt@Lte(l, r) =>
+            Lte(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(lt.pos)
+        case e@Eq(l, r) =>
+            Eq(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(e.pos)
+        case n@Neq(l, r) =>
+            Neq(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(n.pos)
+        case a@And(l, r) =>
+            And(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(a.pos)
+        case o@Or(l, r) =>
+            Or(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(o.pos)
         
         case _ =>
             sys.exit(200)
     }
 
     def analysePairElem(pairElem: PairElem, currScopeMap: ScopeMap): PairElem = pairElem match {
-        case Fst(lvalue) =>
-            Fst(analyseLvalue(lvalue, currScopeMap))
-        case Snd(lvalue) =>
-            Snd(analyseLvalue(lvalue, currScopeMap))
+        case f@Fst(lvalue) =>
+            Fst(analyseLvalue(lvalue, currScopeMap))(f.pos)
+        case s@Snd(lvalue) =>
+            Snd(analyseLvalue(lvalue, currScopeMap))(s.pos)
     }
 
     def analyseLvalue(lv: Lvalue, currScopeMap: ScopeMap): Lvalue = lv match {
-        case LvalueIdent(Ident(name)) =>
-            if (currScopeMap.lookupVar(name).isEmpty) {
-                println(s"Semantic Error: variable '$name' not declared.")
+        case l@LvalueIdent(i@Ident(StrName(name))) => 
+        val qn = currScopeMap.lookupVar(name) match {
+            case Some(n) => n
+            case None => {
+                println(s"Semantic Error at ${i.pos}: variable '$name' not declared.")
                 sys.exit(200)
             }
-            LvalueIdent(Ident(name))
+        }
+            LvalueIdent(Ident(QualName(qn))(i.pos))(l.pos)
 
-        case LvalueArrayElem(ArrayElem(base, indices)) =>
+        case l@LvalueArrayElem(a@ArrayElem(base, indices)) =>
             val analysedBase = analyseExpr(base, currScopeMap)
             val analysedIndices = indices.map(ix => analyseExpr(ix, currScopeMap))
-            LvalueArrayElem(ArrayElem(analysedBase, analysedIndices))
+            LvalueArrayElem(ArrayElem(analysedBase, analysedIndices)(a.pos))(l.pos)
 
-        case LvaluePairElem(pairElem) =>
-            LvaluePairElem(analysePairElem(pairElem, currScopeMap))
+        case l@LvaluePairElem(pairElem) =>
+            LvaluePairElem(analysePairElem(pairElem, currScopeMap))(l.pos)
         }
     
     def analyseRvalue(rv: Rvalue, currScopeMap: ScopeMap): Rvalue = rv match {
-        case RvalueExpr(expr) =>
-            RvalueExpr(analyseExpr(expr, currScopeMap))
+        case r@RvalueExpr(expr) =>
+            RvalueExpr(analyseExpr(expr, currScopeMap))(r.pos)
 
-        case ArrayLiteral(elems) =>
-            ArrayLiteral(elems.map(e => analyseExpr(e, currScopeMap)))
+        case a@ArrayLiteral(elems) =>
+            ArrayLiteral(elems.map(e => analyseExpr(e, currScopeMap)))(a.pos)
 
-        case NewPair(fst, snd) =>
-            NewPair(analyseExpr(fst, currScopeMap), analyseExpr(snd, currScopeMap))
+        case n@NewPair(fst, snd) =>
+            NewPair(analyseExpr(fst, currScopeMap), analyseExpr(snd, currScopeMap))(n.pos)
 
-        case PairElement(pairElem) =>
-            PairElement(analysePairElem(pairElem, currScopeMap))
+        case p@PairElement(pairElem) =>
+            PairElement(analysePairElem(pairElem, currScopeMap))(p.pos)
 
-        case FunctionCall(Ident(funcName), args) =>
+        case f@FunctionCall(i@Ident(StrName(funcName)), args) =>
             currScopeMap.lookupFunc(funcName) match {
-                case Some((paramTypes, retType)) =>
-                    FunctionCall(Ident(funcName), args.map(arg => analyseExpr(arg, currScopeMap)))
+                case Some(qn) =>
+                    FunctionCall(Ident(QualName(qn))(i.pos), args.map(arg => analyseExpr(arg, currScopeMap)))(f.pos)
                 case None =>
                     println(s"Semantic Error: function '$funcName' not declared.")
                     sys.exit(200)
                 }
 
-        case FunctionCall(otherExpr, args) =>
+        case f@FunctionCall(otherExpr, args) =>
             val otherExprAnalyse = analyseExpr(otherExpr, currScopeMap)
             val argsAnalyse = args.map(arg => analyseExpr(arg, currScopeMap))
-            FunctionCall(otherExprAnalyse, argsAnalyse)
+            FunctionCall(otherExprAnalyse, argsAnalyse)(f.pos)
     }
 }
