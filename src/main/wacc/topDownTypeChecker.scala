@@ -1,6 +1,5 @@
 package wacc
 
-// types used here needs to be changed to the semtypes 
 enum Constraint {
     case Is(expectedType: SemType)   
     case IsInt
