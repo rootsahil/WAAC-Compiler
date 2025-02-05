@@ -21,18 +21,23 @@ case class GenericSyntaxError(mes: String) extends SyntaxError {
 }
 
 case class UndeclaredError(ident: String, idt: IdentType, position: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Semantic Error at (${pos._1}, ${pos._2}):\n    ${{idTypeToString(idt)}} $ident is not declared in this scope."
+    override lazy val message = s"Scope Error at (${pos._1}, ${pos._2}):\n    ${{idTypeToString(idt)}} $ident is not declared in this scope."
     override lazy val pos = position
 }
 
 case class DoubleDeclarationError(ident: String, idt: IdentType, position: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Semantic Error at (${pos._1}, ${pos._2}):\n    ${idTypeToString(idt)} $ident has already been declared."
+    override lazy val message = s"Scope Error at (${pos._1}, ${pos._2}):\n    ${idTypeToString(idt)} $ident has already been declared."
     override lazy val pos = position
 }
 
-case class TypeMismatch(expected: Type, unexpected: Type, expr: Expr) extends SemanticError {
-    override lazy val message = ???
-    override lazy val pos = ???
+case class TypeMismatchError(expected: SemType, actual: SemType, position: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Expected: ${semTypeToString(expected)}, Actual: ${semTypeToString(actual)}."
+    override lazy val pos = position
+}
+
+case class UnknownTypeError(ident: String, position: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Variable $ident has unknown type."
+    override lazy val pos = position
 }
 
 object ErrorHandler {
@@ -66,4 +71,14 @@ def idTypeToString(idt: IdentType): String = idt match {
     case IdentType.VAR => "Variable"
     case IdentType.FUNC => "Function"
     case IdentType.PARAM => "Parameter"
+}
+
+def semTypeToString(st: SemType): String = st match {
+    case KnownType.Int => "int"
+    case KnownType.Bool => "bool"
+    case KnownType.Char => "char"
+    case KnownType.String => "String"
+    case KnownType.Array(t) => s"${semTypeToString(t)}[]"
+    case KnownType.Pair(t1, t2) => s"Pair(${semTypeToString(t1)},${semTypeToString(t2)})"
+    case _ => "?"
 }

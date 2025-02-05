@@ -175,7 +175,7 @@ case class FunctionCall(ident: Expr, args: List[Expr])(val pos: (Int, Int)) exte
 object FunctionCall extends ParserBridgePos2[Expr, List[Expr], Rvalue]
 
 // Pair Elem classes 
-sealed  trait PairElem 
+sealed trait PairElem 
 
 case class Fst(value: Lvalue)(val pos: (Int, Int)) extends PairElem
 object Fst extends ParserBridgePos1[Lvalue, PairElem]
@@ -249,8 +249,6 @@ def lastStmt(stmt: Stmt): Stmt = stmt match {
 case class Param(paramType: Type, ident: Expr)(val pos: (Int, Int)) 
 object Param extends ParserBridgePos2[Type, Expr, Param]
 
-case class ReturningBlock(statements: (List[Stmt], Stmt))(val pos: (Int, Int)) extends Stmt
-object ReturningBlock extends ParserBridgePos1[(List[Stmt], Stmt), Stmt]
 
 // object ParamOrFunction extends ParserBridge3[Type, Expr, Option[(List[Param], Stmt)], ParamOrFuncTrait] {
 //     def apply(typeOfPOrF: Type, ident: Expr, 

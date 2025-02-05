@@ -62,6 +62,12 @@ object SymbolTable {
   def lookUpFunc(qn: QualifiedName): Option[(SemType, List[Param])] = {
     funcMap.get(qn).map { case (_, retType, params) => (retType, params) }
   }
+  def lookUpName(qn: QualifiedName): Option[Name] = {
+    varMap.get(qn) match {
+      case Some(name, _) => Some(name)
+      case None => None
+    }
+  }
 
 
   // read only access to vars and func (uncomment if needed)

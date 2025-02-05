@@ -1,31 +1,147 @@
 package wacc
 
+import scala.collection.immutable.Stream.Cons
+import wacc.Constraint.Unconstrained
+
 enum Constraint {
-    case Is(expectedType: SemType)   
-    case IsInt
-    case IsBool
-    case IsChar      
-    case IsString       
+    case Is(expectedType: SemType)       
     case IsArray                 
-    case IsPair                 
-    case IsReadable // Ensures `IntType` or `CharType` (for `read` statement)
-    case IsUnknown
+    case IsPair 
+    case IsIntOrChar                
+    case IsFreeable
 }
 
+object Constraint {
+    val Unconstrained = Is(?)
+    // val IsArray = Is(KnownType.Array(?))
+}
+extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) match
+    case (?, refTy)                 => Some(refTy)
+    case (ty, ?)                    => Some(ty)
+    // this doesnt compile I dont know why
+    //case (Array(ty), Array(refTy))  => (ty ~ refTy)
+    case (ty, refTy) if ty == refTy => Some(ty)
+    case _                          => None
+
 extension (ty: SemType) def satisfies(c: Constraint): Option[SemType] = (ty, c) match {
-    case (ty, Constraint.Is(expected)) => if (ty == expected) Some(ty) else None
-    case (KnownType.Int, Constraint.IsInt) => Some(KnownType.Int)
-    case (KnownType.Bool, Constraint.IsBool) => Some(KnownType.Bool)
-    case (KnownType.Char, Constraint.IsChar) => Some(KnownType.Char)
-    case (KnownType.String, Constraint.IsString) => Some(KnownType.String)
+    case (ty, Constraint.Is(expected)) => (ty ~ expected)
     case (KnownType.Array(_), Constraint.IsArray) => Some(ty)
+    case (_, Constraint.IsArray) => None
     case (KnownType.Pair(_, _), Constraint.IsPair) => Some(ty)
-    case (KnownType.Int | KnownType.Char, Constraint.IsReadable) => Some(ty)  // ✅ `read` allows `int` or `char`
+    case (_, Constraint.IsPair) => None
+    case (KnownType.Int | KnownType.Char, Constraint.IsIntOrChar) => Some(ty) 
+    case (_, Constraint.IsIntOrChar) => None
+    case (KnownType.Array(_) | KnownType.Pair(_,_), Constraint.IsFreeable) => Some(ty)
+    case (_, Constraint.IsFreeable) => None
     case _ => None 
 }
 
 object TypeChecker {
-    def checkTypeProgram(prog: Program) = {}
+    def checkTypeProgram(prog: Program): Unit = {
+        val Program(funcs, mainStmt) = prog
+        funcs.foreach{ func => checkTypeFunc(func) }
+        checkTypeStmt(mainStmt)
+    }
+
+    def checkTypeFunc(func: Func): Unit = {
+        val Func(retType, funcName, params, body) = func
+        checkTypeStmt(body)
+    }
+
+    def checkTypeStmt(stmt: Stmt): Unit = stmt match {
+        case Stmts(stmts) => stmts.foreach { s => checkTypeStmt(s) }
+        case SkipStmt => ()
+        case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
+            case Some(t) => (varType == value) match {
+                case true => 
+                case false => TypeMismatchError(mapToSem(Some(varType)), t, v.pos)
+            }
+            case None => UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos)
+        }
+        case a@AssignmentStmt(lhs, rhs) =>
+            val lhsTypeOpt = checkTypeLvalue(lhs, Constraint.Unconstrained)
+            lhsTypeOpt match {
+                case Some(lhsType) => checkTypeRvalue(rhs, Constraint.Is(lhsType)) match {
+                    case Some(t) =>
+                    case None => TypeMismatchError(lhsType, ?, a.pos)
+                }
+                case None => checkTypeRvalue(rhs, Constraint.Unconstrained) match {
+                    case Some(t) =>
+                    case None => sys.exit(200)
+                }
+            }
+    
+        case ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
+            case Some(t) => t.satisfies(Constraint.IsIntOrChar) match {
+                case Some(t) =>
+                case None => sys.exit(200)
+            }
+            case None => sys.exit(200)
+        }
+        case FreeStmt(expr) => checkTypeExpr(expr, Constraint.IsFreeable) match {
+            case Some(t) => 
+            case None => sys.exit(200)
+        }
+        case ReturnStmt(expr) => 
+        case ExitStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.Int)) match {
+            case Some(t) =>
+            case None => sys.exit(200)
+        } 
+        case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.String)) match {
+            case Some(t) =>
+            case None => sys.exit(200)
+        } 
+        case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.String)) match {
+            case Some(t) =>
+            case None => sys.exit(200)
+        }
+        case IfStmt(cond, thenBranch, elseBranch) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
+            case Some(t) => 
+                checkTypeStmt(thenBranch)
+                checkTypeStmt(elseBranch)
+            case None => sys.exit(200)
+        }
+        case WhileStmt(cond, body) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
+            case Some(t) => checkTypeStmt(body)
+            case None => sys.exit(200)
+        }
+        case BlockStmt(stmt) => checkTypeStmt(stmt)
+    }
+   
+    def checkTypeLvalue(lvalue: Lvalue, constraint: Constraint): Option[SemType] = lvalue match {
+        case LvalueIdent(expr) => checkTypeExpr(expr, constraint)
+        case LvalueArrayElem(expr) => checkTypeExpr(expr, constraint)
+        case LvaluePairElem(expr) => checkTypePairElem(expr, constraint)
+    }
+
+    def checkTypeRvalue(rvalue: Rvalue, constraint: Constraint): Option[SemType] = rvalue match {
+        case RvalueExpr(expr) => checkTypeExpr(expr, constraint)
+        // case ArrayLiteral(elems) =>
+        //     val types = elems.map(checkTypeExpr(_, constraint) match {case None => None})
+        //     types.length match {
+        //         case 0 => Some(KnownType.Array(allTypes)) // All types are the same
+        //         case _ => None
+        //     }
+        case NewPair(first, second) =>
+            val firstTypeOpt = checkTypeExpr(first, constraint)
+            firstTypeOpt match {
+                case Some(ft) => checkTypeExpr(second, Constraint.Is(ft)) match {
+                    case Some(rt) => Some(ft)
+                    case None => None
+                }
+                case None => checkTypeExpr(second, constraint) match {
+                    case Some(rt) => None
+                    case None => None
+                }
+            }
+        case PairElement(pairElem) => checkTypePairElem(pairElem, constraint)
+        case FunctionCall(ident, args) => None
+    }
+
+    // def checkTypePairElem(pe: PairElem, constraint: Constraint): Option[SemType] = pe match {
+    //     case Fst(lv) => checkTypeLvalue(lv, constraint)
+    //     case Snd(lv) => checkTypeLvalue(lv, constraint)
+    // }
 
     def checkTypeExpr(expr: Expr, c: Constraint): Option[SemType] = expr match {
         // Atoms
@@ -33,11 +149,13 @@ object TypeChecker {
         case Bool(_)        => KnownType.Bool.satisfies(c)
         case Ch(_)          => KnownType.Char.satisfies(c)
         case Str(_)         => KnownType.String.satisfies(c)
+        // i think pair literal needs changing 
         case PairLiteral    => KnownType.Pair(?, ?).satisfies(c)
         case Ident(QualName(name))    => 
             SymbolTable.lookUpVar(name).flatMap(_.satisfies(c))
 
         // this arrayelem is not correct because i copied it from my bottom up version without modificatioin
+        
         case ArrayElem(Ident(QualName(name)), indices) =>
         SymbolTable.lookUpVar(name) match {
             case Some(KnownType.Array(elemType)) =>
@@ -58,15 +176,88 @@ object TypeChecker {
                 // should have been reported
                 assert(false, s"Internal Error: Array '$name' should have been declared in `SemanticAnalyser`, but was not found.")
       }
-    case Not(e) => 
-        checkTypeExpr(e, Constraint.IsBool).flatMap(_.satisfies(c))
-    case Neg(e) =>
-        checkTypeExpr(e, Constraint.IsInt).flatMap(_.satisfies(c))
-    case Len(e) =>
-        checkTypeExpr(e, Constraint.IsArray).map(_ => KnownType.Int).flatMap(_.satisfies(c))
-    case Ord(e) =>
-        checkTypeExpr(e, Constraint.IsChar).map(_ => KnownType.Int).flatMap(_.satisfies(c))
-    case Chr(e) =>
-        checkTypeExpr(e, Constraint.IsInt).map(_ => KnownType.Char).flatMap(_.satisfies(c))
+        case Not(e) => 
+            checkTypeExpr(e, Constraint.Is(KnownType.Bool)).flatMap(_.satisfies(c))
+        case Neg(e) =>
+            checkTypeExpr(e, Constraint.Is(KnownType.Int)).flatMap(_.satisfies(c))
+        case Len(e) =>
+            checkTypeExpr(e, Constraint.IsArray).map(_ => KnownType.Int).flatMap(_.satisfies(c))
+        case Ord(e) =>
+            checkTypeExpr(e, Constraint.Is(KnownType.Char)).map(_ => KnownType.Int).flatMap(_.satisfies(c))
+        case Chr(e) =>
+            checkTypeExpr(e, Constraint.Is(KnownType.Int)).map(_ => KnownType.Char).flatMap(_.satisfies(c))
+
+        case Add(x, y) => checkBinaryInt(x, y, c)
+        case Sub(x, y) => checkBinaryInt(x, y, c)
+        case Mul(x, y) => checkBinaryInt(x, y, c)
+        case Div(x, y) => checkBinaryInt(x, y, c)
+        case Mod(x, y) => checkBinaryInt(x, y, c)
+        case Gt(x, y) => checkComparison(x, y, c)
+        case Gte(x, y) => checkComparison(x, y, c)
+        case Lt(x, y) => checkComparison(x, y, c)
+        case Lte(x, y) => checkComparison(x, y, c)
+        case Eq(x, y) => checkComparisonEq(x, y, c)
+        case Neq(x, y) => checkComparisonEq(x, y, c)
+        case And(x, y) => checkBinaryBool(x, y, c)
+        case Or(x, y) => checkBinaryBool(x, y, c)
+    }
+
+    def checkBinaryInt(x: Expr, y: Expr, c: Constraint): Option[SemType] = {
+        val lhsTyp = checkTypeExpr(x, Constraint.Is(KnownType.Int))
+        val rhsTyp = checkTypeExpr(y, Constraint.Is(KnownType.Int))
+        (lhsTyp, rhsTyp) match
+            case (None, _) => None 
+            case (_, None) => None  
+            case (res1, res2) =>
+                val ty = mostSpecific(res1, res2)
+                ty.satisfies(c)
+    }
+
+    def checkBinaryBool(x: Expr, y: Expr, c: Constraint): Option[SemType] = {
+        val lhsTyp = checkTypeExpr(x, Constraint.Is(KnownType.Bool))
+        val rhsTyp = checkTypeExpr(y, Constraint.Is(KnownType.Bool))
+        (lhsTyp, rhsTyp) match
+            case (None, _) => None 
+            case (_, None) => None  
+            case (res1, res2) =>
+                val ty = mostSpecific(res1, res2)
+                ty.satisfies(c)
+    }
+
+    def checkTypePairElem(elem: PairElem, constraint: Constraint): Option[SemType] = elem match {
+        case Fst(lvalue) => 
+            val pairTypeOpt = checkTypeLvalue(lvalue, Constraint.IsPair)
+            pairTypeOpt match {
+                case Some(KnownType.Pair(t1, _)) => 
+                    t1.satisfies(constraint) 
+            }
+    }
+    def checkComparison(x: Expr, y: Expr, c: Constraint) = {
+        checkTypeExpr(x, Constraint.IsIntOrChar) match
+        case None =>
+            checkTypeExpr(y, Constraint.IsIntOrChar)
+            None
+        case res1@Some(lhsTy) => checkTypeExpr(y, Constraint.Is(lhsTy)) match
+            case None => None
+            case res2@Some(rhsT) => 
+                val ty = mostSpecific(res1, res2)
+                ty match
+                    case (KnownType.Int) | (KnownType.Char) => 
+                        (KnownType.Bool).satisfies(c)
+                    case _ => None 
 }
+    def checkComparisonEq(x: Expr, y: Expr, c: Constraint) = {
+        checkTypeExpr(x, Unconstrained) match
+        case None =>
+            checkTypeExpr(y, Unconstrained)
+            None
+        case Some(lhsTy) => checkTypeExpr(y, Constraint.Is(lhsTy)) match
+            case None => None
+            case Some(rhsT) => (KnownType.Bool).satisfies(c)
+    }
+
+    def mostSpecific(ty1: Option[SemType], ty2: Option[SemType]): SemType = (ty1, ty2) match
+    case (Some(?), Some(t)) => t
+    case (Some(t), _)       => t
+    case (None, t)          => t.getOrElse(?)
 }
