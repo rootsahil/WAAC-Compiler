@@ -14,7 +14,7 @@ object SemanticAnalyser {
                 ErrorHandler.reportSemantic(DoubleDeclarationError(funcName, IdentType.FUNC, i.pos))
             }
             else {
-                val qn = st.addFunc(funcName, retType, params)
+                val qn = SymbolTable.addFunc(funcName, retType, params)
                 topLevelTable.insertFunc(funcName, qn)
             }
         }
@@ -32,7 +32,7 @@ object SemanticAnalyser {
                             Param(paramType, Ident(QualName(-1))(pid.pos))(p.pos)
                         }
                         else {
-                            val qn = st.addVar(paramName, paramType)
+                            val qn = SymbolTable.addVar(paramName, paramType)
                             funcParent.insertVar(paramName, qn)
                             Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
                         }
@@ -66,7 +66,7 @@ object SemanticAnalyser {
             VarDeclStmt(varType, Ident(QualName(-1))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }
         else {
-            val qn = st.addVar(name, varType)
+            val qn = SymbolTable.addVar(name, varType)
             currScopeMap.insertVar(name, qn)
             VarDeclStmt(varType, Ident(QualName(qn))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }

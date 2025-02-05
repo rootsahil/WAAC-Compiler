@@ -41,21 +41,13 @@ object SymbolTable {
   }
 
   // lookup functions
-  // def lookUpVar(qn: QualifiedName): Option[Type] = {
-  //   varMap.get(qn).map(_._2)
-  // }
-  // def lookUpFunc(qn: QualifiedName): Option[(Type, List[Param])] = {
-  //   funcMap.get(qn).map { case (_, retType, params) => (retType, params) }
-  // }
+  def lookUpVar(qn: QualifiedName): Option[Type] = {
+    varMap.get(qn).map(_._2)
+  }
+  def lookUpFunc(qn: QualifiedName): Option[(Type, List[Param])] = {
+    funcMap.get(qn).map { case (_, retType, params) => (retType, params) }
+  }
 
-  // temporary lookup functions that should be replaced when renaming is done
-  def lookUpVar(name: Name): Option[Type] = {
-    varMap.values.find { case (varName, _) => varName == name }.map(_._2)
-  }
-  def lookUpFunc(name: Name): Option[(Type, List[Param])] = {
-    funcMap.values.find { case (funcName, _, _) => funcName == name }
-        .map { case (_, retType, params) => (retType, params) }
-  }
 
   // read only access to vars and func (uncomment if needed)
   // def getVars: Map[QualifiedName, (Name, Type)] = varMap.toMap

@@ -1,7 +1,11 @@
 package wacc
 
 enum Constraint {
-    case Is(expectedType: Type)                
+    case Is(expectedType: Type)   
+    case IsInt
+    case IsBool
+    case IsChar      
+    case IsString       
     case IsArray                 
     case IsPair                 
     case IsReadable // Ensures `IntType` or `CharType` (for `read` statement)
@@ -20,35 +24,36 @@ extension (ty: Type) def satisfies(c: Constraint): Option[Type] = (ty, c) match 
 }
 
 object TypeChecker {
+    def checkTypeProgram(prog: Program) = {}
     def checkTypeExpr(expr: Expr, c: Constraint): Option[Type] = expr match {
-    // Atoms
-    case IntExpr(_)     => IntType.satisfies(c)
-    case Bool(_)        => BoolType.satisfies(c)
-    case Ch(_)          => CharType.satisfies(c)
-    case Str(_)         => StringType.satisfies(c)
-    case PairLiteral    => PairType(AnyPair, AnyPair).satisfies(c)
-    case Ident(name)    => 
-        SymbolTable.lookUpVar(name).flatMap(_.satisfies(constraint))
+        // Atoms
+        case IntExpr(_)     => IntType.satisfies(c)
+        case Bool(_)        => BoolType.satisfies(c)
+        case Ch(_)          => CharType.satisfies(c)
+        case Str(_)         => StringType.satisfies(c)
+        case PairLiteral    => PairType(AnyPair, AnyPair).satisfies(c)
+        case Ident(QualName(name))    => 
+            SymbolTable.lookUpVar(name).flatMap(_.satisfies(c))
 
-    case ArrayElem(Ident(name), indices) =>
-      SymbolTable.lookUpVar(name) match {
-          case Some(ArrayType(elemType)) =>
-              indices.foreach { index =>
-                  val indexType = checkTypeExpr(index)
-                  if (indexType != IntType) {
-                      println(s"Type Error: Array index $index must of type int, but found $indexType")
-                      sys.exit(200)
-                  }
-              }
-              elemType  
+        case ArrayElem(Ident(QualName(name)), indices) =>
+        SymbolTable.lookUpVar(name) match {
+            case Some(ArrayType(elemType)) =>
+                indices.foreach { index =>
+                    val indexType = checkTypeExpr(index, c)
+                    if (indexType != IntType) {
+                        println(s"Type Error: Array index $index must of type int, but found $indexType")
+                        sys.exit(200)
+                    }
+                }
+                Some(elemType  )
 
-          case Some(nonArrayType) =>
-              println(s"Type Error: Variable '$name' is not an array (found $nonArrayType).")
-              sys.exit(200)
+            case Some(nonArrayType) =>
+                println(s"Type Error: Variable '$name' is not an array (found $nonArrayType).")
+                sys.exit(200)
 
-          case None =>
-              // should have been reported
-              assert(false, s"Internal Error: Array '$name' should have been declared in `SemanticAnalyser`, but was not found.")
+            case None =>
+                // should have been reported
+                assert(false, s"Internal Error: Array '$name' should have been declared in `SemanticAnalyser`, but was not found.")
       }
     case Not(e) => 
         checkTypeExpr(e, Constraint.IsBool).flatMap(_.satisfies(c))
