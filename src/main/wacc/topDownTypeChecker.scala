@@ -1,5 +1,6 @@
 package wacc
 
+// types used here needs to be changed to the semtypes 
 enum Constraint {
     case Is(expectedType: SemType)   
     case IsInt
@@ -37,6 +38,7 @@ object TypeChecker {
         case Ident(QualName(name))    => 
             SymbolTable.lookUpVar(name).flatMap(_.satisfies(c))
 
+        // this arrayelem is not correct because i copied it from my bottom up version without modificatioin
         case ArrayElem(Ident(QualName(name)), indices) =>
         SymbolTable.lookUpVar(name) match {
             case Some(KnownType.Array(elemType)) =>
