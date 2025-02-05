@@ -1,5 +1,6 @@
 package wacc
 
+// types used here needs to be changed to the semtypes 
 enum Constraint {
     case Is(expectedType: Type)   
     case IsInt
@@ -13,6 +14,7 @@ enum Constraint {
 
 extension (ty: Type) def satisfies(c: Constraint): Option[Type] = (ty, c) match {
     case (ty, Constraint.Is(expected)) => if (ty == expected) Some(ty) else None
+    // i suspect some of the following constraints are not needed if they only compare to 1 specific known type which can be done using the one above
     case (IntType, Constraint.IsInt) => Some(IntType)
     case (BoolType, Constraint.IsBool) => Some(BoolType)
     case (CharType, Constraint.IsChar) => Some(CharType)
@@ -35,6 +37,7 @@ object TypeChecker {
         case Ident(QualName(name))    => 
             SymbolTable.lookUpVar(name).flatMap(_.satisfies(c))
 
+        // this arrayelem is not correct because i copied it from my bottom up version without modificatioin
         case ArrayElem(Ident(QualName(name)), indices) =>
         SymbolTable.lookUpVar(name) match {
             case Some(ArrayType(elemType)) =>
