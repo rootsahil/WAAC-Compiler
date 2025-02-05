@@ -18,12 +18,12 @@ object Constraint {
 extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) match
     case (?, refTy)                 => Some(refTy)
     case (ty, ?)                    => Some(ty)
-    // this doesnt compile I dont know why
-    //case (Array(ty), Array(refTy))  => (ty ~ refTy)
+    case (KnownType.Array(ty), KnownType.Array(refTy))  => (ty ~ refTy)
     case (ty, refTy) if ty == refTy => Some(ty)
     case _                          => None
 
 extension (ty: SemType) def satisfies(c: Constraint): Option[SemType] = (ty, c) match {
+    case (ty, Constraint.Unconstrained) => Some(ty)
     case (ty, Constraint.Is(expected)) => (ty ~ expected)
     case (KnownType.Array(_), Constraint.IsArray) => Some(ty)
     case (_, Constraint.IsArray) => None
@@ -52,31 +52,32 @@ object TypeChecker {
         case Stmts(stmts) => stmts.foreach { s => checkTypeStmt(s) }
         case SkipStmt => ()
         case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
-            case Some(t) => (varType == value) match {
+            case Some(t) => (mapToSem(Some(varType)) == t) match {
                 case true => 
-                case false => TypeMismatchError(mapToSem(Some(varType)), t, v.pos)
+                case false => ErrorHandler.reportSemantic(TypeMismatchError(mapToSem(Some(varType)), t, v.pos))
             }
-            case None => UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos)
+            case None => ErrorHandler.reportSemantic(UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos))
         }
         case a@AssignmentStmt(lhs, rhs) =>
             val lhsTypeOpt = checkTypeLvalue(lhs, Constraint.Unconstrained)
             lhsTypeOpt match {
                 case Some(lhsType) => checkTypeRvalue(rhs, Constraint.Is(lhsType)) match {
-                    case Some(t) =>
-                    case None => TypeMismatchError(lhsType, ?, a.pos)
+                    case Some(_) =>
+                    case None => ErrorHandler.reportSemantic(TypeMismatchError(lhsType, ?, a.pos))
                 }
                 case None => checkTypeRvalue(rhs, Constraint.Unconstrained) match {
-                    case Some(t) =>
-                    case None => sys.exit(200)
+                    case Some(t) => ErrorHandler.reportSemantic(TypeMismatchError(?, t, a.pos))
+                    case None =>
                 }
             }
     
-        case ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
+        case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
             case Some(t) => t.satisfies(Constraint.IsIntOrChar) match {
-                case Some(t) =>
-                case None => sys.exit(200)
+                case Some(_) => 
+                case None => ErrorHandler.reportSemantic(TypesMismatchError(KnownType.Int, KnownType.Char, t, r.pos))
             }
-            case None => sys.exit(200)
+            case None => println("debug")
+                        sys.exit(200)
         }
         case FreeStmt(expr) => checkTypeExpr(expr, Constraint.IsFreeable) match {
             case Some(t) => 
@@ -87,11 +88,11 @@ object TypeChecker {
             case Some(t) =>
             case None => sys.exit(200)
         } 
-        case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.String)) match {
+        case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
             case Some(t) =>
             case None => sys.exit(200)
         } 
-        case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.String)) match {
+        case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
             case Some(t) =>
             case None => sys.exit(200)
         }

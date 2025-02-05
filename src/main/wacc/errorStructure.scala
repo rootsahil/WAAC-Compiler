@@ -35,6 +35,11 @@ case class TypeMismatchError(expected: SemType, actual: SemType, position: (Int,
     override lazy val pos = position
 }
 
+case class TypesMismatchError(expected1: SemType, expected2: SemType, actual: SemType, position: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Expected: ${semTypeToString(expected1)} or ${semTypeToString(expected2)}, Actual: ${semTypeToString(actual)}."
+    override lazy val pos = position
+}
+
 case class UnknownTypeError(ident: String, position: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Variable $ident has unknown type."
     override lazy val pos = position
