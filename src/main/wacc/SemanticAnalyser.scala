@@ -11,10 +11,11 @@ object SemanticAnalyser {
             val Func(retType, i@Ident(StrName(funcName)), params, _) = func
             val paramTypes = params.map(_.paramType)
             if (topLevelTable.lookupFunc(funcName).isDefined) {
+                val iqn = SymbolTable.addInvalidFunc(funcName, mapToSem(Some(retType)), params)
                 ErrorHandler.reportSemantic(DoubleDeclarationError(funcName, IdentType.FUNC, i.pos))
             }
             else {
-                val qn = SymbolTable.addFunc(funcName, retType, params)
+                val qn = SymbolTable.addFunc(funcName, mapToSem(Some(retType)), params)
                 topLevelTable.insertFunc(funcName, qn)
             }
         }
@@ -28,11 +29,12 @@ object SemanticAnalyser {
                 param match {
                     case p@Param(paramType, pid@Ident(StrName(paramName))) =>
                         if (funcParent.lookupVar(paramName).isDefined) {
+                            val iqn = SymbolTable.addInvalidVar(paramName, mapToSem(Some(paramType)))
                             ErrorHandler.reportSemantic(DoubleDeclarationError(paramName, IdentType.PARAM, pid.pos))
-                            Param(paramType, Ident(QualName(-1))(pid.pos))(p.pos)
+                            Param(paramType, Ident(QualName(iqn))(pid.pos))(p.pos)
                         }
                         else {
-                            val qn = SymbolTable.addVar(paramName, paramType)
+                            val qn = SymbolTable.addVar(paramName, mapToSem(Some(paramType)))
                             funcParent.insertVar(paramName, qn)
                             Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
                         }
@@ -62,11 +64,12 @@ object SemanticAnalyser {
 
         case v@VarDeclStmt(varType, vid@Ident(StrName(name)), value) =>
         if (currScopeMap.lookupVarInCurrScope(name).isDefined) {
+            val iqn = SymbolTable.addInvalidVar(name, mapToSem(Some(varType)))
             ErrorHandler.reportSemantic(DoubleDeclarationError(name, IdentType.VAR, vid.pos))
-            VarDeclStmt(varType, Ident(QualName(-1))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
+            VarDeclStmt(varType, Ident(QualName(iqn))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }
         else {
-            val qn = SymbolTable.addVar(name, varType)
+            val qn = SymbolTable.addVar(name, mapToSem(Some(varType)))
             currScopeMap.insertVar(name, qn)
             VarDeclStmt(varType, Ident(QualName(qn))(vid.pos), analyseRvalue(value, currScopeMap))(v.pos)
         }
@@ -114,6 +117,7 @@ object SemanticAnalyser {
 
         case i@Ident(StrName(name)) =>
             if (currScopeMap.lookupVar(name).isEmpty && currScopeMap.lookupFunc(name).isEmpty) {
+                val iqn = SymbolTable.addInvalidVar(name, mapToSem(None))
                 ErrorHandler.reportSemantic(UndeclaredError(name, IdentType.VAR, i.pos))   
                 Ident(QualName(-1))(i.pos)
             }

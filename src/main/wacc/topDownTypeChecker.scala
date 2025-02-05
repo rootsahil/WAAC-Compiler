@@ -1,7 +1,7 @@
 package wacc
 
 enum Constraint {
-    case Is(expectedType: Type)   
+    case Is(expectedType: SemType)   
     case IsInt
     case IsBool
     case IsChar      
@@ -9,43 +9,45 @@ enum Constraint {
     case IsArray                 
     case IsPair                 
     case IsReadable // Ensures `IntType` or `CharType` (for `read` statement)
+    case IsUnknown
 }
 
-extension (ty: Type) def satisfies(c: Constraint): Option[Type] = (ty, c) match {
+extension (ty: SemType) def satisfies(c: Constraint): Option[SemType] = (ty, c) match {
     case (ty, Constraint.Is(expected)) => if (ty == expected) Some(ty) else None
-    case (IntType, Constraint.IsInt) => Some(IntType)
-    case (BoolType, Constraint.IsBool) => Some(BoolType)
-    case (CharType, Constraint.IsChar) => Some(CharType)
-    case (StringType, Constraint.IsString) => Some(StringType)
-    case (ArrayType(_), Constraint.IsArray) => Some(ty)
-    case (PairType(_, _), Constraint.IsPair) => Some(ty)
-    case (IntType | CharType, Constraint.IsReadable) => Some(ty)  // ✅ `read` allows `int` or `char`
+    case (KnownType.Int, Constraint.IsInt) => Some(KnownType.Int)
+    case (KnownType.Bool, Constraint.IsBool) => Some(KnownType.Bool)
+    case (KnownType.Char, Constraint.IsChar) => Some(KnownType.Char)
+    case (KnownType.String, Constraint.IsString) => Some(KnownType.String)
+    case (KnownType.Array(_), Constraint.IsArray) => Some(ty)
+    case (KnownType.Pair(_, _), Constraint.IsPair) => Some(ty)
+    case (KnownType.Int | KnownType.Char, Constraint.IsReadable) => Some(ty)  // ✅ `read` allows `int` or `char`
     case _ => None 
 }
 
 object TypeChecker {
     def checkTypeProgram(prog: Program) = {}
-    def checkTypeExpr(expr: Expr, c: Constraint): Option[Type] = expr match {
+
+    def checkTypeExpr(expr: Expr, c: Constraint): Option[SemType] = expr match {
         // Atoms
-        case IntExpr(_)     => IntType.satisfies(c)
-        case Bool(_)        => BoolType.satisfies(c)
-        case Ch(_)          => CharType.satisfies(c)
-        case Str(_)         => StringType.satisfies(c)
-        case PairLiteral    => PairType(AnyPair, AnyPair).satisfies(c)
+        case IntExpr(_)     => KnownType.Int.satisfies(c)
+        case Bool(_)        => KnownType.Bool.satisfies(c)
+        case Ch(_)          => KnownType.Char.satisfies(c)
+        case Str(_)         => KnownType.String.satisfies(c)
+        case PairLiteral    => KnownType.Pair(?, ?).satisfies(c)
         case Ident(QualName(name))    => 
             SymbolTable.lookUpVar(name).flatMap(_.satisfies(c))
 
         case ArrayElem(Ident(QualName(name)), indices) =>
         SymbolTable.lookUpVar(name) match {
-            case Some(ArrayType(elemType)) =>
+            case Some(KnownType.Array(elemType)) =>
                 indices.foreach { index =>
                     val indexType = checkTypeExpr(index, c)
-                    if (indexType != IntType) {
+                    if (indexType != KnownType.Int) {
                         println(s"Type Error: Array index $index must of type int, but found $indexType")
                         sys.exit(200)
                     }
                 }
-                Some(elemType  )
+                Some(elemType)
 
             case Some(nonArrayType) =>
                 println(s"Type Error: Variable '$name' is not an array (found $nonArrayType).")
@@ -60,10 +62,10 @@ object TypeChecker {
     case Neg(e) =>
         checkTypeExpr(e, Constraint.IsInt).flatMap(_.satisfies(c))
     case Len(e) =>
-        checkTypeExpr(e, Constraint.IsArray).map(_ => IntType).flatMap(_.satisfies(c))
+        checkTypeExpr(e, Constraint.IsArray).map(_ => KnownType.Int).flatMap(_.satisfies(c))
     case Ord(e) =>
-        checkTypeExpr(e, Constraint.IsChar).map(_ => IntType).flatMap(_.satisfies(c))
+        checkTypeExpr(e, Constraint.IsChar).map(_ => KnownType.Int).flatMap(_.satisfies(c))
     case Chr(e) =>
-        checkTypeExpr(e, Constraint.IsInt).map(_ => CharType).flatMap(_.satisfies(c))
+        checkTypeExpr(e, Constraint.IsInt).map(_ => KnownType.Char).flatMap(_.satisfies(c))
 }
 }
