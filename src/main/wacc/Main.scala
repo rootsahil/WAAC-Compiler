@@ -17,11 +17,18 @@ def main(args: Array[String]): Unit = {
                 case Success(program) => {
                     val checkedProgram = SemanticAnalyser.analyseProgram(program)
                     TypeChecker.checkTypeProgram(checkedProgram)
-                    println(s"Parsing succeeded: $program")
-                    println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
+                    if (ErrorHandler.noErrors()) {
+                        println(s"Parsing succeeded: $checkedProgram")
+                        println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
+                    }
+                    else {
+                        ErrorHandler.printErrors()
+                        sys.exit(200)
+                    }
                 }
                 case Failure(msg) => 
-                    println(s"Parsing failed: $msg")
+                    ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
+                    ErrorHandler.printErrors()
                     sys.exit(100)
             }
             
