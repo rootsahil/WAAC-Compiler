@@ -13,6 +13,7 @@ enum Constraint {
 
 object Constraint {
     val Unconstrained = Is(?)
+    val UnconstrainedReturn = Is(AnyReturnType)
     // val IsArray = Is(KnownType.Array(?))
 }
 extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) match
@@ -25,13 +26,15 @@ extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) mat
 extension (ty: SemType) def satisfies(c: Constraint): Option[SemType] = (ty, c) match {
     case (ty, Constraint.Unconstrained) => Some(ty)
     case (ty, Constraint.Is(expected)) => (ty ~ expected)
+    // other contraints give no single specific type, so ? matches them with no additional info?
+    case (?, _) => Some(?)
     case (KnownType.Array(_), Constraint.IsArray) => Some(ty)
     case (_, Constraint.IsArray) => None
-    case (KnownType.Pair(_, _), Constraint.IsPair) => Some(ty)
+    case (kty@(KnownType.Pair(_, _)), Constraint.IsPair) => Some(kty)
     case (_, Constraint.IsPair) => None
-    case (KnownType.Int | KnownType.Char, Constraint.IsIntOrChar) => Some(ty) 
+    case (kty@(KnownType.Int | KnownType.Char), Constraint.IsIntOrChar) => Some(kty) 
     case (_, Constraint.IsIntOrChar) => None
-    case (KnownType.Array(_) | KnownType.Pair(_,_), Constraint.IsFreeable) => Some(ty)
+    case (kty@(KnownType.Array(_) | KnownType.Pair(_,_)), Constraint.IsFreeable) => Some(kty)
     case (_, Constraint.IsFreeable) => None
     case _ => None 
 }
@@ -40,74 +43,88 @@ object TypeChecker {
     def checkTypeProgram(prog: Program): Unit = {
         val Program(funcs, mainStmt) = prog
         funcs.foreach{ func => checkTypeFunc(func) }
-        checkTypeStmt(mainStmt)
+        checkTypeStmt(mainStmt, Constraint.UnconstrainedReturn)
     }
 
-    def checkTypeFunc(func: Func): Unit = {
-        val Func(retType, funcName, params, body) = func
-        checkTypeStmt(body)
-    }
-
-    def checkTypeStmt(stmt: Stmt): Unit = stmt match {
-        case Stmts(stmts) => stmts.foreach { s => checkTypeStmt(s) }
-        case SkipStmt => ()
-        case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
-            case Some(t) => (mapToSem(Some(varType)) == t) match {
-                case true => 
-                case false => ErrorHandler.reportSemantic(TypeMismatchError(mapToSem(Some(varType)), t, v.pos))
-            }
-            case None => ErrorHandler.reportSemantic(UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos))
+    // i think the param types are checked when the function is actually called 
+    def checkTypeFunc(func: Func): Option[SemType] = {
+        val Func(_, Ident(QualName(qn)), _, body) = func
+        val (funcName, semRetType) = SymbolTable.lookUpFunc(qn) match {
+            case Some((name, retType,_)) => (name, retType)
+            // None should never be the case since it is a reported 
+            // as a scope error, so we ignore it by returning None
+            case None => return None
         }
-        case a@AssignmentStmt(lhs, rhs) =>
-            val lhsTypeOpt = checkTypeLvalue(lhs, Constraint.Unconstrained)
-            lhsTypeOpt match {
-                case Some(lhsType) => checkTypeRvalue(rhs, Constraint.Is(lhsType)) match {
-                    case Some(_) =>
-                    case None => ErrorHandler.reportSemantic(TypeMismatchError(lhsType, ?, a.pos))
-                }
-                case None => checkTypeRvalue(rhs, Constraint.Unconstrained) match {
-                    case Some(t) => ErrorHandler.reportSemantic(TypeMismatchError(?, t, a.pos))
-                    case None =>
-                }
-            }
+        val bodyType = checkTypeStmt(body, Constraint.Is(semRetType))
+        bodyType.flatMap(_.satisfies(Constraint.Is(semRetType))) match {
+            case Some(_) => Some(semRetType)  
+            case None =>
+                // ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType, func.pos))
+                None
+        }
+    }
+
+    def checkTypeStmt(stmt: Stmt, c: Constraint): Option[SemType] = None
+        // stmt match {
+    //     case Stmts(stmts) => stmts.foreach { s => checkTypeStmt(s) }
+    //     case SkipStmt => None
+    //     case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
+    //         case Some(t) => (mapToSem(Some(varType)) == t) match {
+    //             case true => 
+    //             case false => ErrorHandler.reportSemantic(TypeMismatchError(mapToSem(Some(varType)), t, v.pos))
+    //         }
+    //         case None => ErrorHandler.reportSemantic(UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos))
+    //     }
+    //     case a@AssignmentStmt(lhs, rhs) =>
+    //         val lhsTypeOpt = checkTypeLvalue(lhs, Constraint.Unconstrained)
+    //         lhsTypeOpt match {
+    //             case Some(lhsType) => checkTypeRvalue(rhs, Constraint.Is(lhsType)) match {
+    //                 case Some(_) =>
+    //                 case None => ErrorHandler.reportSemantic(TypeMismatchError(lhsType, ?, a.pos))
+    //             }
+    //             case None => checkTypeRvalue(rhs, Constraint.Unconstrained) match {
+    //                 case Some(t) => ErrorHandler.reportSemantic(TypeMismatchError(?, t, a.pos))
+    //                 case None =>
+    //             }
+    //         }
     
-        case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
-            case Some(t) => t.satisfies(Constraint.IsIntOrChar) match {
-                case Some(_) => 
-                case None => ErrorHandler.reportSemantic(TypesMismatchError(KnownType.Int, KnownType.Char, t, r.pos))
-            }
-            case None => println("debug")
-                        sys.exit(200)
-        }
-        case FreeStmt(expr) => checkTypeExpr(expr, Constraint.IsFreeable) match {
-            case Some(t) => 
-            case None => sys.exit(200)
-        }
-        case ReturnStmt(expr) => 
-        case ExitStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.Int)) match {
-            case Some(t) =>
-            case None => sys.exit(200)
-        } 
-        case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
-            case Some(t) =>
-            case None => sys.exit(200)
-        } 
-        case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
-            case Some(t) =>
-            case None => sys.exit(200)
-        }
-        case IfStmt(cond, thenBranch, elseBranch) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
-            case Some(t) => 
-                checkTypeStmt(thenBranch)
-                checkTypeStmt(elseBranch)
-            case None => sys.exit(200)
-        }
-        case WhileStmt(cond, body) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
-            case Some(t) => checkTypeStmt(body)
-            case None => sys.exit(200)
-        }
-        case BlockStmt(stmt) => checkTypeStmt(stmt)
-    }
+    //     case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
+    //         case Some(t) => t.satisfies(Constraint.IsIntOrChar) match {
+    //             case Some(_) => 
+    //             case None => ErrorHandler.reportSemantic(TypesMismatchError(KnownType.Int, KnownType.Char, t, r.pos))
+    //         }
+    //         case None => println("debug")
+    //                     sys.exit(200)
+    //     }
+    //     case FreeStmt(expr) => checkTypeExpr(expr, Constraint.IsFreeable) match {
+    //         case Some(t) => 
+    //         case None => sys.exit(200)
+    //     }
+    //     case ReturnStmt(expr) => 
+    //     case ExitStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.Int)) match {
+    //         case Some(t) =>
+    //         case None => sys.exit(200)
+    //     } 
+    //     case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
+    //         case Some(t) =>
+    //         case None => sys.exit(200)
+    //     } 
+    //     case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
+    //         case Some(t) =>
+    //         case None => sys.exit(200)
+    //     }
+    //     case IfStmt(cond, thenBranch, elseBranch) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
+    //         case Some(t) => 
+    //             checkTypeStmt(thenBranch)
+    //             checkTypeStmt(elseBranch)
+    //         case None => sys.exit(200)
+    //     }
+    //     case WhileStmt(cond, body) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
+    //         case Some(t) => checkTypeStmt(body)
+    //         case None => sys.exit(200)
+    //     }
+    //     case BlockStmt(stmt) => checkTypeStmt(stmt)
+    // }
    
     def checkTypeLvalue(lvalue: Lvalue, constraint: Constraint): Option[SemType] = lvalue match {
         case LvalueIdent(expr) => checkTypeExpr(expr, constraint)

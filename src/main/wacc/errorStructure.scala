@@ -45,6 +45,11 @@ case class UnknownTypeError(ident: String, position: (Int, Int)) extends Semanti
     override lazy val pos = position
 }
 
+case class ReturnTypeMismatchError(funcName: String, retType: SemType, bodyType: SemType, position: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $retType but returns $bodyType."
+    override lazy val pos = position
+}
+
 object ErrorHandler {
     private var syntaxError: Option[SyntaxError] = None
 

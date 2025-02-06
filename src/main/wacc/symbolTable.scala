@@ -59,8 +59,10 @@ object SymbolTable {
   def lookUpVar(qn: QualifiedName): Option[SemType] = {
     varMap.get(qn).map(_._2)
   }
-  def lookUpFunc(qn: QualifiedName): Option[(SemType, List[Param])] = {
-    funcMap.get(qn).map { case (_, retType, params) => (retType, params) }
+  def lookUpFunc(qn: QualifiedName): Option[(Name, SemType, List[Param])] = {
+    funcMap.get(qn).map { 
+      case (name, retType, params) =>  (name, retType, params) 
+    }
   }
   def lookUpName(qn: QualifiedName): Option[Name] = {
     varMap.get(qn) match {

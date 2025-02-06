@@ -2,6 +2,7 @@ package wacc
 
 sealed abstract class SemType 
 case object ? extends SemType
+case object AnyReturnType extends SemType
 enum KnownType extends SemType {
   case Int
   case Bool

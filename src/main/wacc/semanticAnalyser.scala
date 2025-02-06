@@ -9,6 +9,7 @@ object SemanticAnalyser {
 
         for (func <- prog.functions) {
             val Func(retType, i@Ident(StrName(funcName)), params, _) = func
+            // what does the val paramTypes do? I cant see it anywhere else
             val paramTypes = params.map(_.paramType)
             if (topLevelTable.lookupFunc(funcName).isDefined) {
                 val iqn = SymbolTable.addInvalidFunc(funcName, mapToSem(Some(retType)), params)
