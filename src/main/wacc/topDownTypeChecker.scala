@@ -226,8 +226,8 @@ object TypeChecker {
         case NewPair(first, second) =>
             val firstTypeOpt = checkTypeExpr(first, constraint)
             firstTypeOpt match {
-                case Some(ft) => checkTypeExpr(second, Constraint.Is(ft)) match {
-                    case Some(rt) => Some(ft)
+                case Some(ft) => checkTypeExpr(second, constraint) match {
+                    case Some(rt) => Some(KnownType.Pair(ft, rt))
                     case None => None
                 }
                 case None => checkTypeExpr(second, constraint) match {
@@ -236,7 +236,7 @@ object TypeChecker {
                 }
             }
         case PairElement(pairElem) => checkTypePairElem(pairElem, constraint)
-        case FunctionCall(ident, args) => None
+        case FunctionCall(Ident(QualName(qn)), args) => SymbolTable.lookUpFuncRetType(qn)
     }
 
     // def checkTypePairElem(pe: PairElem, constraint: Constraint): Option[SemType] = pe match {
@@ -251,7 +251,7 @@ object TypeChecker {
         case Ch(_)          => KnownType.Char.satisfies(c)
         case Str(_)         => KnownType.String.satisfies(c)
         // i think pair literal needs changing 
-        case PairLiteral    => KnownType.Pair(?, ?).satisfies(c)
+        case PairLiteral    => ?.satisfies(c)
         case Ident(QualName(name))    => 
             SymbolTable.lookUpVar(name).flatMap(_.satisfies(c))
 

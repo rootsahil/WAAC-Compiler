@@ -238,6 +238,7 @@ def checkReturn(stmt: Stmt): Boolean = lastStmt(stmt) match {
   case ReturnStmt(_) => true
   case ExitStmt(_) => true
   case IfStmt(_, t, e) => checkReturn(t) && checkReturn(e) 
+  case BlockStmt(s) => checkReturn(s)
   case _ => false
 }
 
