@@ -45,7 +45,17 @@ object TypeChecker {
     def checkTypeProgram(prog: Program): Unit = {
         val Program(funcs, mainStmt) = prog
         funcs.foreach{ func => checkTypeFunc(func) }
-        checkTypeStmt(mainStmt, Constraint.UnconstrainedReturn)
+        val retType = checkTypeStmt(mainStmt, Constraint.UnconstrainedReturn)
+        retType match {
+        case Some(NoReturnValue) =>  
+            ()
+        case Some(actualType) =>  
+            ErrorHandler.reportSemantic(StatementsMustNotReturnError(actualType))
+        case None =>  
+            // TODO
+            // ErrorHandler.reportSemantic(TypeMismatchError(NoReturnValue, ?, mainStmt.pos))
+    }
+
     }
 
     // i think the param types are checked when the function is actually called 
@@ -83,7 +93,8 @@ object TypeChecker {
         // Some(wrong type) that doesnt verify to c,
         // or Some(right Type) that verify to c, this would be confirmed in checkTypeFunc    
         case ReturnStmt(expr) => checkTypeExpr(expr, c)
-
+        
+        //exit should alway be provided with an int but not sure if we should check it here
         case ExitStmt(expr) => checkTypeExpr(expr, c)
 
         case ifstmt@IfStmt(cond, thenStmt, elseStmt) =>
@@ -125,6 +136,24 @@ object TypeChecker {
             bodyType
 
         case SkipStmt => Some(NoReturnValue)
+
+        case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.IsIntOrChar) match {
+            case Some(actualType) if actualType.satisfies(Constraint.IsIntOrChar).isEmpty =>
+                ErrorHandler.reportSemantic(ReadTypeMismatchError(actualType, r.pos))
+                None
+            case Some(_) => Some(NoReturnValue)
+            case None => None
+        }
+
+        case f@FreeStmt(expr) => checkTypeExpr(expr, Constraint.IsFreeable) match {
+            case Some(actualType) if actualType.satisfies(Constraint.IsFreeable).isEmpty =>
+                ErrorHandler.reportSemantic(FreeTypeMismatchError(actualType, f.pos))
+                None
+            case Some(_) => Some(NoReturnValue)
+            case None => None
+        }
+
+        case BlockStmt(stmt) => checkTypeStmt(stmt, c)
             
         case _ => None
         }
@@ -148,19 +177,7 @@ object TypeChecker {
         //             case None =>
         //         }
         //     }
-    
-        // case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
-        //     case Some(t) => t.satisfies(Constraint.IsIntOrChar) match {
-        //         case Some(_) => 
-        //         case None => ErrorHandler.reportSemantic(TypesMismatchError(KnownType.Int, KnownType.Char, t, r.pos))
-        //     }
-        //     case None => println("debug")
-        //                 sys.exit(200)
-        // }
-        // case FreeStmt(expr) => checkTypeExpr(expr, Constraint.IsFreeable) match {
-        //     case Some(t) => 
-        //     case None => sys.exit(200)
-        // }
+       
 
         // case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
         //     case Some(t) =>
@@ -170,17 +187,6 @@ object TypeChecker {
         //     case Some(t) =>
         //     case None => sys.exit(200)
         // }
-        // case IfStmt(cond, thenBranch, elseBranch) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
-        //     case Some(t) => 
-        //         checkTypeStmt(thenBranch)
-        //         checkTypeStmt(elseBranch)
-        //     case None => sys.exit(200)
-        // }
-        // case WhileStmt(cond, body) => checkTypeExpr(cond, Constraint.Is(KnownType.Bool)) match {
-        //     case Some(t) => checkTypeStmt(body)
-        //     case None => sys.exit(200)
-        // }
-        // case BlockStmt(stmt) => checkTypeStmt(stmt)
     }
    
     def checkTypeLvalue(lvalue: Lvalue, constraint: Constraint): Option[SemType] = lvalue match {

@@ -4,7 +4,6 @@ import scala.collection.mutable
 
 sealed trait WaccError {
     lazy val message: String
-    lazy val pos: (Int, Int)
 }
 
 sealed trait SyntaxError extends WaccError
@@ -17,48 +16,64 @@ enum IdentType {
 
 case class GenericSyntaxError(mes: String) extends SyntaxError {
     override lazy val message = s"Syntax Error at $mes"
-    override lazy val pos: (Int, Int) = ???
+    // override lazy val pos: (Int, Int) = ???
 }
 
-case class UndeclaredError(ident: String, idt: IdentType, position: (Int, Int)) extends SemanticError {
+case class UndeclaredError(ident: String, idt: IdentType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Scope Error at (${pos._1}, ${pos._2}):\n    ${{idTypeToString(idt)}} $ident is not declared in this scope."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class DoubleDeclarationError(ident: String, idt: IdentType, position: (Int, Int)) extends SemanticError {
+case class DoubleDeclarationError(ident: String, idt: IdentType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Scope Error at (${pos._1}, ${pos._2}):\n    ${idTypeToString(idt)} $ident has already been declared."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class TypeMismatchError(expected: SemType, actual: SemType, position: (Int, Int)) extends SemanticError {
+case class TypeMismatchError(expected: SemType, actual: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Expected: ${semTypeToString(expected)}, Actual: ${semTypeToString(actual)}."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class TypesMismatchError(expected1: SemType, expected2: SemType, actual: SemType, position: (Int, Int)) extends SemanticError {
+case class TypesMismatchError(expected1: SemType, expected2: SemType, actual: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Expected: ${semTypeToString(expected1)} or ${semTypeToString(expected2)}, Actual: ${semTypeToString(actual)}."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class UnknownTypeError(ident: String, position: (Int, Int)) extends SemanticError {
+case class UnknownTypeError(ident: String, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Variable $ident has unknown type."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class ReturnTypeMismatchError(funcName: String, retType: SemType, bodyType: SemType, position: (Int, Int)) extends SemanticError {
+case class ReturnTypeMismatchError(funcName: String, retType: SemType, bodyType: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $retType but returns $bodyType."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class IfConditionTypeMismatchError(condType: SemType, position: (Int, Int)) extends SemanticError {
+case class IfConditionTypeMismatchError(condType: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of If statement expects boolean but returns $condType."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
 
-case class WhileConditionTypeMismatchError(condType: SemType, position: (Int, Int)) extends SemanticError {
+case class WhileConditionTypeMismatchError(condType: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of While statement expects boolean but returns $condType."
-    override lazy val pos = position
+    // override lazy val pos = position
 }
+
+case class ReadTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Read statement expects int or char but gets $actualType."
+    // override lazy val pos = position
+}
+
+case class FreeTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    free statement expects array or pair but gets $actualType."
+    // override lazy val pos = position
+}
+
+case class StatementsMustNotReturnError(actualType: SemType) extends SemanticError {
+    override lazy val message = s"Type Error:\n    statement of program should not return but returns $actualType."
+    // override lazy val pos = position
+}
+
 
 object ErrorHandler {
     private var syntaxError: Option[SyntaxError] = None
