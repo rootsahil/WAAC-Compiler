@@ -50,6 +50,16 @@ case class ReturnTypeMismatchError(funcName: String, retType: SemType, bodyType:
     override lazy val pos = position
 }
 
+case class IfConditionTypeMismatchError(condType: SemType, position: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of If statement expects boolean but returns $condType."
+    override lazy val pos = position
+}
+
+case class WhileConditionTypeMismatchError(condType: SemType, position: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of While statement expects boolean but returns $condType."
+    override lazy val pos = position
+}
+
 object ErrorHandler {
     private var syntaxError: Option[SyntaxError] = None
 

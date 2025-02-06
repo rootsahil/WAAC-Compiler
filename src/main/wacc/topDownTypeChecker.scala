@@ -59,11 +59,11 @@ object TypeChecker {
         }
         val bodyType = checkTypeStmt(body, Constraint.Is(semRetType))
         bodyType.flatMap(_.satisfies(Constraint.Is(semRetType))) match {
-            case Some(_) => Some(semRetType)  
-            case None =>
-                // ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType, func.pos))
-                None
-        }
+        case Some(_) => Some(semRetType) 
+        case None =>
+            ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType.getOrElse(?), func.pos))
+            None
+    }
     }
 
     def checkTypeStmt(stmt: Stmt, c: Constraint): Option[SemType] =
@@ -77,9 +77,57 @@ object TypeChecker {
             if intermediateResults.contains(None) then return None
             else lastType
 
-        case SkipStmt => Some(NoReturnValue)
+        
 
+        // the actual return type can be None if the expr is not valid itself,
+        // Some(wrong type) that doesnt verify to c,
+        // or Some(right Type) that verify to c, this would be confirmed in checkTypeFunc    
+        case ReturnStmt(expr) => checkTypeExpr(expr, c)
+
+        case ExitStmt(expr) => checkTypeExpr(expr, c)
+
+        case ifstmt@IfStmt(cond, thenStmt, elseStmt) =>
+            val condType = checkTypeExpr(cond, Constraint.Is(KnownType.Bool))
+            condType match {
+                case Some(actualType) if actualType.satisfies(Constraint.Is(KnownType.Bool)).isEmpty =>
+                ErrorHandler.reportSemantic(IfConditionTypeMismatchError(actualType, ifstmt.pos)) 
+                case None => 
+                    // do nothing
+            }
+            val thenType = checkTypeStmt(thenStmt, c)
+            val elseType = checkTypeStmt(elseStmt, c)
+            (thenType, elseType) match {
+                // wrong types are passed up 
+                case (Some(NoReturnValue), Some(NoReturnValue)) =>
+                    Some(NoReturnValue)
+
+                case (res1@Some(t1), res2@Some(t2)) if t1.satisfies(c).isDefined && t2.satisfies(c).isDefined =>
+                    Some(mostSpecific(res1, res2))  
+
+                case (Some(t1), Some(t2)) if t1.satisfies(c).isDefined =>
+                    Some(t2)  // one branch is right one branch is wrong, return wrong
+                    
+                case (Some(t1), Some(t2)) if t2.satisfies(c).isDefined =>
+                    Some(t1)
+                case _ =>
+                    None 
+            
+            
+        case whilestmt@WhileStmt(cond, body) =>
+            val condType = checkTypeExpr(cond, Constraint.Is(KnownType.Bool))
+            condType match {
+                case Some(actualType) if actualType.satisfies(Constraint.Is(KnownType.Bool)).isEmpty =>
+                ErrorHandler.reportSemantic(WhileConditionTypeMismatchError(actualType, whilestmt.pos))
+                case None =>
+                    // do nothing   
+            }  
+            val bodyType = checkTypeStmt(body, c)  
+            bodyType
+
+        case SkipStmt => Some(NoReturnValue)
+            
         case _ => None
+        }
 
         // case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
         //     case Some(t) => (mapToSem(Some(varType)) == t) match {
@@ -113,11 +161,7 @@ object TypeChecker {
         //     case Some(t) => 
         //     case None => sys.exit(200)
         // }
-        // case ReturnStmt(expr) => 
-        // case ExitStmt(expr) => checkTypeExpr(expr, Constraint.Is(KnownType.Int)) match {
-        //     case Some(t) =>
-        //     case None => sys.exit(200)
-        // } 
+
         // case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
         //     case Some(t) =>
         //     case None => sys.exit(200)
