@@ -427,16 +427,61 @@ object TypeChecker {
                 // should have been reported
                 assert(false, s"Internal Error: Array '$name' should have been declared in `SemanticAnalyser`, but was not found.")
       }
-        case Not(e) => 
-            checkTypeExpr(e, Constraint.Is(KnownType.Bool)).flatMap(_.satisfies(c))
-        case Neg(e) =>
-            checkTypeExpr(e, Constraint.Is(KnownType.Int)).flatMap(_.satisfies(c))
-        case Len(e) =>
-            checkTypeExpr(e, Constraint.IsArray).map(_ => KnownType.Int).flatMap(_.satisfies(c))
-        case Ord(e) =>
-            checkTypeExpr(e, Constraint.Is(KnownType.Char)).map(_ => KnownType.Int).flatMap(_.satisfies(c))
-        case Chr(e) =>
-            checkTypeExpr(e, Constraint.Is(KnownType.Int)).map(_ => KnownType.Char).flatMap(_.satisfies(c))
+        case n@Not(e) => 
+            val actualTy = checkTypeExpr(e, Constraint.Unconstrained)
+            actualTy.flatMap { subTy =>
+                subTy.satisfies(Constraint.Is(KnownType.Bool)) match {
+                case None =>
+                    ErrorHandler.reportSemantic(NotExprTypeMismatchError(subTy, n.pos))
+                    None
+                case Some(_) =>
+                    Some(KnownType.Bool)
+                }
+            }
+        case neg@Neg(e) =>
+            val actualTy = checkTypeExpr(e, Constraint.Unconstrained)
+            actualTy.flatMap { subTy =>
+                subTy.satisfies(Constraint.Is(KnownType.Int)) match {
+                case None =>
+                    ErrorHandler.reportSemantic(NegExprTypeMismatchError(subTy, neg.pos))
+                    None
+                case Some(_) =>
+                    Some(KnownType.Int)
+                }
+            }
+        case len@Len(e) =>
+            val actualTy = checkTypeExpr(e, Constraint.Unconstrained)
+            actualTy.flatMap { subTy =>
+                subTy.satisfies(Constraint.IsArray) match {
+                case None =>
+                    ErrorHandler.reportSemantic(LenExprTypeMismatchError(subTy, len.pos))
+                    None
+                case Some(_) =>
+                    Some(KnownType.Int)
+                }
+            }
+        case ord@Ord(e) =>
+            val actualTy = checkTypeExpr(e, Constraint.Unconstrained)
+            actualTy.flatMap { subTy =>
+                subTy.satisfies(Constraint.Is(KnownType.Char)) match {
+                case None =>
+                    ErrorHandler.reportSemantic(OrdExprTypeMismatchError(subTy, ord.pos))
+                    None
+                case Some(_) =>
+                    Some(KnownType.Int)
+                }
+            }
+        case chr@Chr(e) =>
+            val actualTy = checkTypeExpr(e, Constraint.Unconstrained)
+            actualTy.flatMap { subTy =>
+                subTy.satisfies(Constraint.Is(KnownType.Int)) match {
+                case None =>
+                    ErrorHandler.reportSemantic(ChrExprTypeMismatchError(subTy, chr.pos))
+                    None
+                case Some(_) =>
+                    Some(KnownType.Int)
+                }
+            }
 
         case Add(x, y) => checkBinaryInt(x, y, c)
         case Sub(x, y) => checkBinaryInt(x, y, c)
@@ -454,7 +499,7 @@ object TypeChecker {
     }
 
     def checkBinaryInt(x: Expr, y: Expr, c: Constraint): Option[SemType] = {
-        val lhsTyp = checkTypeExpr(x, Constraint.Is(KnownType.Int))
+        val lhsTyp = checkTypeExpr(x, Constraint.Unconstrained)
         val rhsTyp = checkTypeExpr(y, Constraint.Is(KnownType.Int))
         (lhsTyp, rhsTyp) match
             case (None, _) => None 

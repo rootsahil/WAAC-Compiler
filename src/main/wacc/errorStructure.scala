@@ -39,6 +39,37 @@ case class TypesMismatchError(expected1: SemType, expected2: SemType, actual: Se
     // override lazy val pos = position
 }
 
+// expr type errors
+
+case class NotExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Not operator expected bool, but is applied on ${semTypeToString(actual)}."
+
+}
+
+case class NegExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Neg operator expected int, but is applied on ${semTypeToString(actual)}."
+
+}
+
+case class LenExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Len operator expected array, but is applied on ${semTypeToString(actual)}."
+
+}
+
+case class OrdExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Ord operator expected char, but is applied on ${semTypeToString(actual)}."
+
+}
+
+case class ChrExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Ord operator expected int, but is applied on ${semTypeToString(actual)}."
+
+}
+
+case class BinaryOperandTypeMismatchError(ty: SemType, expected: SemType, pos: (Int, Int))extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected $expected, but is applied on ${semTypeToString(ty)}."
+}
+
 case class AssignmentTypeMismatchError(lhsType: SemType, rhsType: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Assignment tries to assign ${semTypeToString(lhsType)} to ${semTypeToString(rhsType)}."
 }
