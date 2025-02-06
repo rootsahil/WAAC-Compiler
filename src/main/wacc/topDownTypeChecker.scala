@@ -483,42 +483,89 @@ object TypeChecker {
                 }
             }
 
-        case Add(x, y) => checkBinaryInt(x, y, c)
-        case Sub(x, y) => checkBinaryInt(x, y, c)
-        case Mul(x, y) => checkBinaryInt(x, y, c)
-        case Div(x, y) => checkBinaryInt(x, y, c)
-        case Mod(x, y) => checkBinaryInt(x, y, c)
-        case Gt(x, y) => checkComparison(x, y, c)
-        case Gte(x, y) => checkComparison(x, y, c)
-        case Lt(x, y) => checkComparison(x, y, c)
-        case Lte(x, y) => checkComparison(x, y, c)
-        case Eq(x, y) => checkComparisonEq(x, y, c)
-        case Neq(x, y) => checkComparisonEq(x, y, c)
-        case And(x, y) => checkBinaryBool(x, y, c)
-        case Or(x, y) => checkBinaryBool(x, y, c)
+        case add@Add(x, y) => checkBinaryInt(x, y,add.pos, c)
+        case sub@Sub(x, y) => checkBinaryInt(x, y, sub.pos, c)
+        case mul@Mul(x, y) => checkBinaryInt(x, y, mul.pos, c)
+        case div@Div(x, y) => checkBinaryInt(x, y, div.pos, c)
+        case mod@Mod(x, y) => checkBinaryInt(x, y, mod.pos, c)
+        case gt@Gt(x, y) => checkComparison(x, y, gt.pos, c)
+        case gte@Gte(x, y) => checkComparison(x, y, gte.pos, c)
+        case lt@Lt(x, y) => checkComparison(x, y, lt.pos, c)
+        case lte@Lte(x, y) => checkComparison(x, y, lte.pos, c)
+        case eq@Eq(x, y) => checkComparisonEq(x, y, eq.pos, c)
+        case neq@Neq(x, y) => checkComparisonEq(x, y, neq.pos, c)
+        case and@And(x, y) => checkBinaryBool(x, y, and.pos, c)
+        case or@Or(x, y) => checkBinaryBool(x, y, or.pos, c)
     }
 
-    def checkBinaryInt(x: Expr, y: Expr, c: Constraint): Option[SemType] = {
-        val lhsTyp = checkTypeExpr(x, Constraint.Unconstrained)
-        val rhsTyp = checkTypeExpr(y, Constraint.Is(KnownType.Int))
-        (lhsTyp, rhsTyp) match
-            case (None, _) => None 
-            case (_, None) => None  
-            case (res1, res2) =>
-                val ty = mostSpecific(res1, res2)
-                ty.satisfies(c)
-    }
+    def checkBinaryInt(x: Expr, y: Expr, pos: (Int, Int), c: Constraint): Option[SemType] = {
+        val lhsOpt = checkTypeExpr(x, Constraint.Unconstrained)
+        lhsOpt match {
+            case None =>
+            checkTypeExpr(y, Constraint.Unconstrained)
+            None
 
-    def checkBinaryBool(x: Expr, y: Expr, c: Constraint): Option[SemType] = {
-        val lhsTyp = checkTypeExpr(x, Constraint.Is(KnownType.Bool))
-        val rhsTyp = checkTypeExpr(y, Constraint.Is(KnownType.Bool))
-        (lhsTyp, rhsTyp) match
-            case (None, _) => None 
-            case (_, None) => None  
-            case (res1, res2) =>
-                val ty = mostSpecific(res1, res2)
-                ty.satisfies(c)
-    }
+            case Some(lhsTy) =>
+            val rhsOpt = checkTypeExpr(y, Constraint.Unconstrained)
+            rhsOpt match {
+                case None =>
+                None
+
+                case Some(rhsTy) =>
+                val lhsIntOpt = lhsTy.satisfies(Constraint.Is(KnownType.Int))
+                if (lhsIntOpt.isEmpty) {
+                    ErrorHandler.reportSemantic(
+                    BinaryOperandTypeMismatchError(lhsTy, KnownType.Int, pos)
+                    )
+                    None
+                } else {
+                    val rhsIntOpt = rhsTy.satisfies(Constraint.Is(KnownType.Int))
+                    if (rhsIntOpt.isEmpty) {
+                    ErrorHandler.reportSemantic(
+                        BinaryOperandTypeMismatchError(rhsTy, KnownType.Int, pos)
+                    )
+                    None
+                    } else {
+                    Some(KnownType.Int)
+                    }
+                }
+            }
+        }
+        }
+    def checkBinaryBool(x: Expr, y: Expr, pos: (Int, Int), c: Constraint): Option[SemType] = {
+        val lhsOpt = checkTypeExpr(x, Constraint.Unconstrained)
+        lhsOpt match {
+            case None =>
+            checkTypeExpr(y, Constraint.Unconstrained)
+            None
+
+            case Some(lhsTy) =>
+            val rhsOpt = checkTypeExpr(y, Constraint.Unconstrained)
+            rhsOpt match {
+                case None => None
+                case Some(rhsTy) =>
+                val lhsBoolOpt = lhsTy.satisfies(Constraint.Is(KnownType.Bool))
+                if (lhsBoolOpt.isEmpty) {
+                    ErrorHandler.reportSemantic(
+                    BinaryOperandTypeMismatchError(lhsTy, KnownType.Bool, pos)
+                    )
+                    None
+
+                } else {
+                    val rhsBoolOpt = rhsTy.satisfies(Constraint.Is(KnownType.Bool))
+                    if (rhsBoolOpt.isEmpty) {
+                    ErrorHandler.reportSemantic(
+                        BinaryOperandTypeMismatchError(rhsTy, KnownType.Bool, pos)
+                    )
+                    None
+
+                    } else {
+                    Some(KnownType.Bool)
+                    }
+                }
+            }
+        }
+        }
 
     // def checkTypePairElem(elem: PairElem, constraint: Constraint): Option[SemType] = elem match {
     //     case f@Fst(lvalue) => 
@@ -540,29 +587,65 @@ object TypeChecker {
     //                 None
     //         }
     // } 
-    def checkComparison(x: Expr, y: Expr, c: Constraint) = {
-        checkTypeExpr(x, Constraint.IsIntOrChar) match
-        case None =>
-            checkTypeExpr(y, Constraint.IsIntOrChar)
+    def checkComparison(x: Expr, y: Expr, pos: (Int, Int), c: Constraint) = {
+        val lhsOpt = checkTypeExpr(x, Constraint.Unconstrained)
+        lhsOpt match {
+            case None =>
+            checkTypeExpr(y, Constraint.Unconstrained)
             None
-        case res1@Some(lhsTy) => checkTypeExpr(y, Constraint.Is(lhsTy)) match
-            case None => None
-            case res2@Some(rhsT) => 
-                val ty = mostSpecific(res1, res2)
-                ty match
-                    case (KnownType.Int) | (KnownType.Char) => 
-                        (KnownType.Bool).satisfies(c)
-                    case _ => None 
+
+            case Some(lhsTy) =>
+            val rhsOpt = checkTypeExpr(y, Constraint.Unconstrained)
+            rhsOpt match {
+                case None => None
+                case Some(rhsTy) =>
+                val lhsBoolOpt = lhsTy.satisfies(Constraint.IsIntOrChar)
+                if (lhsBoolOpt.isEmpty) {
+                    ErrorHandler.reportSemantic(
+                    BinaryOperandTypeMismatchError2(lhsTy, KnownType.Int, KnownType.Char, pos)
+                    )
+                    None
+
+                } else {
+                    val rhsBoolOpt = rhsTy.satisfies(Constraint.IsIntOrChar)
+                    if (rhsBoolOpt.isEmpty) {
+                    ErrorHandler.reportSemantic(
+                        BinaryOperandTypeMismatchError2(rhsTy, KnownType.Int, KnownType.Char, pos)
+                    )
+                    None
+
+                    } else {
+                    Some(KnownType.Bool)
+                    }
+                }
+            }
+        }
     }
 
-    def checkComparisonEq(x: Expr, y: Expr, c: Constraint) = {
-        checkTypeExpr(x, Unconstrained) match
-        case None =>
-            checkTypeExpr(y, Unconstrained)
+    def checkComparisonEq(x: Expr, y: Expr, pos: (Int, Int), c: Constraint): Option[SemType] = {
+        val lhsOpt = checkTypeExpr(x, Constraint.Unconstrained)
+        lhsOpt match {
+            case None =>
+            checkTypeExpr(y, Constraint.Unconstrained)
             None
-        case Some(lhsTy) => checkTypeExpr(y, Constraint.Is(lhsTy)) match
-            case None => None
-            case Some(rhsT) => (KnownType.Bool).satisfies(c)
+
+            case Some(lhsTy) =>
+            val rhsOpt = checkTypeExpr(y, Constraint.Unconstrained)
+            rhsOpt match {
+                case None => None
+                case Some(rhsTy) =>
+                (lhsTy ~ rhsTy) match {
+                    case None =>
+                    ErrorHandler.reportSemantic(
+                        TypeMismatchError(lhsTy, rhsTy, pos)
+                    )
+                    None
+
+                    case Some(unifiedTy) =>
+                    Some(KnownType.Bool)
+                }
+            }
+        }
     }
 
     def mostSpecific(ty1: Option[SemType], ty2: Option[SemType]): SemType = (ty1, ty2) match {

@@ -66,8 +66,12 @@ case class ChrExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends Se
 
 }
 
-case class BinaryOperandTypeMismatchError(ty: SemType, expected: SemType, pos: (Int, Int))extends SemanticError {
+case class BinaryOperandTypeMismatchError(ty: SemType, expected: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected $expected, but is applied on ${semTypeToString(ty)}."
+}
+
+case class BinaryOperandTypeMismatchError2(ty: SemType, expected1: SemType, expected2: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected $expected1 or $expected2, but is applied on ${semTypeToString(ty)}."
 }
 
 case class AssignmentTypeMismatchError(lhsType: SemType, rhsType: SemType, pos: (Int, Int)) extends SemanticError {

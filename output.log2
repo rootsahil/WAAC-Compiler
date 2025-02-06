@@ -678,10 +678,14 @@ end
 
 
 Semantic Errors Found:
+Type Error at (25, 13):
+    Expected: Pair(int,?), Actual: Pair(?,?).
 Type Error at (30, 7):
     Expected: Pair(int,?), Actual: Pair(?,?).
 Type Error at (24, 3):
     Function insert expects Pair(Int,?) but returns ?.
+Type Error at (44, 13):
+    Expected: Pair(int,?), Actual: Pair(?,?).
 Type Error at (67, 3):
     Expected: Pair(int,?), Actual: Pair(?,?).
 ❌ Failure: src/test/wacc-examples/valid/advanced/binarySortTree.wacc (Expected exit code 0, got 200)
@@ -5201,23 +5205,11 @@ begin
   println r2
 end
 
-Parsing succeeded: Program(List(Func(CharType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(IntType,Ident(QualName(2))), Param(IntType,Ident(QualName(3))), Param(IntType,Ident(QualName(4))), Param(IntType,Ident(QualName(5))), Param(IntType,Ident(QualName(6))), Param(CharType,Ident(QualName(7))), Param(BoolType,Ident(QualName(8)))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(9)),RvalueExpr(Add(Ident(QualName(3)),Ident(QualName(4))))), VarDeclStmt(IntType,Ident(QualName(10)),RvalueExpr(Add(Ident(QualName(5)),Ident(QualName(6))))), IfStmt(Ident(QualName(8)),Stmts(List(ReturnStmt(Chr(Sub(Ord(Ident(QualName(7))),Mul(Ident(QualName(9)),Ident(QualName(10)))))))),Stmts(List(ReturnStmt(Ident(QualName(7)))))))))),Stmts(List(VarDeclStmt(CharType,Ident(QualName(11)),FunctionCall(Ident(QualName(0)),List(IntExpr(0), IntExpr(0), IntExpr(3), IntExpr(5), IntExpr(1), IntExpr(3), Ch(a), Bool(true)))), PrintlnStmt(Ident(QualName(11))), VarDeclStmt(CharType,Ident(QualName(12)),FunctionCall(Ident(QualName(0)),List(IntExpr(0), IntExpr(0), IntExpr(3), IntExpr(5), IntExpr(1), IntExpr(3), Ch(b), Bool(false)))), PrintlnStmt(Ident(QualName(12))))))
-Funcs: 1, Vars: 12
-0 -> f: Char(Ident(StrName(s)), Ident(StrName(t)), Ident(StrName(u)), Ident(StrName(v)), Ident(StrName(w)), Ident(StrName(x)), Ident(StrName(y)), Ident(StrName(z)))
-1 -> s: Int
-2 -> t: Int
-3 -> u: Int
-4 -> v: Int
-5 -> w: Int
-6 -> x: Int
-7 -> y: Char
-8 -> z: Bool
-9 -> i: Int
-10 -> j: Int
-11 -> r1: Char
-12 -> r2: Char
-Symbol Table: vars: ()
-✅ Success: src/test/wacc-examples/valid/function/simple_functions/manyArgumentsChar.wacc (Exit code 0 as expected)
+
+Semantic Errors Found:
+Type Error at (13, 3):
+    Function f expects Char but returns Int.
+❌ Failure: src/test/wacc-examples/valid/function/simple_functions/manyArgumentsChar.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/function/simple_functions/manyArgumentsInt.wacc
 Hello WACC!
@@ -5904,17 +5896,11 @@ begin
     println "}"
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(PairType(IntType,PairKeyWord),Ident(QualName(0)),NewPair(IntExpr(11),PairLiteral)), VarDeclStmt(PairType(IntType,PairKeyWord),Ident(QualName(1)),NewPair(IntExpr(4),Ident(QualName(0)))), VarDeclStmt(PairType(IntType,PairKeyWord),Ident(QualName(2)),NewPair(IntExpr(2),Ident(QualName(1)))), VarDeclStmt(PairType(IntType,PairKeyWord),Ident(QualName(3)),NewPair(IntExpr(1),Ident(QualName(2)))), PrintStmt(Str(list = {)), VarDeclStmt(PairType(IntType,PairKeyWord),Ident(QualName(4)),RvalueExpr(Ident(QualName(3)))), VarDeclStmt(PairType(IntType,PairKeyWord),Ident(QualName(5)),PairElement(Snd(LvalueIdent(Ident(QualName(4)))))), VarDeclStmt(IntType,Ident(QualName(6)),RvalueExpr(IntExpr(0))), WhileStmt(Neq(Ident(QualName(5)),PairLiteral),Stmts(List(AssignmentStmt(LvalueIdent(Ident(QualName(6))),PairElement(Fst(LvalueIdent(Ident(QualName(4)))))), PrintStmt(Ident(QualName(6))), PrintStmt(Str(, )), AssignmentStmt(LvalueIdent(Ident(QualName(4))),RvalueExpr(Ident(QualName(5)))), AssignmentStmt(LvalueIdent(Ident(QualName(5))),PairElement(Snd(LvalueIdent(Ident(QualName(4))))))))), AssignmentStmt(LvalueIdent(Ident(QualName(6))),PairElement(Fst(LvalueIdent(Ident(QualName(4)))))), PrintStmt(Ident(QualName(6))), PrintlnStmt(Str(})))))
-Funcs: 0, Vars: 7
-0 -> p: Pair(Int,?)
-1 -> q: Pair(Int,?)
-2 -> r: Pair(Int,?)
-3 -> s: Pair(Int,?)
-4 -> x: Pair(Int,?)
-5 -> y: Pair(Int,?)
-6 -> f: Int
-Symbol Table: vars: ()
-✅ Success: src/test/wacc-examples/valid/pairs/linkedList.wacc (Exit code 0 as expected)
+
+Semantic Errors Found:
+Type Error at (18, 13):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+❌ Failure: src/test/wacc-examples/valid/pairs/linkedList.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/pairs/nestedPair.wacc
 Hello WACC!
@@ -6345,11 +6331,11 @@ begin
     char c = chr -1
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(CharType,Ident(QualName(0)),RvalueExpr(Chr(IntExpr(-1)))))))
-Funcs: 0, Vars: 1
-0 -> c: Char
-Symbol Table: vars: ()
-✅ Success: src/test/wacc-examples/valid/runtimeErr/badChar/negativeChr.wacc (Exit code 0 as expected)
+
+Semantic Errors Found:
+Type Error at (12, 5):
+    Expected: char, Actual: int.
+❌ Failure: src/test/wacc-examples/valid/runtimeErr/badChar/negativeChr.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/badChar/tooBigChr.wacc
 Hello WACC!
@@ -6369,11 +6355,11 @@ begin
     char c = chr 128
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(CharType,Ident(QualName(0)),RvalueExpr(Chr(IntExpr(128)))))))
-Funcs: 0, Vars: 1
-0 -> c: Char
-Symbol Table: vars: ()
-✅ Success: src/test/wacc-examples/valid/runtimeErr/badChar/tooBigChr.wacc (Exit code 0 as expected)
+
+Semantic Errors Found:
+Type Error at (12, 5):
+    Expected: char, Actual: int.
+❌ Failure: src/test/wacc-examples/valid/runtimeErr/badChar/tooBigChr.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/divideByZero/divZero.wacc
 Hello WACC!
@@ -10947,8 +10933,10 @@ end
 
 
 Semantic Errors Found:
-Type Error at (12, 3):
-    Expected: bool, Actual: int.
+Type Error at (12, 14):
+    Binary operator expected Bool, but is applied on int.
+Type Error at (12, 8):
+    Variable b has unknown type.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/boolOpTypeErr.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/expressions/exprTypeErr.wacc
@@ -10971,6 +10959,8 @@ end
 
 
 Semantic Errors Found:
+Type Error at (12, 18):
+    Binary operator expected Bool, but is applied on int.
 Type Error at (12, 7):
     Variable b has unknown type.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/exprTypeErr.wacc (Exit code 200 as expected)
@@ -10995,8 +10985,10 @@ end
 
 
 Semantic Errors Found:
-Type Error at (12, 3):
-    Expected: int, Actual: bool.
+Type Error at (12, 16):
+    Binary operator expected Int, but is applied on bool.
+Type Error at (12, 7):
+    Variable x has unknown type.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/intOpTypeErr.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/expressions/lessPairExpr.wacc
@@ -11041,11 +11033,13 @@ begin
   int b = 1 + 2 + true + 4 + 5
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(IntType,Ident(QualName(0)),RvalueExpr(Add(Add(Add(Add(IntExpr(1),IntExpr(2)),Bool(true)),IntExpr(4)),IntExpr(5)))))))
-Funcs: 0, Vars: 1
-0 -> b: Int
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/expressions/mixedOpTypeErr.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (12, 17):
+    Binary operator expected Int, but is applied on bool.
+Type Error at (12, 7):
+    Variable b has unknown type.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/mixedOpTypeErr.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/expressions/moreArrExpr.wacc
 Hello WACC!
@@ -11094,8 +11088,6 @@ end
 Semantic Errors Found:
 Type Error at (14, 3):
     Array str expects an array type but gets String.
-Type Error at (14, 3):
-    Expected: ?, Actual: char.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/stringElemErr.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/function/callUndefFunction.wacc
@@ -11181,8 +11173,6 @@ end
 Semantic Errors Found:
 Scope Error at (13, 5):
     Variable x is not declared in this scope.
-Type Error at (13, 5):
-    Expected: ?, Actual: int.
 Type Error at (12, 5):
     Function f expects Int but returns ?.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/function/funcVarAccess.wacc (Exit code 200 as expected)
@@ -11213,8 +11203,6 @@ end
 Semantic Errors Found:
 Scope Error at (16, 3):
     Variable f is not declared in this scope.
-Type Error at (16, 3):
-    Expected: ?, Actual: int.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/function/functionAssign.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/function/functionBadArgUse.wacc
@@ -11242,8 +11230,10 @@ end
 
 
 Semantic Errors Found:
-Type Error at (13, 5):
-    Expected: bool, Actual: int.
+Type Error at (13, 16):
+    Binary operator expected Bool, but is applied on int.
+Type Error at (13, 10):
+    Variable b has unknown type.
 Type Error at (12, 5):
     Function f expects Int but returns ?.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/function/functionBadArgUse.wacc (Exit code 200 as expected)
@@ -11599,8 +11589,6 @@ end
 Semantic Errors Found:
 Scope Error at (13, 5):
     Variable x is not declared in this scope.
-Type Error at (13, 5):
-    Expected: ?, Actual: int.
 Type Error at (12, 3):
     Function f expects Int but returns ?.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/multiple/funcMess.wacc (Exit code 200 as expected)
@@ -11659,6 +11647,10 @@ end
 
 
 Semantic Errors Found:
+Type Error at (13, 15):
+    Binary operator expected Int, but is applied on bool.
+Type Error at (13, 28):
+    Binary operator expected Int, but is applied on bool.
 Type Error at (13, 7):
     Variable x has unknown type.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/multiple/messyExpr.wacc (Exit code 200 as expected)
@@ -11770,6 +11762,8 @@ end
 
 
 Semantic Errors Found:
+Type Error at (38, 14):
+    Not operator expected bool, but is applied on String.
 Type Error at (13, 3):
     Function f expects Int but returns ?.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/multiple/obfuscatingReturnsWithWhile.wacc (Exit code 200 as expected)
@@ -11919,12 +11913,13 @@ begin
   p2 = p1
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(PairType(IntType,IntType),Ident(QualName(0)),NewPair(IntExpr(0),IntExpr(0))), VarDeclStmt(PairType(CharType,CharType),Ident(QualName(1)),NewPair(Ch(a),Ch(a))), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(Ident(QualName(0)))))))
-Funcs: 0, Vars: 2
-0 -> p1: Pair(Int,Int)
-1 -> p2: Pair(Char,Char)
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/pairs/nonMatchingPairs.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (15, 3):
+    pair sub-components mismatched.
+        First pair: (Char, Char)
+        Second pair: (Int, Int).
+✅ Success: src/test/wacc-examples/invalid/semanticErr/pairs/nonMatchingPairs.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/pairs/readUnknown.wacc
 Hello WACC!
@@ -11998,12 +11993,7 @@ begin
   println x + y
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(IntType,Ident(QualName(0)),RvalueExpr(IntExpr(4))), VarDeclStmt(CharType,Ident(QualName(1)),RvalueExpr(Ch(a))), PrintlnStmt(Add(Ident(QualName(0)),Ident(QualName(1)))))))
-Funcs: 0, Vars: 2
-0 -> x: Int
-1 -> y: Char
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/print/printTypeErr01.wacc (Expected exit code 200, got 0)
+✅ Success: src/test/wacc-examples/invalid/semanticErr/print/printTypeErr01.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/read/readIntoBadFst.wacc
 Hello WACC!
@@ -12137,12 +12127,11 @@ begin
 end
 
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(IntType,Ident(QualName(0)),RvalueExpr(IntExpr(12))), BlockStmt(Stmts(List(VarDeclStmt(BoolType,Ident(QualName(1)),RvalueExpr(Bool(true))), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(IntExpr(5)))))), ExitStmt(Ident(QualName(0))))))
-Funcs: 0, Vars: 2
-0 -> x: Int
-1 -> x: Bool
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/scope/badScopeRedefine.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (15, 5):
+    Assignment tries to assign bool to int.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/scope/badScopeRedefine.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/variables/basicTypeErr01.wacc
 Hello WACC!
@@ -12505,8 +12494,6 @@ end
 Semantic Errors Found:
 Scope Error at (15, 3):
     Variable x is not declared in this scope.
-Type Error at (15, 3):
-    Expected: ?, Actual: int.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/variables/undeclaredScopeVar.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/variables/undeclaredVar.wacc
@@ -12531,8 +12518,6 @@ end
 Semantic Errors Found:
 Scope Error at (12, 3):
     Variable x is not declared in this scope.
-Type Error at (12, 3):
-    Expected: ?, Actual: int.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/variables/undeclaredVar.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/variables/undeclaredVarAccess.wacc
@@ -12558,8 +12543,6 @@ end
 Semantic Errors Found:
 Scope Error at (13, 11):
     Variable y is not declared in this scope.
-Type Error at (13, 3):
-    Expected: int, Actual: ?.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/variables/undeclaredVarAccess.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/while/falsErr.wacc
