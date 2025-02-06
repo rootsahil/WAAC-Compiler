@@ -69,11 +69,11 @@ object TypeChecker {
         }
         val bodyType = checkTypeStmt(body, Constraint.Is(semRetType))
         bodyType.flatMap(_.satisfies(Constraint.Is(semRetType))) match {
-        case Some(_) => Some(semRetType) 
-        case None =>
-            ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType.getOrElse(?), func.pos))
-            None
-    }
+            case Some(_) => Some(semRetType) 
+            case None =>
+                ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType.getOrElse(?), func.pos))
+                None
+        }
     }
 
     def checkTypeStmt(stmt: Stmt, c: Constraint): Option[SemType] =
@@ -94,14 +94,20 @@ object TypeChecker {
         // or Some(right Type) that verify to c, this would be confirmed in checkTypeFunc    
         case ReturnStmt(expr) => checkTypeExpr(expr, c)
         
-        //exit should alway be provided with an int but not sure if we should check it here
-        case ExitStmt(expr) => checkTypeExpr(expr, c)
+        // exit should alway be provided with an int but not sure if we should check it here
+        case e@ExitStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
+            case Some(KnownType.Int) => Some(NoReturnValue)
+            case Some(t) =>
+                ErrorHandler.reportSemantic(ExitTypeMismatchError(t, e.pos))
+                None
+            case None => None
+        }
 
         case ifstmt@IfStmt(cond, thenStmt, elseStmt) =>
-            val condType = checkTypeExpr(cond, Constraint.Is(KnownType.Bool))
+            val condType = checkTypeExpr(cond, Constraint.Unconstrained)
             condType match {
-                case Some(actualType) if actualType.satisfies(Constraint.Is(KnownType.Bool)).isEmpty =>
-                ErrorHandler.reportSemantic(IfConditionTypeMismatchError(actualType, ifstmt.pos)) 
+                case Some(KnownType.Bool) =>     
+                case Some(t) => ErrorHandler.reportSemantic(IfConditionTypeMismatchError(t, ifstmt.pos)) 
                 case None => 
                     // do nothing
             }
@@ -122,13 +128,14 @@ object TypeChecker {
                     Some(t1)
                 case _ =>
                     None 
+            }
             
             
         case whilestmt@WhileStmt(cond, body) =>
-            val condType = checkTypeExpr(cond, Constraint.Is(KnownType.Bool))
+            val condType = checkTypeExpr(cond, Constraint.Unconstrained)
             condType match {
-                case Some(actualType) if actualType.satisfies(Constraint.Is(KnownType.Bool)).isEmpty =>
-                ErrorHandler.reportSemantic(WhileConditionTypeMismatchError(actualType, whilestmt.pos))
+                case Some(KnownType.Bool) =>
+                case Some(t) => ErrorHandler.reportSemantic(WhileConditionTypeMismatchError(t, whilestmt.pos))
                 case None =>
                     // do nothing   
             }  
@@ -137,11 +144,12 @@ object TypeChecker {
 
         case SkipStmt => Some(NoReturnValue)
 
-        case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.IsIntOrChar) match {
-            case Some(actualType) if actualType.satisfies(Constraint.IsIntOrChar).isEmpty =>
-                ErrorHandler.reportSemantic(ReadTypeMismatchError(actualType, r.pos))
+        case r@ReadStmt(value) => checkTypeLvalue(value, Constraint.Unconstrained) match {
+            case Some(KnownType.Int) => Some(NoReturnValue)
+            case Some(KnownType.Char) => Some(NoReturnValue)
+            case Some(t) =>
+                ErrorHandler.reportSemantic(ReadTypeMismatchError(t, r.pos))
                 None
-            case Some(_) => Some(NoReturnValue)
             case None => None
         }
 
@@ -154,39 +162,51 @@ object TypeChecker {
         }
 
         case BlockStmt(stmt) => checkTypeStmt(stmt, c)
-            
-        case _ => None
+
+        case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
+            case Some(t) => (mapToSem(Some(varType)) ~ t) match {
+                case Some(_) => Some(NoReturnValue)
+                case None =>
+                    ErrorHandler.reportSemantic(TypeMismatchError(mapToSem(Some(varType)), t, v.pos))
+                    None
+            }
+            case None => 
+                ErrorHandler.reportSemantic(UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos))
+                None 
+
         }
 
-        // case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) => checkTypeRvalue(value, Unconstrained) match {
-        //     case Some(t) => (mapToSem(Some(varType)) == t) match {
-        //         case true => 
-        //         case false => ErrorHandler.reportSemantic(TypeMismatchError(mapToSem(Some(varType)), t, v.pos))
-        //     }
-        //     case None => ErrorHandler.reportSemantic(UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos))
-        // }
-        // case a@AssignmentStmt(lhs, rhs) =>
-        //     val lhsTypeOpt = checkTypeLvalue(lhs, Constraint.Unconstrained)
-        //     lhsTypeOpt match {
-        //         case Some(lhsType) => checkTypeRvalue(rhs, Constraint.Is(lhsType)) match {
-        //             case Some(_) =>
-        //             case None => ErrorHandler.reportSemantic(TypeMismatchError(lhsType, ?, a.pos))
-        //         }
-        //         case None => checkTypeRvalue(rhs, Constraint.Unconstrained) match {
-        //             case Some(t) => ErrorHandler.reportSemantic(TypeMismatchError(?, t, a.pos))
-        //             case None =>
-        //         }
-        //     }
+        case a@AssignmentStmt(lhs, rhs) =>
+            val lhsTypeOpt = checkTypeLvalue(lhs, Constraint.Unconstrained)
+            lhsTypeOpt match {
+                case Some(lhsType) => checkTypeRvalue(rhs, Constraint.Is(lhsType)) match {
+                    case Some(_) => Some(NoReturnValue)
+                    case None =>
+                        ErrorHandler.reportSemantic(TypeMismatchError(lhsType, ?, a.pos))
+                        None
+                }
+                case None => checkTypeRvalue(rhs, Constraint.Unconstrained) match {
+                    case Some(t) =>
+                        ErrorHandler.reportSemantic(TypeMismatchError(?, t, a.pos))
+                        None
+                    case None => sys.exit(200)
+                }
+            }
+
+        case p@PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
+            case Some(t) => Some(NoReturnValue)
+            case None => sys.exit(200)
+        } 
+        case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
+            case Some(t) => Some(NoReturnValue)
+            case None => sys.exit(200)
+        }
+
+        case _ => None
+        
        
 
-        // case PrintStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
-        //     case Some(t) =>
-        //     case None => sys.exit(200)
-        // } 
-        // case PrintlnStmt(expr) => checkTypeExpr(expr, Constraint.Unconstrained) match {
-        //     case Some(t) =>
-        //     case None => sys.exit(200)
-        // }
+        
     }
    
     def checkTypeLvalue(lvalue: Lvalue, constraint: Constraint): Option[SemType] = lvalue match {
@@ -197,12 +217,12 @@ object TypeChecker {
 
     def checkTypeRvalue(rvalue: Rvalue, constraint: Constraint): Option[SemType] = rvalue match {
         case RvalueExpr(expr) => checkTypeExpr(expr, constraint)
-        // case ArrayLiteral(elems) =>
-        //     val types = elems.map(checkTypeExpr(_, constraint) match {case None => None})
-        //     types.length match {
-        //         case 0 => Some(KnownType.Array(allTypes)) // All types are the same
-        //         case _ => None
-        //     }
+        case ArrayLiteral(elems) =>
+            val types = elems.map(checkTypeExpr(_, constraint)).collect { case Some(t) => t }
+
+            if (types.isEmpty) Some(?) // Handle empty arrays
+            else if (types.distinct.length == 1) Some(KnownType.Array(types.head)) // Uniform type
+            else None // Mixed types, so invalid
         case NewPair(first, second) =>
             val firstTypeOpt = checkTypeExpr(first, constraint)
             firstTypeOpt match {
@@ -237,14 +257,15 @@ object TypeChecker {
 
         // this arrayelem is not correct because i copied it from my bottom up version without modificatioin
         
-        case ArrayElem(Ident(QualName(name)), indices) =>
+        case ArrayElem(i@Ident(QualName(name)), indices) =>
         SymbolTable.lookUpVar(name) match {
             case Some(KnownType.Array(elemType)) =>
                 indices.foreach { index =>
-                    val indexType = checkTypeExpr(index, c)
-                    if (indexType != KnownType.Int) {
-                        println(s"Type Error: Array index $index must of type int, but found $indexType")
-                        sys.exit(200)
+                    val indexType = checkTypeExpr(index, Unconstrained)
+                    indexType match {
+                        case Some(KnownType.Int) => 
+                        case Some(t) => ErrorHandler.reportSemantic(ArrayIndexTypeError(t, i.pos))
+                        case None => ErrorHandler.reportSemantic(ArrayIndexTypeError(?, i.pos))
                     }
                 }
                 Some(elemType)
@@ -312,6 +333,12 @@ object TypeChecker {
                 case Some(KnownType.Pair(t1, _)) => 
                     t1.satisfies(constraint) 
             }
+        case Snd(lvalue) => 
+            val pairTypeOpt = checkTypeLvalue(lvalue, Constraint.IsPair)
+            pairTypeOpt match {
+                case Some(KnownType.Pair(_, t2)) => 
+                    t2.satisfies(constraint) 
+            }
     }
     def checkComparison(x: Expr, y: Expr, c: Constraint) = {
         checkTypeExpr(x, Constraint.IsIntOrChar) match
@@ -326,7 +353,8 @@ object TypeChecker {
                     case (KnownType.Int) | (KnownType.Char) => 
                         (KnownType.Bool).satisfies(c)
                     case _ => None 
-}
+    }
+
     def checkComparisonEq(x: Expr, y: Expr, c: Constraint) = {
         checkTypeExpr(x, Unconstrained) match
         case None =>
@@ -337,8 +365,10 @@ object TypeChecker {
             case Some(rhsT) => (KnownType.Bool).satisfies(c)
     }
 
-    def mostSpecific(ty1: Option[SemType], ty2: Option[SemType]): SemType = (ty1, ty2) match
+    def mostSpecific(ty1: Option[SemType], ty2: Option[SemType]): SemType = (ty1, ty2) match {
     case (Some(?), Some(t)) => t
     case (Some(t), _)       => t
     case (None, t)          => t.getOrElse(?)
+    }
+
 }

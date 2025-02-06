@@ -64,9 +64,18 @@ case class ReadTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends S
     // override lazy val pos = position
 }
 
-case class FreeTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    free statement expects array or pair but gets $actualType."
+case class ExitTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Exit statement expects int but gets $actualType."
     // override lazy val pos = position
+}
+
+case class FreeTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Free statement expects array or pair but gets $actualType."
+    // override lazy val pos = position
+}
+
+case class ArrayIndexTypeError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array index expects int but gets $actualType."
 }
 
 case class StatementsMustNotReturnError(actualType: SemType) extends SemanticError {
