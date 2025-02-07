@@ -67,15 +67,15 @@ case class ChrExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends Se
 }
 
 case class BinaryOperandTypeMismatchError(ty: SemType, expected: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected $expected, but is applied on ${semTypeToString(ty)}."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected ${semTypeToString(expected)}, but is applied on ${semTypeToString(ty)}."
 }
 
 case class BinaryOperandTypeMismatchError2(ty: SemType, expected1: SemType, expected2: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected $expected1 or $expected2, but is applied on ${semTypeToString(ty)}."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Binary operator expected${semTypeToString(expected1)}or ${semTypeToString(expected2)}, but is applied on ${semTypeToString(ty)}."
 }
 
 case class AssignmentTypeMismatchError(lhsType: SemType, rhsType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Assignment tries to assign ${semTypeToString(lhsType)} to ${semTypeToString(rhsType)}."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Assignment tries to assign ${semTypeToString(rhsType)} to ${semTypeToString(lhsType)}."
 }
 
 case class VarDeclTypeMismatchError(lhsType: SemType, rhsType: SemType, pos: (Int, Int)) extends SemanticError {
@@ -126,7 +126,6 @@ case class PairSubComponentMismatch(a1: SemType, b1: SemType, a2: SemType, b2: S
 
 case class UnknownTypeError(ident: String, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Variable $ident has unknown type."
-    // override lazy val pos = position
 }
 
 case class UnknownTypeArrayElemError(pos: (Int, Int)) extends SemanticError {
@@ -135,7 +134,7 @@ case class UnknownTypeArrayElemError(pos: (Int, Int)) extends SemanticError {
 }
 
 case class ReturnTypeMismatchError(funcName: String, retType: SemType, bodyType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $retType but returns $bodyType."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects ${semTypeToString(retType)} but returns ${semTypeToString(bodyType)}."
     // override lazy val pos = position
 }
 
@@ -145,17 +144,17 @@ case class ReturnPlacementError(pos: (Int, Int)) extends SemanticError {
 }
 
 case class IfConditionTypeMismatchError(condType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of If statement expects boolean but returns $condType."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of If statement expects boolean but returns ${semTypeToString(condType)}."
     // override lazy val pos = position
 }
 
 case class WhileConditionTypeMismatchError(condType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of While statement expects boolean but returns $condType."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Condition of While statement expects boolean but returns ${semTypeToString(condType)}."
     // override lazy val pos = position
 }
 
 case class ReadTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Read statement expects int or char but gets $actualType."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Read statement expects int or char but gets ${semTypeToString(actualType)}."
     // override lazy val pos = position
 }
 
@@ -165,26 +164,26 @@ case class ReadUnknownTypeError(pos: (Int, Int)) extends SemanticError {
 }
 
 case class ExitTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Exit statement expects int but gets $actualType."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Exit statement expects int but gets ${semTypeToString(actualType)}."
     // override lazy val pos = position
 }
 
 case class FreeTypeMismatchError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Free statement expects array or pair but gets $actualType."
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Free statement expects array or pair but gets ${semTypeToString(actualType)}."
     // override lazy val pos = position
 }
 
 case class ArrayIndexTypeError(actualType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array index expects int but gets $actualType."
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array index expects int but gets ${semTypeToString(actualType)}."
 }
 
 case class NonArrayTypeError(qname: QualifiedName, actualType: SemType, pos: (Int, Int)) extends SemanticError {
     val arrayName = SymbolTable.lookUpName(qname).get
-    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array $arrayName expects an array type but gets $actualType."
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array $arrayName expects an array type but gets ${semTypeToString(actualType)}."
 }
 
 case class ArrayElementTypeUnificationError(soFar: SemType, t: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array element expects $soFar but gets $t"
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array element expects ${semTypeToString(soFar)} but gets ${semTypeToString(t)}"
 }
 
 case class ArrayDimensionError(name: String, exDim: Int, accDim: Int, pos: (Int, Int)) extends SemanticError {
@@ -193,13 +192,13 @@ case class ArrayDimensionError(name: String, exDim: Int, accDim: Int, pos: (Int,
 
 
 case class StatementsMustNotReturnError(actualType: SemType) extends SemanticError {
-    override lazy val message = s"Type Error:\n    statement of program should not return but returns $actualType."
+    override lazy val message = s"Type Error:\n    statement of program should not return but returns ${semTypeToString(actualType)}."
     // override lazy val pos = position
 }
 
 // Pair Elem Errors 
 case class FstOrSndUsedOnNonPairType(lvType: SemType, pos: (Int, Int)) extends SemanticError {
-    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Fst or Snd expects a pair but is applied to $lvType"
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Fst or Snd expects a pair but is applied to ${semTypeToString(lvType)}"
 }
 
 case class FstOrSndUsedOnUnknownType(pos: (Int, Int)) extends SemanticError {
@@ -207,7 +206,7 @@ case class FstOrSndUsedOnUnknownType(pos: (Int, Int)) extends SemanticError {
 }
 
 case class ArgTypeMismatchError(funcName: String, expectedTy: SemType, actualTy: SemType, pos: (Int, Int))  extends SemanticError {
-    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName argument expects $expectedTy, but gets $actualTy."
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName argument expects ${semTypeToString(expectedTy)}, but gets ${semTypeToString(actualTy)}."
 }
 
 case class ArgCountMismatchError(funcName: String, paramlen: Int, arglen: Int, pos: (Int, Int)) extends SemanticError {
@@ -253,6 +252,16 @@ def semTypeToString(st: SemType): String = st match {
     case KnownType.Char => "char"
     case KnownType.String => "String"
     case KnownType.Array(t, dim) => s"${semTypeToString(t)}" + "[]" * dim
-    case KnownType.Pair(t1, t2) => s"Pair(${semTypeToString(t1)},${semTypeToString(t2)})"
+    case KnownType.Pair(t1, t2) => s"Pair(${semPairTypeToString(t1)},${semPairTypeToString(t2)})"
+    case NoReturnValue => "no return value"
     case _ => "?"
+}
+
+def semPairTypeToString(st: SemType): String = st match {
+    case KnownType.Int => "int"
+    case KnownType.Bool => "bool"
+    case KnownType.Char => "char"
+    case KnownType.String => "String"
+    case KnownType.Array(t, dim) => s"${semTypeToString(t)}" + "[]" * dim
+    case _ => "any"
 }
