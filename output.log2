@@ -5328,11 +5328,23 @@ begin
   println r2
 end
 
-
-Semantic Errors Found:
-Type Error at (13, 3):
-    Function f expects Char but returns Int.
-❌ Failure: src/test/wacc-examples/valid/function/simple_functions/manyArgumentsChar.wacc (Expected exit code 0, got 200)
+Parsing succeeded: Program(List(Func(CharType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(IntType,Ident(QualName(2))), Param(IntType,Ident(QualName(3))), Param(IntType,Ident(QualName(4))), Param(IntType,Ident(QualName(5))), Param(IntType,Ident(QualName(6))), Param(CharType,Ident(QualName(7))), Param(BoolType,Ident(QualName(8)))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(9)),RvalueExpr(Add(Ident(QualName(3)),Ident(QualName(4))))), VarDeclStmt(IntType,Ident(QualName(10)),RvalueExpr(Add(Ident(QualName(5)),Ident(QualName(6))))), IfStmt(Ident(QualName(8)),Stmts(List(ReturnStmt(Chr(Sub(Ord(Ident(QualName(7))),Mul(Ident(QualName(9)),Ident(QualName(10)))))))),Stmts(List(ReturnStmt(Ident(QualName(7)))))))))),Stmts(List(VarDeclStmt(CharType,Ident(QualName(11)),FunctionCall(Ident(QualName(0)),List(IntExpr(0), IntExpr(0), IntExpr(3), IntExpr(5), IntExpr(1), IntExpr(3), Ch(a), Bool(true)))), PrintlnStmt(Ident(QualName(11))), VarDeclStmt(CharType,Ident(QualName(12)),FunctionCall(Ident(QualName(0)),List(IntExpr(0), IntExpr(0), IntExpr(3), IntExpr(5), IntExpr(1), IntExpr(3), Ch(b), Bool(false)))), PrintlnStmt(Ident(QualName(12))))))
+Funcs: 1, Vars: 12
+0 -> f: Char(Ident(StrName(s)), Ident(StrName(t)), Ident(StrName(u)), Ident(StrName(v)), Ident(StrName(w)), Ident(StrName(x)), Ident(StrName(y)), Ident(StrName(z)))
+1 -> s: Int
+2 -> t: Int
+3 -> u: Int
+4 -> v: Int
+5 -> w: Int
+6 -> x: Int
+7 -> y: Char
+8 -> z: Bool
+9 -> i: Int
+10 -> j: Int
+11 -> r1: Char
+12 -> r2: Char
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/function/simple_functions/manyArgumentsChar.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/function/simple_functions/manyArgumentsInt.wacc
 Hello WACC!
@@ -6490,11 +6502,11 @@ begin
     char c = chr -1
 end
 
-
-Semantic Errors Found:
-Type Error at (12, 5):
-    Expected: char, Actual: int.
-❌ Failure: src/test/wacc-examples/valid/runtimeErr/badChar/negativeChr.wacc (Expected exit code 0, got 200)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(CharType,Ident(QualName(0)),RvalueExpr(Chr(IntExpr(-1)))))))
+Funcs: 0, Vars: 1
+0 -> c: Char
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/runtimeErr/badChar/negativeChr.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/badChar/tooBigChr.wacc
 Hello WACC!
@@ -6514,11 +6526,11 @@ begin
     char c = chr 128
 end
 
-
-Semantic Errors Found:
-Type Error at (12, 5):
-    Expected: char, Actual: int.
-❌ Failure: src/test/wacc-examples/valid/runtimeErr/badChar/tooBigChr.wacc (Expected exit code 0, got 200)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(CharType,Ident(QualName(0)),RvalueExpr(Chr(IntExpr(128)))))))
+Funcs: 0, Vars: 1
+0 -> c: Char
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/runtimeErr/badChar/tooBigChr.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/divideByZero/divZero.wacc
 Hello WACC!
@@ -12871,5 +12883,5 @@ Type Error at (12, 3):
     Condition of While statement expects boolean but returns Int.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/while/whileIntCondition.wacc (Exit code 200 as expected)
 
-✅ Files exited correctly: 340
-❌ Files exited incorrectly: 27
+✅ Files exited correctly: 343
+❌ Files exited incorrectly: 24

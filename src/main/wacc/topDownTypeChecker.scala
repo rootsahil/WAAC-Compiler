@@ -29,8 +29,6 @@ extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) mat
         ua <- (a1 ~ a2)
         ub <- (b1 ~ b2)
       } yield KnownType.Pair(ua, ub)
-    case (AnyPairType, p@KnownType.Pair(_, _)) => Some(p)
-    case (p@KnownType.Pair(_, _), AnyPairType) => Some(p)
     case (AnyPairType, p) => Some(p)
     case (p, AnyPairType) => Some(p)
     case (ty, refTy) if ty == refTy => Some(ty)
@@ -389,7 +387,7 @@ object TypeChecker {
                     argTyOpt match {
                     case None => None
                     case Some(actualTy) =>
-                        (actualTy ~ expectedTy) match {
+                        actualTy.satisfies(Constraint.Is(expectedTy)) match {
                         case None =>
                             ErrorHandler.reportSemantic(
                             ArgTypeMismatchError(funcName, expectedTy, actualTy, fc.pos)
