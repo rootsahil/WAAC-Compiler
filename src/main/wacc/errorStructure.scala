@@ -78,6 +78,10 @@ case class AssignmentTypeMismatchError(lhsType: SemType, rhsType: SemType, pos: 
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Assignment tries to assign ${semTypeToString(lhsType)} to ${semTypeToString(rhsType)}."
 }
 
+case class VarDeclTypeMismatchError(lhsType: SemType, rhsType: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Declaration tries to create ${semTypeToString(lhsType)}, but ${semTypeToString(rhsType)} found."
+}
+
  case class  PairElementTypeMismatch(pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Assignment tries to assign pairs with different types."
 }

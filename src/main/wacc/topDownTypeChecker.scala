@@ -21,7 +21,6 @@ object Constraint {
 extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) match
     case (?, refTy)                 => Some(refTy)
     case (ty, ?)                    => Some(ty)
-    // One-way coercion: char[] -> string
     case (KnownType.Array(KnownType.Char, 1), KnownType.String) => Some(KnownType.String)
     case (KnownType.Array(ty, dim), KnownType.Array(refTy, _))  => (ty ~ refTy).map(r => KnownType.Array(r, dim))
     case (KnownType.Pair(a1, b1), KnownType.Pair(a2, b2)) =>
@@ -232,17 +231,28 @@ object TypeChecker {
                     // lhs is a pair, rhs is not
                     (lhsType ~ rhsType) match {
                     case None =>
-                        ErrorHandler.reportSemantic(AssignmentTypeMismatchError(lhsType, rhsType, v.pos))
+                        ErrorHandler.reportSemantic(VarDeclTypeMismatchError(lhsType, rhsType, v.pos))
                         None
                     case Some(_) => Some(NoReturnValue)
                     }
                 }
+            case KnownType.String =>
+                (rhsType ~ lhsType) match {
+                    case None =>
+                        ErrorHandler.reportSemantic(VarDeclTypeMismatchError(lhsType, rhsType, v.pos))
+                        None
+                    case Some(AnyPairType) => 
+                        ErrorHandler.reportSemantic(
+                        ErasedPairTypeError(v.pos))
+                        None
+                    case Some(_) => Some(NoReturnValue)
+            }
             // -- B) The LHS is not a typed pair
             case _ =>
                 // fallback to normal unification
                 (lhsType ~ rhsType) match {
                 case None =>
-                    ErrorHandler.reportSemantic(AssignmentTypeMismatchError(lhsType, rhsType, v.pos))
+                    ErrorHandler.reportSemantic(VarDeclTypeMismatchError(lhsType, rhsType, v.pos))
                     None
                 case Some(AnyPairType) => 
                     ErrorHandler.reportSemantic(
@@ -270,67 +280,66 @@ object TypeChecker {
             case (None, _) | (_, None) =>
             None
 
-            case (Some(lhsType), Some(rhsType)) =>
-            lhsType match {
+            case (Some(lhsType), Some(rhsType)) => lhsType match {
 
             // -- A) Both sides are pairs
-            case KnownType.Pair(a1, b1) =>
-                rhsType match {
-                case KnownType.Pair(a2, b2) =>
-                    // unify sub-components explicitly
-                    val leftUnif  = (a1 ~ a2)
-                    val rightUnif = (b1 ~ b2)
+                case KnownType.Pair(a1, b1) =>
+                    rhsType match {
+                    case KnownType.Pair(a2, b2) =>
+                        // unify sub-components explicitly
+                        val leftUnif  = (a1 ~ a2)
+                        val rightUnif = (b1 ~ b2)
 
-                    (leftUnif, rightUnif) match {
-                    case (Some(_), Some(_)) => 
-                        // success => Some(NoReturnValue)
-                        Some(NoReturnValue)
-                    case (Some(AnyPairType), Some(AnyPairType)) =>
-                        ErrorHandler.reportSemantic(
-                        PairSubComponentBothErasedError(a1, b1, a2, b2, a.pos)
-                        )
-                        None
-                    case (Some(AnyPairType), Some(_)) =>
-                        ErrorHandler.reportSemantic(
-                        PairSubComponentSingleErasedError(a1, b1, a.pos)
-                        )
-                        None
-                    case (Some(_), Some(AnyPairType)) => 
-                        ErrorHandler.reportSemantic(
-                        PairSubComponentSingleErasedError(a2, b2, a.pos)
-                        )
-                        None
+                        (leftUnif, rightUnif) match {
+                        case (Some(_), Some(_)) => 
+                            // success => Some(NoReturnValue)
+                            Some(NoReturnValue)
+                        case (Some(AnyPairType), Some(AnyPairType)) =>
+                            ErrorHandler.reportSemantic(
+                            PairSubComponentBothErasedError(a1, b1, a2, b2, a.pos)
+                            )
+                            None
+                        case (Some(AnyPairType), Some(_)) =>
+                            ErrorHandler.reportSemantic(
+                            PairSubComponentSingleErasedError(a1, b1, a.pos)
+                            )
+                            None
+                        case (Some(_), Some(AnyPairType)) => 
+                            ErrorHandler.reportSemantic(
+                            PairSubComponentSingleErasedError(a2, b2, a.pos)
+                            )
+                            None
+                        case _ =>
+                            // sub-component mismatch => error
+                            ErrorHandler.reportSemantic(
+                            PairSubComponentMismatch(a1, b1, a2, b2, a.pos)
+                            )
+                            None
+                        }
+
                     case _ =>
-                        // sub-component mismatch => error
-                        ErrorHandler.reportSemantic(
-                        PairSubComponentMismatch(a1, b1, a2, b2, a.pos)
-                        )
-                        None
+                        // lhs is a pair, rhs is not
+                        (lhsType ~ rhsType) match {
+                        case None =>
+                            ErrorHandler.reportSemantic(AssignmentTypeMismatchError(lhsType, rhsType, a.pos))
+                            None
+                        case Some(_) => Some(NoReturnValue)
+                        }
                     }
 
+                // -- B) The LHS is not a typed pair
                 case _ =>
-                    // lhs is a pair, rhs is not
+                    // fallback to normal unification
                     (lhsType ~ rhsType) match {
                     case None =>
                         ErrorHandler.reportSemantic(AssignmentTypeMismatchError(lhsType, rhsType, a.pos))
                         None
+                    case Some(AnyPairType) => 
+                        ErrorHandler.reportSemantic(
+                        ErasedPairTypeError(a.pos))
+                        None
                     case Some(_) => Some(NoReturnValue)
                     }
-                }
-
-            // -- B) The LHS is not a typed pair
-            case _ =>
-                // fallback to normal unification
-                (lhsType ~ rhsType) match {
-                case None =>
-                    ErrorHandler.reportSemantic(AssignmentTypeMismatchError(lhsType, rhsType, a.pos))
-                    None
-                case Some(AnyPairType) => 
-                    ErrorHandler.reportSemantic(
-                    ErasedPairTypeError(a.pos))
-                    None
-                case Some(_) => Some(NoReturnValue)
-                }
             }
         }
             // lhsTypeOpt match {
