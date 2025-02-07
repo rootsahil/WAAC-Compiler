@@ -1,9 +1,6 @@
 package wacc
 
-import parsley.generic.{ParserBridge2, ParserBridge1, ParserBridge4,
-                        ParserBridge0, ParserBridge3}
-import parsley.combinator.option
-import parsley.Parsley
+import parsley.generic.{ParserBridge2, ParserBridge1,ParserBridge0}
 
 sealed trait Expr
 
@@ -144,7 +141,7 @@ object LvalueIdentOrArrayElem extends ParserBridgePos1[Expr, Lvalue] {
     def apply(identOrArrayElem: Expr)(pos: (Int, Int)) = identOrArrayElem match {
         case Ident(_)=> LvalueIdent(identOrArrayElem)(pos)
         case ArrayElem(_, _) => LvalueArrayElem(identOrArrayElem)(pos)
-        case _ => ??? // Error parsing comes here
+        case _ => throw new IllegalStateException("Unexpected case encountered") // Error parsing comes here
     }
 }
 case class LvalueIdent(arrayElem: Expr)(val pos: (Int, Int)) extends Lvalue

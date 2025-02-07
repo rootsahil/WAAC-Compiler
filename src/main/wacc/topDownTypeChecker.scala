@@ -1,8 +1,5 @@
 package wacc
 
-import scala.collection.immutable.Stream.Cons
-import wacc.Constraint.Unconstrained
-
 enum Constraint {
     case Is(expectedType: SemType)       
     case IsArray                 
@@ -75,7 +72,7 @@ object TypeChecker {
     }
 
     def checkTypeFunc(func: Func): Option[SemType] = {
-        val Func(_, Ident(QualName(qn)), _, body) = func
+        val Func(_, Ident(QualName(qn)), _, body) = func : @unchecked
         val (funcName, semRetType) = SymbolTable.lookUpFunc(qn) match {
             case Some((name, retType,_)) => (name, retType)
             // None should never be the case since it is a reported 
@@ -222,9 +219,6 @@ object TypeChecker {
                     val rightUnif = (b1 ~ b2)
 
                     (leftUnif, rightUnif) match {
-                    case (Some(_), Some(_)) => 
-                        // success => Some(NoReturnValue)
-                        Some(NoReturnValue)
                     case (Some(AnyPairType), Some(AnyPairType)) =>
                         ErrorHandler.reportSemantic(
                         PairSubComponentBothErasedError(a1, b1, a2, b2, v.pos)
@@ -240,6 +234,9 @@ object TypeChecker {
                         PairSubComponentSingleErasedError(a2, b2, v.pos)
                         )
                         None
+                    case (Some(_), Some(_)) => 
+                        // success => Some(NoReturnValue)
+                        Some(NoReturnValue)
                     case _ =>
                         // sub-component mismatch => error
                         ErrorHandler.reportSemantic(
@@ -312,9 +309,6 @@ object TypeChecker {
                         val rightUnif = (b1 ~ b2)
 
                         (leftUnif, rightUnif) match {
-                        case (Some(_), Some(_)) => 
-                            // success => Some(NoReturnValue)
-                            Some(NoReturnValue)
                         case (Some(AnyPairType), Some(AnyPairType)) =>
                             ErrorHandler.reportSemantic(
                             PairSubComponentBothErasedError(a1, b1, a2, b2, a.pos)
@@ -330,6 +324,9 @@ object TypeChecker {
                             PairSubComponentSingleErasedError(a2, b2, a.pos)
                             )
                             None
+                        case (Some(_), Some(_)) => 
+                            // success => Some(NoReturnValue)
+                            Some(NoReturnValue)
                         case _ =>
                             // sub-component mismatch => error
                             ErrorHandler.reportSemantic(
@@ -504,6 +501,8 @@ object TypeChecker {
           }
           
         }
+
+        case _ => throw new IllegalStateException("Unexpected case encountered")
     }
 
 
@@ -518,7 +517,7 @@ object TypeChecker {
             case Some(?) => 
                 ErrorHandler.reportSemantic(FstOrSndUsedOnUnknownType(fst.pos))
                 None
-            case None =>
+            case _ => 
                 ErrorHandler.reportSemantic(FstOrSndUsedOnNonPairType(lvType, fst.pos))
                 None
             }
@@ -533,7 +532,7 @@ object TypeChecker {
             case Some(?) => 
                 ErrorHandler.reportSemantic(FstOrSndUsedOnUnknownType(snd.pos))
                 None
-            case None =>
+            case _ =>
                 ErrorHandler.reportSemantic(FstOrSndUsedOnNonPairType(lvType, snd.pos))
                 None
             }
@@ -646,6 +645,7 @@ object TypeChecker {
         case neq@Neq(x, y) => checkComparisonEq(x, y, neq.pos)
         case and@And(x, y) => checkBinaryBool(x, y, and.pos)
         case or@Or(x, y) => checkBinaryBool(x, y, or.pos)
+        case _ => throw new IllegalStateException("Unexpected case encountered")
     }
 
     def checkBinaryInt(x: Expr, y: Expr, pos: (Int, Int)): Option[SemType] = {

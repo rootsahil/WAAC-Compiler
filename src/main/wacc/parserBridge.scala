@@ -2,14 +2,13 @@ package wacc
 
 import parsley.Parsley
 import parsley.position._
-import parsley.combinator._
 import parsley.ap._
 import parsley.generic
 
 trait ParserSingletonBridgePos[+A] extends generic.ErrorBridge {
     protected def con(pos: (Int, Int)): A
     def from[B](op: Parsley[B]): Parsley[A] = error(pos.map(this.con(_)) <* op)
-    final def <# [B](op: Parsley[B]): Parsley[A] = this from op
+    final def <# [B](op: Parsley[B]): Parsley[A] = this `from` op
 }
 
 trait ParserBridgePos1[-A, +B] extends ParserSingletonBridgePos[A => B] {

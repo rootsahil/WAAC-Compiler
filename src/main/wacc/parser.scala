@@ -3,11 +3,9 @@ package wacc
 import wacc.lexer.*
 
 import parsley.{Parsley, Result}
-import parsley.expr.{chain, precedence}
+import parsley.expr.{precedence}
 import parsley.expr.Ops
 import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
-import parsley.debug.DebugCombinators
-import lexer.implicits.implicitSymbol
 import lexer.{integer, fully}
 import parsley.Parsley.{atomic, many, notFollowedBy, some}
 import parsley.character.digit

@@ -8,10 +8,8 @@ object SemanticAnalyser {
 
 
         for (func <- prog.functions) {
-            val Func(retType, i@Ident(StrName(funcName)), params, _) = func
-            val semParams = params.map(_.paramType)
+            val Func(retType, i@Ident(StrName(funcName)), params, _) = func : @unchecked
             if (topLevelTable.lookupFunc(funcName).isDefined) {
-                val iqn = SymbolTable.addInvalidFunc(funcName, mapToSem(Some(retType)), params)
                 ErrorHandler.reportSemantic(DoubleDeclarationError(funcName, IdentType.FUNC, i.pos))
             }
             else {
@@ -21,7 +19,7 @@ object SemanticAnalyser {
         }
         
         val analysedFuncs = prog.functions.map { func =>
-            val Func(retType, funcId@Ident(StrName(funcName)), params, funcBody) = func
+            val Func(retType, funcId@Ident(StrName(funcName)), params, funcBody) = func : @unchecked
 
             val funcParent = ScopeMap(mutable.Map.empty, Some(topLevelTable), inFunc = true)
         
@@ -119,7 +117,7 @@ object SemanticAnalyser {
 
         case i@Ident(StrName(name)) =>
             if (currScopeMap.lookupVar(name).isEmpty && currScopeMap.lookupFunc(name).isEmpty) {
-                val iqn = SymbolTable.addInvalidVar(name, mapToSem(None))
+                SymbolTable.addInvalidVar(name, mapToSem(None))
                 ErrorHandler.reportSemantic(UndeclaredError(name, IdentType.VAR, i.pos))   
                 Ident(QualName(-1))(i.pos)
             }
@@ -211,6 +209,8 @@ object SemanticAnalyser {
 
         case l@LvaluePairElem(pairElem) =>
             LvaluePairElem(analysePairElem(pairElem, currScopeMap))(l.pos)
+        
+        case _ => throw new IllegalStateException("Unexpected case encountered")
         }
     
     def analyseRvalue(rv: Rvalue, currScopeMap: ScopeMap): Rvalue = rv match {

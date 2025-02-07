@@ -9,12 +9,6 @@ object SymbolTable {
   private var qName: QualifiedName = 0
   private var iqName: QualifiedName = -1
 
-  private def getNextqName: QualifiedName = {
-    val current = qName
-    qName += 1
-    current
-  }
-
   private val varMap: mutable.Map[QualifiedName, (Name, SemType)] = mutable.Map()
   private val funcMap: mutable.Map[QualifiedName, (Name, SemType, List[Param])] = 
     mutable.Map()
