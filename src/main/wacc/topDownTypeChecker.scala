@@ -29,9 +29,8 @@ extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) mat
         ua <- (a1 ~ a2)
         ub <- (b1 ~ b2)
       } yield KnownType.Pair(ua, ub)
-    case (p@KnownType.Pair(_, _), AnyPairType) => Some(p)
-    case (AnyPairType, p@KnownType.Pair(_, _)) => Some(p)
-    case (AnyPairType,AnyPairType) => Some(AnyPairType)
+    case (AnyPairType, p) => Some(p)
+    case (p, AnyPairType) => Some(p)
     case (ty, refTy) if ty == refTy => Some(ty)
     case _                          => None
 
@@ -161,6 +160,9 @@ object TypeChecker {
 
         case r@ReadStmt(value) => checkTypeLvalue(value) match {
             case Some(?) => 
+                ErrorHandler.reportSemantic(ReadUnknownTypeError(r.pos))
+                None
+            case Some(AnyPairType) => 
                 ErrorHandler.reportSemantic(ReadUnknownTypeError(r.pos))
                 None
             case Some(actualType) if actualType.satisfies(Constraint.IsIntOrChar).isEmpty =>
@@ -455,7 +457,7 @@ object TypeChecker {
                     argTyOpt match {
                     case None => None
                     case Some(actualTy) =>
-                        (actualTy ~ expectedTy) match {
+                        actualTy.satisfies(Constraint.Is(expectedTy)) match {
                         case None =>
                             ErrorHandler.reportSemantic(
                             ArgTypeMismatchError(funcName, expectedTy, actualTy, fc.pos)
@@ -596,7 +598,7 @@ object TypeChecker {
                     ErrorHandler.reportSemantic(ChrExprTypeMismatchError(subTy, chr.pos))
                     None
                 case Some(_) =>
-                    Some(KnownType.Int)
+                    Some(KnownType.Char)
                 }
             }
 
