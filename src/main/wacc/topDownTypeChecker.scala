@@ -30,7 +30,7 @@ extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) mat
         ub <- (b1 ~ b2)
       } yield KnownType.Pair(ua, ub)
     case (AnyPairType, p) => Some(p)
-    case (p, AnyPairType) => Some(p)
+    case (p, AnyPairType) => Some(p) 
     case (ty, refTy) if ty == refTy => Some(ty)
     case _                          => None
 
@@ -237,7 +237,6 @@ object TypeChecker {
                     case Some(_) => Some(NoReturnValue)
                     }
                 }
-
             // -- B) The LHS is not a typed pair
             case _ =>
                 // fallback to normal unification
@@ -534,7 +533,7 @@ object TypeChecker {
                             case _ => ErrorHandler.reportSemantic(UnknownTypeArrayElemError(i.pos))
                         } 
                     }
-                    if (dim != indices.length)
+                    if (dim < indices.length)
                         ErrorHandler.reportSemantic(ArrayDimensionError(SymbolTable.lookUpName(name).get, dim, indices.length, i.pos))
                     Some(elemType)
 
