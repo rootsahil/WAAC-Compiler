@@ -1,4 +1,4 @@
-package wacc 
+package wacc
 
 import scala.collection.mutable
 
@@ -13,9 +13,12 @@ case class FuncEntry(qn: QualifiedName) extends ScopeMapEntry
 
 // ScopeMap manages symbol resolution for variables and functions
 case class ScopeMap(
-  entries: mutable.Map[String, ScopeMapEntry],  // Stores symbols for the current scope
-  parent: Option[ScopeMap],  // Reference to the parent scope, if any
-  inFunc: Boolean  // Indicates if this scope is inside a function
+    entries: mutable.Map[
+      String,
+      ScopeMapEntry
+    ], // Stores symbols for the current scope
+    parent: Option[ScopeMap], // Reference to the parent scope, if any
+    inFunc: Boolean // Indicates if this scope is inside a function
 ) {
 
   // Inserts a new entry into the scope, returns false if the name already exists
@@ -31,7 +34,7 @@ case class ScopeMap(
   def lookup(name: String): Option[ScopeMapEntry] = {
     entries.get(name) match {
       case Some(entry) => Some(entry)
-      case None        => parent.flatMap(_.lookup(name)) 
+      case None        => parent.flatMap(_.lookup(name))
     }
   }
 
@@ -39,7 +42,7 @@ case class ScopeMap(
   def lookupVar(name: String): Option[QualifiedName] = {
     lookup(name) match {
       case Some(VarEntry(qn)) => Some(qn)
-      case _                   => None
+      case _                  => None
     }
   }
 
@@ -47,7 +50,7 @@ case class ScopeMap(
   def lookupVarInCurrScope(name: String): Option[QualifiedName] = {
     entries.get(name) match {
       case Some(VarEntry(qn)) => Some(qn)
-      case _                   => None
+      case _                  => None
     }
   }
 
@@ -55,7 +58,7 @@ case class ScopeMap(
   def lookupFunc(name: String): Option[QualifiedName] = {
     lookup(name) match {
       case Some(FuncEntry(qn)) => Some(qn)
-      case _                            => None
+      case _                   => None
     }
   }
 

@@ -7,7 +7,8 @@ sealed trait MyErrorLines
 case class VanillaError(
     unexpected: Option[String],
     expecteds: Set[String],
-    reasons: Set[String]) extends MyErrorLines
+    reasons: Set[String]
+) extends MyErrorLines
 case class SpecializedError(msgs: Set[String]) extends MyErrorLines
 
 // // For example, an error indicating invalid input or missing value
@@ -23,12 +24,17 @@ abstract class MyErrorBuilder extends ErrorBuilder[MyError] {
 
   override val numLinesAfter: Int = ???
 
-  override def unexpectedToken(cs: Iterable[Char], amountOfInputParserWanted: Int, lexicalError: Boolean): Token = ???
+  override def unexpectedToken(
+      cs: Iterable[Char],
+      amountOfInputParserWanted: Int,
+      lexicalError: Boolean
+  ): Token = ???
 
   type Position = (Int, Int)
   type Source = Unit
   type ErrorInfoLines = MyError
-  type Item = String // You can define this more specifically based on your needs
+  type Item =
+    String // You can define this more specifically based on your needs
   type Raw = String
   type Named = String
   // type EndOfInput = Unit
@@ -39,8 +45,7 @@ abstract class MyErrorBuilder extends ErrorBuilder[MyError] {
   type UnexpectedLine = Option[String]
   type LineInfo = String
 
-  def build(pos: (Int, Int), source: Unit,
-              lines: MyErrorLines): MyError = ???
+  def build(pos: (Int, Int), source: Unit, lines: MyErrorLines): MyError = ???
 
   // Method to handle vanilla errors
   def vanillaError(
@@ -54,7 +59,11 @@ abstract class MyErrorBuilder extends ErrorBuilder[MyError] {
   }
 
   // Method for handling specialized errors
-  def specializedError(msgs: Set[String], line: String, posi: Position): SpecializedError = {
+  def specializedError(
+      msgs: Set[String],
+      line: String,
+      posi: Position
+  ): SpecializedError = {
     SpecializedError(msgs)
   }
 
@@ -69,13 +78,15 @@ abstract class MyErrorBuilder extends ErrorBuilder[MyError] {
   def reason(msg: String): String = msg
   def raw(item: String): String = item
   def named(item: String): String = item
-  
+
   // Handle line info, here it's kept simple as an example
   def lineInfo(
       line: String,
       linesBefore: Seq[String],
       linesAfter: Seq[String],
-      lineNum: Int, errorPointsAt: Int, errorWidth: Int
+      lineNum: Int,
+      errorPointsAt: Int,
+      errorWidth: Int
   ): String = s"Line: $lineNum, Error at: $errorPointsAt"
 }
 
@@ -86,7 +97,7 @@ abstract class MyErrorBuilder extends ErrorBuilder[MyError] {
 //     val reasonMsg = if (reasons.nonEmpty) s"Reason: ${reasons.mkString(", ")}" else ""
 
 //     // Highlighting error in the source line
-//     val pointer = " " * (col - 1) + "^" 
+//     val pointer = " " * (col - 1) + "^"
 
 //     val fullMessage =
 //       s"""|Syntax Error at line $lineNum, column $col:
@@ -97,6 +108,4 @@ abstract class MyErrorBuilder extends ErrorBuilder[MyError] {
 //           |$reasonMsg
 //           |""".stripMargin.trim
 
-//   } 
-
-
+//   }

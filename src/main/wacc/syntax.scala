@@ -267,7 +267,8 @@ object ValidFunc extends ParserBridgePos4[Type, Expr, List[Param], Stmt, Func] {
     if checkReturn(stmt) then // Ensure the function contains a return statement
       Func(funcReturnType, ident, params, stmt)(pos)
     else
-      sys.exit(100) // Exit if no return found
+      ErrorHandler.reportSyntactic(GenericSyntaxError("Function has no return type"))
+      sys.exit(SYNTAX_ERROR_CODE)
 }
 
 // Check if the last statement is a return statement
