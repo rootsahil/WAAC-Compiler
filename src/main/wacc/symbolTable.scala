@@ -7,6 +7,7 @@ type QualifiedName = Int
 
 object SymbolTable {
   private var qName: QualifiedName = 0
+  private var iqName: QualifiedName = -1
 
   private def getNextqName: QualifiedName = {
     val current = qName
@@ -14,21 +15,35 @@ object SymbolTable {
     current
   }
 
-  private val varMap: mutable.Map[QualifiedName, (Name, Type)] = mutable.Map()
-  private val funcMap: mutable.Map[QualifiedName, (Name, Type, List[Param])] = 
+  private val varMap: mutable.Map[QualifiedName, (Name, SemType)] = mutable.Map()
+  private val funcMap: mutable.Map[QualifiedName, (Name, SemType, List[Param])] = 
     mutable.Map()
 
-  def addVar(name: Name, tpe: Type): QualifiedName = {
+  def addVar(name: Name, tpe: SemType): QualifiedName = {
     varMap += (SymbolTable.qName -> (name, tpe))
     val ret = SymbolTable.qName
     SymbolTable.qName += 1
     return ret
   }
 
-  def addFunc(name: Name, retType: Type, params: List[Param]): QualifiedName = {
+  def addFunc(name: Name, retType: SemType, params: List[Param]): QualifiedName = {
     funcMap += (SymbolTable.qName -> (name, retType, params))
     val ret = SymbolTable.qName
     SymbolTable.qName += 1
+    return ret
+  }
+
+  def addInvalidVar(name: Name, tpe: SemType): QualifiedName = {
+    varMap += (SymbolTable.iqName -> (name, tpe))
+    val ret = SymbolTable.iqName
+    SymbolTable.iqName -= 1
+    return ret
+  }
+
+  def addInvalidFunc(name: Name, retType: SemType, params: List[Param]): QualifiedName = {
+    funcMap += (SymbolTable.iqName -> (name, retType, params))
+    val ret = SymbolTable.iqName
+    SymbolTable.iqName -= 1
     return ret
   }
 
@@ -41,16 +56,30 @@ object SymbolTable {
   }
 
   // lookup functions
-  def lookupVar(qn: QualifiedName): Option[Type] = {
+  def lookUpVar(qn: QualifiedName): Option[SemType] = {
     varMap.get(qn).map(_._2)
   }
-  def lookupFunc(qn: QualifiedName): Option[(Type, List[Param])] = {
-    funcMap.get(qn).map { case (_, retType, params) => (retType, params) }
+  def lookUpFunc(qn: QualifiedName): Option[(Name, SemType, List[Param])] = {
+    funcMap.get(qn).map { 
+      case (name, retType, params) =>  (name, retType, params) 
+    }
+  }
+  def lookUpFuncRetType(qn: QualifiedName): Option[SemType] = {
+    funcMap.get(qn).map { 
+      case (_, retType, _) => retType
+    }
+  }
+  def lookUpName(qn: QualifiedName): Option[Name] = {
+    varMap.get(qn) match {
+      case Some(name, _) => Some(name)
+      case None => None
+    }
   }
 
+
   // read only access to vars and func (uncomment if needed)
-  // def getVars: Map[QualifiedName, (Name, Type)] = varMap.toMap
-  // def getFuncs: Map[QualifiedName, (Name, Type, List[Param])] = funcMap.toMap
+  // def getVars: Map[QualifiedName, (Name, SemType)] = varMap.toMap
+  // def getFuncs: Map[QualifiedName, (Name, SemType, List[Param])] = funcMap.toMap
 
 
   //  // Stack of scopes: each scope is a map of var names to qualified names 

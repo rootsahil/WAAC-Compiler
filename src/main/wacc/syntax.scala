@@ -175,7 +175,7 @@ case class FunctionCall(ident: Expr, args: List[Expr])(val pos: (Int, Int)) exte
 object FunctionCall extends ParserBridgePos2[Expr, List[Expr], Rvalue]
 
 // Pair Elem classes 
-sealed  trait PairElem 
+sealed trait PairElem 
 
 case class Fst(value: Lvalue)(val pos: (Int, Int)) extends PairElem
 object Fst extends ParserBridgePos1[Lvalue, PairElem]
@@ -192,10 +192,11 @@ case object IntType extends BaseTypes with ParserBridge0[BaseTypes]
 case object BoolType extends BaseTypes with ParserBridge0[BaseTypes]
 case object CharType extends BaseTypes with ParserBridge0[BaseTypes]
 case object StringType extends BaseTypes with ParserBridge0[BaseTypes]
-case class ArrayType(arrayType: Type) extends Type, PairElemType
+case class ArrayType(arrayType: Type, dimension: Int) extends Type, PairElemType
 
 case class PairType(type1: PairElemType, type2: PairElemType) extends Type
 object PairType extends ParserBridge2[PairElemType, PairElemType,Type]
+
 
 case object PairKeyWord extends PairElemType with ParserBridge0[PairElemType]
 
@@ -203,7 +204,7 @@ object TypeOrArrayType1 extends ParserBridge2[Type, Option[List[Unit]], Type] {
   def apply(base: Type, brackets: Option[List[Unit]])
     = brackets match {
     case None    => base                                  
-    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t, braces.length))
   }
 }
 
@@ -212,7 +213,7 @@ object TypeOrArrayType2 extends ParserBridge2[Type & PairElemType, Option[List[U
   def apply(base: Type & PairElemType, brackets: Option[List[Unit]])
     = brackets match {
         case None         => base                                  
-        case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+        case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t, braces.length))
   }
 }
 
@@ -237,6 +238,7 @@ def checkReturn(stmt: Stmt): Boolean = lastStmt(stmt) match {
   case ReturnStmt(_) => true
   case ExitStmt(_) => true
   case IfStmt(_, t, e) => checkReturn(t) && checkReturn(e) 
+  case BlockStmt(s) => checkReturn(s)
   case _ => false
 }
 
@@ -248,8 +250,6 @@ def lastStmt(stmt: Stmt): Stmt = stmt match {
 case class Param(paramType: Type, ident: Expr)(val pos: (Int, Int)) 
 object Param extends ParserBridgePos2[Type, Expr, Param]
 
-case class ReturningBlock(statements: (List[Stmt], Stmt))(val pos: (Int, Int)) extends Stmt
-object ReturningBlock extends ParserBridgePos1[(List[Stmt], Stmt), Stmt]
 
 // object ParamOrFunction extends ParserBridge3[Type, Expr, Option[(List[Param], Stmt)], ParamOrFuncTrait] {
 //     def apply(typeOfPOrF: Type, ident: Expr, 
