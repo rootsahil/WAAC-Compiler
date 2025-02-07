@@ -192,7 +192,7 @@ case object IntType extends BaseTypes with ParserBridge0[BaseTypes]
 case object BoolType extends BaseTypes with ParserBridge0[BaseTypes]
 case object CharType extends BaseTypes with ParserBridge0[BaseTypes]
 case object StringType extends BaseTypes with ParserBridge0[BaseTypes]
-case class ArrayType(arrayType: Type) extends Type, PairElemType
+case class ArrayType(arrayType: Type, dimension: Int) extends Type, PairElemType
 
 case class PairType(type1: PairElemType, type2: PairElemType) extends Type
 object PairType extends ParserBridge2[PairElemType, PairElemType,Type]
@@ -204,7 +204,7 @@ object TypeOrArrayType1 extends ParserBridge2[Type, Option[List[Unit]], Type] {
   def apply(base: Type, brackets: Option[List[Unit]])
     = brackets match {
     case None    => base                                  
-    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+    case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t, braces.length))
   }
 }
 
@@ -213,7 +213,7 @@ object TypeOrArrayType2 extends ParserBridge2[Type & PairElemType, Option[List[U
   def apply(base: Type & PairElemType, brackets: Option[List[Unit]])
     = brackets match {
         case None         => base                                  
-        case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t))
+        case Some(braces) => braces.foldLeft(base)((t, _) => ArrayType(t, braces.length))
   }
 }
 

@@ -9,7 +9,7 @@ enum KnownType extends SemType {
   case Bool
   case Char
   case String
-  case Array(ty: SemType)
+  case Array(ty: SemType, dim: Int)
   case Pair(typ1: SemType, typ2: SemType)
 }
 
@@ -18,7 +18,7 @@ def mapToSem(tpe: Option[Type]): SemType = tpe match {
   case Some(BoolType) => KnownType.Bool
   case Some(CharType) => KnownType.Char
   case Some(StringType) => KnownType.String
-  case Some(ArrayType(t)) => KnownType.Array(mapToSem(Some(t)))
+  case Some(ArrayType(t, dim)) => KnownType.Array(mapToSem(Some(t)), dim)
   case Some(PairType(t1, t2)) => KnownType.Pair(pairMapToSem(Some(t1)), pairMapToSem(Some(t2)))
   case None => ?
 }
@@ -28,7 +28,7 @@ def pairMapToSem(tpe: Option[PairElemType]): SemType = tpe match {
   case Some(BoolType) => KnownType.Bool
   case Some(CharType) => KnownType.Char
   case Some(StringType) => KnownType.String
-  case Some(ArrayType(t)) => KnownType.Array(mapToSem(Some(t)))
+  case Some(ArrayType(t, dim)) => KnownType.Array(mapToSem(Some(t)), dim)
   case _ => ?
 }
 
@@ -37,10 +37,10 @@ def weaken(source: SemType, target: SemType): Option[SemType] =
 
     case (s, t) if s == t => Some(t)
 
-    case (KnownType.Array(srcElem), KnownType.Array(tgtElem)) =>
-      weaken(srcElem, tgtElem).map(KnownType.Array)
+    case (KnownType.Array(srcElem, dim), KnownType.Array(tgtElem, _)) =>
+      weaken(srcElem, tgtElem).map(weakenedElem => KnownType.Array(weakenedElem, dim))
 
-    case (KnownType.Array(KnownType.Char), KnownType.String) =>
+    case (KnownType.Array(KnownType.Char, 1), KnownType.String) =>
       Some(KnownType.String)
 
     // Pair[A,B] -> Pair[C,D] if A->C and B->D
@@ -73,8 +73,8 @@ def unifyLCA(t1: SemType, t2: SemType): Option[SemType] = {
         // No direct subtyping - try structural unification
         (t1, t2) match {
           // For arrays, unify element types
-          case (KnownType.Array(e1), KnownType.Array(e2)) =>
-            unifyLCA(e1, e2).map(KnownType.Array)
+          case (KnownType.Array(e1, dim), KnownType.Array(e2, _)) =>
+            unifyLCA(e1, e2).map(weakenedElem => KnownType.Array(weakenedElem, dim))
             
           // For pairs, unify components
           case (KnownType.Pair(t1a, t1b), KnownType.Pair(t2a, t2b)) =>

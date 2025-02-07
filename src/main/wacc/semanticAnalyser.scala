@@ -4,13 +4,12 @@ import scala.collection.mutable
 object SemanticAnalyser {
   
     def analyseProgram(prog:Program): Program = {
-        val topLevelTable = ScopeMap(mutable.Map.empty, parent = None)
+        val topLevelTable = ScopeMap(mutable.Map.empty, parent = None, inFunc = false)
 
 
         for (func <- prog.functions) {
             val Func(retType, i@Ident(StrName(funcName)), params, _) = func
-            // what does the val paramTypes do? I cant see it anywhere else
-            val paramTypes = params.map(_.paramType)
+            val semParams = params.map(_.paramType)
             if (topLevelTable.lookupFunc(funcName).isDefined) {
                 val iqn = SymbolTable.addInvalidFunc(funcName, mapToSem(Some(retType)), params)
                 ErrorHandler.reportSemantic(DoubleDeclarationError(funcName, IdentType.FUNC, i.pos))
@@ -24,7 +23,7 @@ object SemanticAnalyser {
         val analysedFuncs = prog.functions.map { func =>
             val Func(retType, funcId@Ident(StrName(funcName)), params, funcBody) = func
 
-            val funcParent = ScopeMap(mutable.Map.empty, Some(topLevelTable))
+            val funcParent = ScopeMap(mutable.Map.empty, Some(topLevelTable), inFunc = true)
         
             val analysedParams = params.map { param =>
                 param match {
@@ -46,7 +45,7 @@ object SemanticAnalyser {
                 }          
             }
 
-            val functionScope = ScopeMap(mutable.Map.empty, Some(funcParent))
+            val functionScope = ScopeMap(mutable.Map.empty, Some(funcParent), inFunc = true)
             val qn = topLevelTable.lookupFunc(funcName) match {
                 case Some(n) => n
                 case None =>
@@ -85,25 +84,27 @@ object SemanticAnalyser {
         case p@PrintStmt(expr)      => PrintStmt(analyseExpr(expr, currScopeMap))(p.pos)
         case p@PrintlnStmt(expr)    => PrintlnStmt(analyseExpr(expr, currScopeMap))(p.pos)
         case f@FreeStmt(expr)       => FreeStmt(analyseExpr(expr, currScopeMap))(f.pos)
-        case r@ReturnStmt(expr)     => ReturnStmt(analyseExpr(expr, currScopeMap))(r.pos)
+        case r@ReturnStmt(expr)     => 
+            if(!currScopeMap.inFunc) { ErrorHandler.reportSemantic(ReturnPlacementError(r.pos)) }
+            ReturnStmt(analyseExpr(expr, currScopeMap))(r.pos)
         case e@ExitStmt(expr)       => ExitStmt(analyseExpr(expr, currScopeMap))(e.pos)
 
         case i@IfStmt(cond, thenBranch, elseBranch) =>
             val condAnalyse = analyseExpr(cond, currScopeMap)
-            val thenScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
+            val thenScope = ScopeMap(mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
             val thenBranchAnalyse = analyseStmt(thenBranch, thenScope)
-            val elseScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
+            val elseScope = ScopeMap(mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
             val elseBranchAnalyse = analyseStmt(elseBranch, elseScope)
             IfStmt(condAnalyse, thenBranchAnalyse, elseBranchAnalyse)(i.pos)
 
          case w@WhileStmt(cond, body) =>
             val condAnalyse = analyseExpr(cond, currScopeMap)
-            val loopScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
+            val loopScope = ScopeMap(mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
             val bodyAnalyse = analyseStmt(body, loopScope)
             WhileStmt(condAnalyse, bodyAnalyse)(w.pos)
 
         case b@BlockStmt(subStmt) =>
-            val blockScope = ScopeMap(mutable.Map.empty, Some(currScopeMap))
+            val blockScope = ScopeMap(mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
             BlockStmt(analyseStmt(subStmt, blockScope))(b.pos)
         
         case SkipStmt =>

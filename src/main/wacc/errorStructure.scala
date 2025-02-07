@@ -125,6 +125,11 @@ case class UnknownTypeError(ident: String, pos: (Int, Int)) extends SemanticErro
     // override lazy val pos = position
 }
 
+case class UnknownTypeArrayElemError(pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Array index is of unknown type."
+    // override lazy val pos = position
+}
+
 case class ReturnTypeMismatchError(funcName: String, retType: SemType, bodyType: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $retType but returns $bodyType."
     // override lazy val pos = position
@@ -178,6 +183,10 @@ case class ArrayElementTypeUnificationError(soFar: SemType, t: SemType, pos: (In
     override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Array element expects $soFar but gets $t"
 }
 
+case class ArrayDimensionError(name: String, exDim: Int, accDim: Int, pos: (Int, Int)) extends SemanticError {
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Trying to access a $accDim-dimensional array, but $name is $exDim-dimensional."
+}
+
 
 case class StatementsMustNotReturnError(actualType: SemType) extends SemanticError {
     override lazy val message = s"Type Error:\n    statement of program should not return but returns $actualType."
@@ -189,6 +198,13 @@ case class FstOrSndUsedOnNonPairType(lvType: SemType, pos: (Int, Int)) extends S
     override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Fst or Snd expects a pair but is applied to $lvType"
 }
 
+case class ArgTypeMismatchError(funcName: String, expectedTy: SemType, actualTy: SemType, pos: (Int, Int))  extends SemanticError {
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName argument expects $expectedTy, but gets $actualTy."
+}
+
+case class ArgCountMismatchError(funcName: String, paramlen: Int, arglen: Int, pos: (Int, Int)) extends SemanticError {
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $paramlen arguments, but gets $arglen arguments."
+}
 
 object ErrorHandler {
     private var syntaxError: Option[SyntaxError] = None
@@ -228,7 +244,7 @@ def semTypeToString(st: SemType): String = st match {
     case KnownType.Bool => "bool"
     case KnownType.Char => "char"
     case KnownType.String => "String"
-    case KnownType.Array(t) => s"${semTypeToString(t)}[]"
+    case KnownType.Array(t, dim) => s"${semTypeToString(t)}" + "[]" * dim
     case KnownType.Pair(t1, t2) => s"Pair(${semTypeToString(t1)},${semTypeToString(t2)})"
     case _ => "?"
 }
