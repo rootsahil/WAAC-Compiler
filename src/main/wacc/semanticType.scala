@@ -29,7 +29,7 @@ def pairMapToSem(tpe: Option[PairElemType]): SemType = tpe match {
   case Some(CharType) => KnownType.Char
   case Some(StringType) => KnownType.String
   case Some(ArrayType(t, dim)) => KnownType.Array(mapToSem(Some(t)), dim)
-  case _ => AnyPairType
+  case _ => KnownType.Pair(AnyPairType, AnyPairType)
 }
 
 def weaken(source: SemType, target: SemType): Option[SemType] = 

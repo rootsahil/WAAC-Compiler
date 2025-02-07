@@ -30,6 +30,7 @@ extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) mat
       } yield KnownType.Pair(ua, ub)
     case (AnyPairType, p) => Some(p)
     case (p, AnyPairType) => Some(p) 
+    case (NoReturnValue, p) => Some(p)
     case (ty, refTy) if ty == refTy => Some(ty)
     case _                          => None
 
@@ -61,7 +62,7 @@ object TypeChecker {
     def checkTypeProgram(prog: Program): Unit = {
         val Program(funcs, mainStmt) = prog
         funcs.foreach{ func => checkTypeFunc(func) }
-        val retType = checkTypeStmt(mainStmt)
+        val retType = checkTypeStmt(mainStmt, None)
         retType match {
         case Some(NoReturnValue) =>  
             ()
@@ -81,31 +82,52 @@ object TypeChecker {
             // as a scope error, so we ignore it by returning None
             case None => return None
         }
-        val bodyType = checkTypeStmt(body)
-        bodyType.flatMap(_.satisfies(Constraint.Is(semRetType))) match {
-            case Some(_) => Some(semRetType) 
-            case None =>
-                ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType.getOrElse(?), func.pos))
-                None
-        }
+        val bodyType = checkTypeStmt(body, Some(semRetType))
+        // bodyType match {
+        //     case Some(bt) => (bt ~ semRetType) match {
+        //         case Some(t) => Some(t) 
+        //         case None =>
+        //             ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType.getOrElse(?), func.pos))
+        //             None
+        //     }
+        //     case None =>
+        //         ErrorHandler.reportSemantic(ReturnTypeMismatchError(funcName, semRetType, bodyType.getOrElse(?), func.pos))
+        //         None
+        // }
+        bodyType
     }
 
-    def checkTypeStmt(stmt: Stmt): Option[SemType] =
+    def checkTypeStmt(stmt: Stmt, retType: Option[SemType]): Option[SemType] =
         stmt match {
         case Stmts(stmts) => 
-            val intermediateResults = stmts.init.map { s =>
-            checkTypeStmt(s).flatMap(_.satisfies(Constraint.UnconstrainedReturn))
+            val intermediateResults = stmts.map { s => checkTypeStmt(s, retType) }.filter {
+                case Some(NoReturnValue) => false
+                case None => false
+                case _ => true
             }
-            val lastType = checkTypeStmt(stmts.last)
-            if intermediateResults.contains(None) then return None
-            else lastType
+            intermediateResults.headOption match {
+                case Some(retT) => retT
+                case None => None
+            }
 
         
 
         // the actual return type can be None if the expr is not valid itself,
         // Some(wrong type) that doesnt verify to c,
         // or Some(right Type) that verify to c, this would be confirmed in checkTypeFunc    
-        case ReturnStmt(expr) => checkTypeExpr(expr)
+        case r@ReturnStmt(expr) => 
+            retType match {
+                case Some(rt) => checkTypeExpr(expr) match {
+                    case Some(t) => (t ~ rt) match {
+                        case Some(finalType) => Some(finalType)
+                        case None => 
+                            ErrorHandler.reportSemantic(ReturnTypeMismatchError("K", rt, t, r.pos))
+                            None
+                    }
+                    case None => None
+                }
+                case None => None // Should not touch this case
+        }
         
         // exit should alway be provided with an int but not sure if we should check it here
         case e@ExitStmt(expr) => checkTypeExpr(expr) match {
@@ -124,8 +146,8 @@ object TypeChecker {
                 case None => 
                     // do nothing
             }
-            val thenType = checkTypeStmt(thenStmt)
-            val elseType = checkTypeStmt(elseStmt)
+            val thenType = checkTypeStmt(thenStmt, retType)
+            val elseType = checkTypeStmt(elseStmt, retType)
             (thenType, elseType) match {
                 // wrong types are passed up 
                 case (Some(NoReturnValue), Some(NoReturnValue)) =>
@@ -152,7 +174,7 @@ object TypeChecker {
             case Some(_) => Some(NoReturnValue)
             case None => None
             }
-            val bodyType = checkTypeStmt(body)  
+            val bodyType = checkTypeStmt(body, retType)  
             bodyType
 
         case SkipStmt => Some(NoReturnValue)
@@ -179,14 +201,13 @@ object TypeChecker {
             case None => None
         }
 
-        case BlockStmt(stmt) => checkTypeStmt(stmt)
+        case BlockStmt(stmt) => checkTypeStmt(stmt, retType)
 
         case v@VarDeclStmt(varType, vid@Ident(QualName(qn)), value) =>
             val lhsTypeOpt = Some(mapToSem(Some(varType)))
             val rhsTypeOpt = checkTypeRvalue(value)
             (lhsTypeOpt, rhsTypeOpt) match {
             case (_, None) =>
-                ErrorHandler.reportSemantic(UnknownTypeError(SymbolTable.lookUpName(qn).get, vid.pos))
                 None
 
             case (Some(lhsType), Some(rhsType)) =>
@@ -446,9 +467,8 @@ object TypeChecker {
 
         case fc@FunctionCall(Ident(QualName(qn)), args) => 
             SymbolTable.lookUpFunc(qn) match {
-            case None =>
-                None
-                // should not be the case
+            case None => None
+            // should not be the case
 
             case Some((funcName, retType, params)) =>
             if (args.length != params.length) {
@@ -475,15 +495,17 @@ object TypeChecker {
                             Some(actualTy)
                         }
                     }
-          }
-        if (argChecks.contains(None)) None
-        else {
-          Some(retType)
-        }
-      }
-  }
+                }
 
+                if (argChecks.contains(None)) then None
+                else {
+                    Some(retType)
+                }
+          }
+          
+        }
     }
+
 
     def checkTypePairElem(elem: PairElem): Option[SemType] = elem match {
 
@@ -538,6 +560,7 @@ object TypeChecker {
                         val indexType = checkTypeExpr(index)
                         indexType match {
                             case Some(KnownType.Int) =>
+                            case Some(?) => 
                             case Some(t) => ErrorHandler.reportSemantic(ArrayIndexTypeError(t, i.pos))
                             case _ => ErrorHandler.reportSemantic(UnknownTypeArrayElemError(i.pos))
                         } 
@@ -545,7 +568,7 @@ object TypeChecker {
                     if (dim < indices.length)
                         ErrorHandler.reportSemantic(ArrayDimensionError(SymbolTable.lookUpName(name).get, dim, indices.length, i.pos))
                     Some(elemType)
-
+                case Some(?) => Some(?)
                 case Some(nonArrayType) =>
                     ErrorHandler.reportSemantic(NonArrayTypeError(name, nonArrayType, i.pos))
                     None
@@ -776,6 +799,8 @@ object TypeChecker {
     }
 
     def mostSpecific(ty1: Option[SemType], ty2: Option[SemType]): SemType = (ty1, ty2) match {
+    case (Some(NoReturnValue), Some(t)) => t
+    case (Some(t), Some(NoReturnValue)) => t
     case (Some(?), Some(t)) => t
     case (Some(t), _)       => t
     case (None, t)          => t.getOrElse(?)
