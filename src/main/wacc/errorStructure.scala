@@ -198,6 +198,10 @@ case class FstOrSndUsedOnNonPairType(lvType: SemType, pos: (Int, Int)) extends S
     override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Fst or Snd expects a pair but is applied to $lvType"
 }
 
+case class FstOrSndUsedOnUnknownType(pos: (Int, Int)) extends SemanticError {
+    override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Fst or Snd applied to an unknown type."
+}
+
 case class ArgTypeMismatchError(funcName: String, expectedTy: SemType, actualTy: SemType, pos: (Int, Int))  extends SemanticError {
     override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName argument expects $expectedTy, but gets $actualTy."
 }
