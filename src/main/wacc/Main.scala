@@ -3,37 +3,47 @@ package wacc
 import parsley.{Success, Failure}
 
 def main(args: Array[String]): Unit = {
-    println("Hello WACC!")
 
+    println("Hello WACC!") // Greet the user
+
+    // Check if a file path is provided as an argument
     args.headOption match {
         case Some(filePath) => 
+            // Read the content of the specified file
             val fileContent = scala.io.Source.fromFile(filePath).mkString
+
             println(s"Reading from: $filePath")
             println("File content:")
             println(fileContent)
 
             // Pass the file content to the parser
             parser.parse(fileContent) match {
-                case Success(program) => {
+                case Success(program) => 
+                    // Analyze the program semantically
                     val checkedProgram = SemanticAnalyser.analyseProgram(program)
+
+                    // Check the types in the analyzed program
                     TypeChecker.checkTypeProgram(checkedProgram)
+
+                    // Check for errors in the analysis
                     if (ErrorHandler.noErrors()) {
                         println(s"Parsing succeeded: $checkedProgram")
                         println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
-                    }
-                    else {
+                    } else {
+                        // Print errors if any are found
                         ErrorHandler.printErrors()
-                        sys.exit(200)
+                        sys.exit(200) // Exit with error code 200
                     }
-                }
+
                 case Failure(msg) => 
+                    // Report any syntactic errors found during parsing
                     ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
                     ErrorHandler.printErrors()
-                    sys.exit(100)
+                    sys.exit(100) // Exit with error code 100
             }
-            
-        
+
         case None => 
+            // Handle the case where no file path is provided
             println(s"${args.toString()} is not a file path")
     }
 }

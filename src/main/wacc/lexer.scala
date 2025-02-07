@@ -166,9 +166,5 @@ object lexer {
     val characterLiteral = lexer.lexeme.character.ascii
     val stringLiteral = lexer.lexeme.string.ascii
 
-    // Whitespace and Comments
-    // val whitespace = lexer.space
-    // val comment = lexer.space.comment.many.void
-
     def fully[A](p: Parsley[A]): Parsley[A] = lexer.fully(p)
 }
