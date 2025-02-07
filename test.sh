@@ -46,10 +46,7 @@ run_tests() {
 # Run tests for valid and syntax error cases
 run_tests "$valid_dir" 0 0 # Valid files should succeed
 run_tests "$syntax_err_dir" 100 0 # Syntax errors should return 100
-
-# Run semantic tests but don't affect pass/fail status
-echo "Running semantic error tests (not affecting result)..."
-run_tests "$semantic_err_dir" 200 1
+run_tests "$semantic_err_dir" 200 0
 
 # Print results
 echo "✅ Files exited correctly: $success_count"

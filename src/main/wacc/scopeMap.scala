@@ -9,7 +9,8 @@ case class FuncEntry(qn: QualifiedName) extends ScopeMapEntry
 
 case class ScopeMap(
   entries: mutable.Map[String, ScopeMapEntry],
-  parent: Option[ScopeMap]
+  parent: Option[ScopeMap],
+  inFunc: Boolean
 ) {
 
   def insert(name: String, entry: ScopeMapEntry): Boolean = {
