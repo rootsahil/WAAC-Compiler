@@ -266,9 +266,9 @@ begin
   println s
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType),Ident(QualName(0)),ArrayLiteral(List(Ch(h), Ch(i), Ch(!)))), PrintlnStmt(Ident(QualName(0))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType,1),Ident(QualName(0)),ArrayLiteral(List(Ch(h), Ch(i), Ch(!)))), PrintlnStmt(Ident(QualName(0))))))
 Funcs: 0, Vars: 1
-0 -> s: Array(Char)
+0 -> s: Array(Char,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/IO/print/printCharArray.wacc (Exit code 0 as expected)
 
@@ -292,9 +292,9 @@ begin
   println str
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType),Ident(QualName(0)),ArrayLiteral(List(Ch(f), Ch(o), Ch(o)))), PrintlnStmt(Ident(QualName(0))), AssignmentStmt(LvalueIdent(Ident(QualName(0))),ArrayLiteral(List(Ch(b), Ch(a), Ch(r)))), PrintlnStmt(Ident(QualName(0))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType,1),Ident(QualName(0)),ArrayLiteral(List(Ch(f), Ch(o), Ch(o)))), PrintlnStmt(Ident(QualName(0))), AssignmentStmt(LvalueIdent(Ident(QualName(0))),ArrayLiteral(List(Ch(b), Ch(a), Ch(r)))), PrintlnStmt(Ident(QualName(0))))))
 Funcs: 0, Vars: 1
-0 -> str: Array(Char)
+0 -> str: Array(Char,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/IO/print/printCharAsString.wacc (Exit code 0 as expected)
 
@@ -680,6 +680,10 @@ end
 Semantic Errors Found:
 Type Error at (25, 13):
     Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (26, 14):
+    Function createNewNode argument expects Pair(Int,?), but gets Pair(AnyPairType,AnyPairType).
+Type Error at (26, 14):
+    Function createNewNode argument expects Pair(Int,?), but gets Pair(AnyPairType,AnyPairType).
 Type Error at (30, 7):
     Expected: Pair(int,?), Actual: Pair(?,?).
 Type Error at (24, 3):
@@ -1016,7 +1020,47 @@ begin
 	
 end
 
-❌ Failure: src/test/wacc-examples/valid/advanced/hashTable.wacc (Expected exit code 0, got 1)
+
+Semantic Errors Found:
+Type Error at (18, 13):
+    pair sub-components mismatched.
+        First pair: (Int, ?)
+        Second pair: (AnyPairType, AnyPairType).
+Type Error at (14, 5):
+    Function init expects Bool but returns ?.
+Type Error at (28, 21):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (25, 5):
+    Function contain expects Bool but returns ?.
+Type Error at (36, 17):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (52, 17):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (68, 21):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (73, 13):
+    pair sub-components mismatched.
+        First pair: (Int, ?)
+        Second pair: (AnyPairType, AnyPairType).
+Type Error at (63, 5):
+    Function removeAll expects Bool but returns ?.
+Type Error at (115, 20):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (114, 5):
+    Function findNode expects Pair(Int,?) but returns ?.
+Type Error at (130, 17):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (129, 5):
+    Function removeNode expects Pair(Int,?) but returns Pair(AnyPairType,AnyPairType).
+Type Error at (156, 20):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (166, 16):
+    Expected: Pair(int,?), Actual: Pair(?,?).
+Type Error at (178, 5):
+    Function printMenu expects Char but returns ?.
+Type Error at (291, 5):
+    Expected: Pair(int,?)[], Actual: Pair(?,?)[].
+❌ Failure: src/test/wacc-examples/valid/advanced/hashTable.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/advanced/ticTacToe.wacc
 Hello WACC!
@@ -2120,7 +2164,39 @@ begin
 	fi
 end
 
-❌ Failure: src/test/wacc-examples/valid/advanced/ticTacToe.wacc (Expected exit code 0, got 1)
+
+Semantic Errors Found:
+Type Error at (130, 5):
+    Function askForAMoveHuman expects Bool but returns ?.
+Type Error at (353, 18):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+Type Error at (517, 5):
+    Function findTheBestMove expects Bool but returns ?.
+Type Error at (604, 18):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+Type Error at (675, 9):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+Type Error at (676, 9):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+Type Error at (677, 9):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+Type Error at (667, 5):
+    Function deleteAllOtherChildrenRow expects Pair(?,Int) but returns ?.
+Type Error at (703, 22):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+Type Error at (800, 9):
+    Expected: Pair(?,char), Actual: Pair(?,?).
+Type Error at (797, 5):
+    Function placeMove expects Bool but returns ?.
+Type Error at (861, 9):
+    Expected: Pair(?,char), Actual: Pair(?,?).
+Type Error at (858, 5):
+    Function symbolAt expects Char but returns ?.
+Type Error at (995, 5):
+    Function printAiData expects Bool but returns NoReturnValue.
+Type Error at (1005, 22):
+    Expected: Pair(?,int), Actual: Pair(?,?).
+❌ Failure: src/test/wacc-examples/valid/advanced/ticTacToe.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/array/array.wacc
 Hello WACC!
@@ -2159,7 +2235,12 @@ begin
   println "}"
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/array.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0), IntExpr(0)))), VarDeclStmt(IntType,Ident(QualName(1)),RvalueExpr(IntExpr(0))), WhileStmt(Lt(Ident(QualName(1)),IntExpr(10)),Stmts(List(AssignmentStmt(LvalueArrayElem(ArrayElem(Ident(QualName(0)),List(Ident(QualName(1))))),RvalueExpr(Ident(QualName(1)))), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(Add(Ident(QualName(1)),IntExpr(1))))))), PrintStmt(Ident(QualName(0))), PrintStmt(Str( = {)), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(IntExpr(0))), WhileStmt(Lt(Ident(QualName(1)),IntExpr(10)),Stmts(List(PrintStmt(ArrayElem(Ident(QualName(0)),List(Ident(QualName(1))))), IfStmt(Lt(Ident(QualName(1)),IntExpr(9)),Stmts(List(PrintStmt(Str(, )))),Stmts(List(SkipStmt))), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(Add(Ident(QualName(1)),IntExpr(1))))))), PrintlnStmt(Str(})))))
+Funcs: 0, Vars: 2
+0 -> a: Array(Int,1)
+1 -> i: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/array.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/arrayBasic.wacc
 Hello WACC!
@@ -2175,9 +2256,9 @@ begin
   int[] a = [0]
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List(IntExpr(0)))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(0)))))))
 Funcs: 0, Vars: 1
-0 -> a: Array(Int)
+0 -> a: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/arrayBasic.wacc (Exit code 0 as expected)
 
@@ -2195,9 +2276,9 @@ begin
   int[] a = []
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List())))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List())))))
 Funcs: 0, Vars: 1
-0 -> a: Array(Int)
+0 -> a: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/arrayEmpty.wacc (Exit code 0 as expected)
 
@@ -2230,7 +2311,14 @@ begin
     done
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/arrayIndexMayBeArrayIndex.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(2), IntExpr(0), IntExpr(1)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(1)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(0)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(2)),ArrayLiteral(List(IntExpr(5), IntExpr(6), IntExpr(7)))), VarDeclStmt(IntType,Ident(QualName(3)),RvalueExpr(IntExpr(0))), WhileStmt(Neq(Ident(QualName(3)),IntExpr(3)),Stmts(List(AssignmentStmt(LvalueArrayElem(ArrayElem(Ident(QualName(2)),List(ArrayElem(Ident(QualName(0)),List(ArrayElem(Ident(QualName(1)),List(Ident(QualName(3))))))))),RvalueExpr(Add(ArrayElem(Ident(QualName(2)),List(ArrayElem(Ident(QualName(0)),List(ArrayElem(Ident(QualName(1)),List(Ident(QualName(3)))))))),IntExpr(1)))), PrintlnStmt(ArrayElem(Ident(QualName(2)),List(ArrayElem(Ident(QualName(0)),List(ArrayElem(Ident(QualName(1)),List(Ident(QualName(3))))))))), AssignmentStmt(LvalueIdent(Ident(QualName(3))),RvalueExpr(Add(Ident(QualName(3)),IntExpr(1))))))))))
+Funcs: 0, Vars: 4
+0 -> idxs1: Array(Int,1)
+1 -> idxs2: Array(Int,1)
+2 -> xs: Array(Int,1)
+3 -> i: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/arrayIndexMayBeArrayIndex.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/arrayLength.wacc
 Hello WACC!
@@ -2249,9 +2337,9 @@ begin
   println len a
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List(IntExpr(43), IntExpr(2), IntExpr(18), IntExpr(1)))), PrintlnStmt(Len(Ident(QualName(0)))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(43), IntExpr(2), IntExpr(18), IntExpr(1)))), PrintlnStmt(Len(Ident(QualName(0)))))))
 Funcs: 0, Vars: 1
-0 -> a: Array(Int)
+0 -> a: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/arrayLength.wacc (Exit code 0 as expected)
 
@@ -2272,7 +2360,11 @@ begin
   println a[0]
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/arrayLookup.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(43), IntExpr(2), IntExpr(18), IntExpr(1)))), PrintlnStmt(ArrayElem(Ident(QualName(0)),List(IntExpr(0)))))))
+Funcs: 0, Vars: 1
+0 -> a: Array(Int,1)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/arrayLookup.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/arrayNested.wacc
 Hello WACC!
@@ -2295,7 +2387,13 @@ begin
   println c[1][0]
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/arrayNested.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(1)),ArrayLiteral(List(IntExpr(3), IntExpr(4)))), VarDeclStmt(ArrayType(ArrayType(IntType,2),2),Ident(QualName(2)),ArrayLiteral(List(Ident(QualName(0)), Ident(QualName(1))))), PrintlnStmt(ArrayElem(Ident(QualName(2)),List(IntExpr(0), IntExpr(2)))), PrintlnStmt(ArrayElem(Ident(QualName(2)),List(IntExpr(1), IntExpr(0)))))))
+Funcs: 0, Vars: 3
+0 -> a: Array(Int,1)
+1 -> b: Array(Int,1)
+2 -> c: Array(Array(Int,2),2)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/arrayNested.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/arrayOnHeap.wacc
 Hello WACC!
@@ -2328,7 +2426,15 @@ begin
   println arrs[1][0]
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/arrayOnHeap.wacc (Expected exit code 0, got 1)
+
+Semantic Errors Found:
+Type Error at (17, 5):
+    Trying to access a 1-dimensional array, but arrs is 2-dimensional.
+Type Error at (22, 11):
+    Trying to access a 1-dimensional array, but arrs is 2-dimensional.
+Type Error at (22, 22):
+    Trying to access a 1-dimensional array, but arrs is 2-dimensional.
+❌ Failure: src/test/wacc-examples/valid/array/arrayOnHeap.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/array/arrayPrint.wacc
 Hello WACC!
@@ -2362,7 +2468,12 @@ begin
   println "}"
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/arrayPrint.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(0), IntExpr(1), IntExpr(2), IntExpr(3), IntExpr(4), IntExpr(5), IntExpr(6), IntExpr(7), IntExpr(8), IntExpr(9)))), VarDeclStmt(IntType,Ident(QualName(1)),RvalueExpr(IntExpr(0))), PrintStmt(Ident(QualName(0))), PrintStmt(Str( = {)), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(IntExpr(0))), WhileStmt(Lt(Ident(QualName(1)),IntExpr(10)),Stmts(List(PrintStmt(ArrayElem(Ident(QualName(0)),List(Ident(QualName(1))))), IfStmt(Lt(Ident(QualName(1)),IntExpr(9)),Stmts(List(PrintStmt(Str(, )))),Stmts(List(SkipStmt))), AssignmentStmt(LvalueIdent(Ident(QualName(1))),RvalueExpr(Add(Ident(QualName(1)),IntExpr(1))))))), PrintlnStmt(Str(})))))
+Funcs: 0, Vars: 2
+0 -> a: Array(Int,1)
+1 -> i: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/arrayPrint.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/arraySimple.wacc
 Hello WACC!
@@ -2382,7 +2493,11 @@ begin
   println a[0]
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/arraySimple.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(0)))), AssignmentStmt(LvalueArrayElem(ArrayElem(Ident(QualName(0)),List(IntExpr(0)))),RvalueExpr(IntExpr(42))), PrintlnStmt(ArrayElem(Ident(QualName(0)),List(IntExpr(0)))))))
+Funcs: 0, Vars: 1
+0 -> a: Array(Int,1)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/arraySimple.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/charArrayInStringArray.wacc
 Hello WACC!
@@ -2400,10 +2515,10 @@ begin
     string[] arr = [testArr, "box", "foo", "bar"]
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType),Ident(QualName(0)),ArrayLiteral(List(Ch(a), Ch(b), Ch(c)))), VarDeclStmt(ArrayType(StringType),Ident(QualName(1)),ArrayLiteral(List(Ident(QualName(0)), Str(box), Str(foo), Str(bar)))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType,1),Ident(QualName(0)),ArrayLiteral(List(Ch(a), Ch(b), Ch(c)))), VarDeclStmt(ArrayType(StringType,1),Ident(QualName(1)),ArrayLiteral(List(Ident(QualName(0)), Str(box), Str(foo), Str(bar)))))))
 Funcs: 0, Vars: 2
-0 -> testArr: Array(Char)
-1 -> arr: Array(String)
+0 -> testArr: Array(Char,1)
+1 -> arr: Array(String,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/charArrayInStringArray.wacc (Exit code 0 as expected)
 
@@ -2421,9 +2536,9 @@ begin
   int[] x = []
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List())))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List())))))
 Funcs: 0, Vars: 1
-0 -> x: Array(Int)
+0 -> x: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/emptyArrayAloneIsFine.wacc (Exit code 0 as expected)
 
@@ -2442,9 +2557,9 @@ begin
   bool y = true
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List())), VarDeclStmt(BoolType,Ident(QualName(1)),RvalueExpr(Bool(true))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List())), VarDeclStmt(BoolType,Ident(QualName(1)),RvalueExpr(Bool(true))))))
 Funcs: 0, Vars: 2
-0 -> x: Array(Int)
+0 -> x: Array(Int,1)
 1 -> y: Bool
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/emptyArrayNextLine.wacc (Exit code 0 as expected)
@@ -2466,9 +2581,9 @@ begin
   println true
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List())), PrintlnStmt(Bool(true)))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List())), PrintlnStmt(Bool(true)))))
 Funcs: 0, Vars: 1
-0 -> x: Array(Int)
+0 -> x: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/emptyArrayPrint.wacc (Exit code 0 as expected)
 
@@ -2490,9 +2605,9 @@ begin
   println true
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List())), AssignmentStmt(LvalueIdent(Ident(QualName(0))),ArrayLiteral(List(IntExpr(0)))), PrintlnStmt(Bool(true)))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List())), AssignmentStmt(LvalueIdent(Ident(QualName(0))),ArrayLiteral(List(IntExpr(0)))), PrintlnStmt(Bool(true)))))
 Funcs: 0, Vars: 1
-0 -> x: Array(Int)
+0 -> x: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/emptyArrayReplace.wacc (Exit code 0 as expected)
 
@@ -2513,9 +2628,9 @@ begin
   end
 end
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List())), BlockStmt(Stmts(List(VarDeclStmt(BoolType,Ident(QualName(1)),RvalueExpr(Bool(true)))))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List())), BlockStmt(Stmts(List(VarDeclStmt(BoolType,Ident(QualName(1)),RvalueExpr(Bool(true)))))))))
 Funcs: 0, Vars: 2
-0 -> x: Array(Int)
+0 -> x: Array(Int,1)
 1 -> y: Bool
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/emptyArrayScope.wacc (Exit code 0 as expected)
@@ -2537,9 +2652,9 @@ end
 
 
 
-Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), FreeStmt(Ident(QualName(0))))))
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), FreeStmt(Ident(QualName(0))))))
 Funcs: 0, Vars: 1
-0 -> arr: Array(Int)
+0 -> arr: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/free.wacc (Exit code 0 as expected)
 
@@ -2561,7 +2676,11 @@ begin
   print len arrs[0]
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/lenArrayIndex.wacc (Expected exit code 0, got 1)
+
+Semantic Errors Found:
+Type Error at (12, 13):
+    Trying to access a 1-dimensional array, but arrs is 2-dimensional.
+❌ Failure: src/test/wacc-examples/valid/array/lenArrayIndex.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/array/modifyString.wacc
 Hello WACC!
@@ -2586,7 +2705,11 @@ begin
   println str
 end
 
-❌ Failure: src/test/wacc-examples/valid/array/modifyString.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(CharType,1),Ident(QualName(0)),ArrayLiteral(List(Ch(h), Ch(e), Ch(l), Ch(l), Ch(o), Ch( ), Ch(w), Ch(o), Ch(r), Ch(l), Ch(d), Ch(!)))), PrintlnStmt(Ident(QualName(0))), AssignmentStmt(LvalueArrayElem(ArrayElem(Ident(QualName(0)),List(IntExpr(0)))),RvalueExpr(Ch(H))), PrintlnStmt(Ident(QualName(0))), AssignmentStmt(LvalueIdent(Ident(QualName(0))),ArrayLiteral(List(Ch(H), Ch(i), Ch(!)))), PrintlnStmt(Ident(QualName(0))))))
+Funcs: 0, Vars: 1
+0 -> str: Array(Char,1)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/modifyString.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/array/printRef.wacc
 Hello WACC!
@@ -2606,9 +2729,9 @@ begin
   println a
 end
 
-Parsing succeeded: Program(List(),Stmts(List(PrintStmt(Str(Printing an array variable gives an address, such as )), VarDeclStmt(ArrayType(IntType),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), PrintlnStmt(Ident(QualName(0))))))
+Parsing succeeded: Program(List(),Stmts(List(PrintStmt(Str(Printing an array variable gives an address, such as )), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), PrintlnStmt(Ident(QualName(0))))))
 Funcs: 0, Vars: 1
-0 -> a: Array(Int)
+0 -> a: Array(Int,1)
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/array/printRef.wacc (Exit code 0 as expected)
 
@@ -2627,11 +2750,11 @@ begin
   exit 0
 end
 
-
-Semantic Errors Found:
-Type Error at (8, 3):
-    Expected: String, Actual: char[].
-❌ Failure: src/test/wacc-examples/valid/array/stringFromArray.wacc (Expected exit code 0, got 200)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(StringType,Ident(QualName(0)),ArrayLiteral(List(Ch(a), Ch(b)))), ExitStmt(IntExpr(0)))))
+Funcs: 0, Vars: 1
+0 -> a: String
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/array/stringFromArray.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/basic/exit/exit-1.wacc
 Hello WACC!
@@ -4895,17 +5018,17 @@ begin
   println answer
 end
 
-Parsing succeeded: Program(List(Func(CharType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(BoolType,Ident(QualName(2))), Param(CharType,Ident(QualName(3))), Param(StringType,Ident(QualName(4))), Param(ArrayType(BoolType),Ident(QualName(5))), Param(ArrayType(IntType),Ident(QualName(6)))),Stmts(List(PrintStmt(Str(a is )), PrintlnStmt(Ident(QualName(1))), PrintStmt(Str(b is )), PrintlnStmt(Ident(QualName(2))), PrintStmt(Str(c is )), PrintlnStmt(Ident(QualName(3))), PrintStmt(Str(d is )), PrintlnStmt(Ident(QualName(4))), PrintStmt(Str(e is )), PrintlnStmt(Ident(QualName(5))), PrintStmt(Str(f is )), PrintlnStmt(Ident(QualName(6))), ReturnStmt(Ch(g)))))),Stmts(List(VarDeclStmt(ArrayType(BoolType),Ident(QualName(7)),ArrayLiteral(List(Bool(false), Bool(true)))), VarDeclStmt(ArrayType(IntType),Ident(QualName(8)),ArrayLiteral(List(IntExpr(1), IntExpr(2)))), VarDeclStmt(CharType,Ident(QualName(9)),FunctionCall(Ident(QualName(0)),List(IntExpr(42), Bool(true), Ch(u), Str(hello), Ident(QualName(7)), Ident(QualName(8))))), PrintStmt(Str(answer is )), PrintlnStmt(Ident(QualName(9))))))
+Parsing succeeded: Program(List(Func(CharType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(BoolType,Ident(QualName(2))), Param(CharType,Ident(QualName(3))), Param(StringType,Ident(QualName(4))), Param(ArrayType(BoolType,1),Ident(QualName(5))), Param(ArrayType(IntType,1),Ident(QualName(6)))),Stmts(List(PrintStmt(Str(a is )), PrintlnStmt(Ident(QualName(1))), PrintStmt(Str(b is )), PrintlnStmt(Ident(QualName(2))), PrintStmt(Str(c is )), PrintlnStmt(Ident(QualName(3))), PrintStmt(Str(d is )), PrintlnStmt(Ident(QualName(4))), PrintStmt(Str(e is )), PrintlnStmt(Ident(QualName(5))), PrintStmt(Str(f is )), PrintlnStmt(Ident(QualName(6))), ReturnStmt(Ch(g)))))),Stmts(List(VarDeclStmt(ArrayType(BoolType,1),Ident(QualName(7)),ArrayLiteral(List(Bool(false), Bool(true)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(8)),ArrayLiteral(List(IntExpr(1), IntExpr(2)))), VarDeclStmt(CharType,Ident(QualName(9)),FunctionCall(Ident(QualName(0)),List(IntExpr(42), Bool(true), Ch(u), Str(hello), Ident(QualName(7)), Ident(QualName(8))))), PrintStmt(Str(answer is )), PrintlnStmt(Ident(QualName(9))))))
 Funcs: 1, Vars: 9
 0 -> doSomething: Char(Ident(StrName(a)), Ident(StrName(b)), Ident(StrName(c)), Ident(StrName(d)), Ident(StrName(e)), Ident(StrName(f)))
 1 -> a: Int
 2 -> b: Bool
 3 -> c: Char
 4 -> d: String
-5 -> e: Array(Bool)
-6 -> f: Array(Int)
-7 -> bools: Array(Bool)
-8 -> ints: Array(Int)
+5 -> e: Array(Bool,1)
+6 -> f: Array(Int,1)
+7 -> bools: Array(Bool,1)
+8 -> ints: Array(Int,1)
 9 -> answer: Char
 Symbol Table: vars: ()
 ✅ Success: src/test/wacc-examples/valid/function/simple_functions/functionManyArguments.wacc (Exit code 0 as expected)
@@ -5311,6 +5434,10 @@ begin
     println inc
 end
 
+
+Semantic Errors Found:
+Type Error at (13, 9):
+    Variable tmp has unknown type.
 ❌ Failure: src/test/wacc-examples/valid/function/simple_functions/punning.wacc (Expected exit code 0, got 200)
 
 Processing file: src/test/wacc-examples/valid/function/simple_functions/sameArgName.wacc
@@ -5364,7 +5491,13 @@ begin
   println f
 end
 
-❌ Failure: src/test/wacc-examples/valid/function/simple_functions/sameArgName2.wacc (Expected exit code 0, got 200)
+Parsing succeeded: Program(List(Func(IntType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1)))),Stmts(List(ReturnStmt(Ident(QualName(1))))))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(2)),FunctionCall(Ident(QualName(0)),List(IntExpr(99)))), PrintlnStmt(Ident(QualName(0))))))
+Funcs: 1, Vars: 2
+0 -> f: Int(Ident(StrName(f)))
+1 -> f: Int
+2 -> f: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/function/simple_functions/sameArgName2.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/function/simple_functions/sameNameAsVar.wacc
 Hello WACC!
@@ -5387,7 +5520,12 @@ begin
   println f
 end
 
-❌ Failure: src/test/wacc-examples/valid/function/simple_functions/sameNameAsVar.wacc (Expected exit code 0, got 200)
+Parsing succeeded: Program(List(Func(IntType,Ident(QualName(0)),List(),Stmts(List(ReturnStmt(IntExpr(5)))))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(1)),FunctionCall(Ident(QualName(0)),List())), PrintlnStmt(Ident(QualName(0))))))
+Funcs: 1, Vars: 1
+0 -> f: Int()
+1 -> f: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/function/simple_functions/sameNameAsVar.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/function/simple_functions/usesArgumentWhilstMakingArgument.wacc
 Hello WACC!
@@ -6032,7 +6170,13 @@ begin
   println x
 end
 
-❌ Failure: src/test/wacc-examples/valid/pairs/pairarray.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(PairType(IntType,IntType),Ident(QualName(0)),NewPair(IntExpr(5),IntExpr(6))), VarDeclStmt(ArrayType(PairType(IntType,IntType),1),Ident(QualName(1)),ArrayLiteral(List(Ident(QualName(0)), Ident(QualName(0))))), AssignmentStmt(LvaluePairElem(Fst(LvalueArrayElem(ArrayElem(Ident(QualName(1)),List(IntExpr(0)))))),RvalueExpr(IntExpr(3))), VarDeclStmt(IntType,Ident(QualName(2)),PairElement(Fst(LvalueArrayElem(ArrayElem(Ident(QualName(1)),List(IntExpr(1))))))), PrintlnStmt(Ident(QualName(2))))))
+Funcs: 0, Vars: 3
+0 -> p: Pair(Int,Int)
+1 -> a: Array(Pair(Int,Int),1)
+2 -> x: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/pairs/pairarray.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/pairs/printNull.wacc
 Hello WACC!
@@ -6264,7 +6408,12 @@ begin
   println a[-2]
 end
 
-❌ Failure: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayNegBounds.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(43), IntExpr(2), IntExpr(18), IntExpr(1)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(1)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), PrintlnStmt(ArrayElem(Ident(QualName(0)),List(IntExpr(-2)))))))
+Funcs: 0, Vars: 2
+0 -> a: Array(Int,1)
+1 -> b: Array(Int,1)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayNegBounds.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayOutOfBounds.wacc
 Hello WACC!
@@ -6287,7 +6436,12 @@ begin
 	println a[5]
 end
 
-❌ Failure: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayOutOfBounds.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(1)),ArrayLiteral(List(IntExpr(43), IntExpr(2), IntExpr(18), IntExpr(1)))), PrintlnStmt(ArrayElem(Ident(QualName(1)),List(IntExpr(5)))))))
+Funcs: 0, Vars: 2
+0 -> b: Array(Int,1)
+1 -> a: Array(Int,1)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayOutOfBounds.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayOutOfBoundsWrite.wacc
 Hello WACC!
@@ -6311,7 +6465,12 @@ begin
   println a[5]
 end
 
-❌ Failure: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayOutOfBoundsWrite.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(0)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(1)),ArrayLiteral(List(IntExpr(43), IntExpr(2), IntExpr(18), IntExpr(1)))), AssignmentStmt(LvalueArrayElem(ArrayElem(Ident(QualName(1)),List(IntExpr(5)))),RvalueExpr(IntExpr(100))), PrintlnStmt(ArrayElem(Ident(QualName(1)),List(IntExpr(5)))))))
+Funcs: 0, Vars: 2
+0 -> b: Array(Int,1)
+1 -> a: Array(Int,1)
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/runtimeErr/arrayOutOfBounds/arrayOutOfBoundsWrite.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/runtimeErr/badChar/negativeChr.wacc
 Hello WACC!
@@ -7105,7 +7264,42 @@ begin
   println x # int
 
 end
-❌ Failure: src/test/wacc-examples/valid/scope/printAllTypes.wacc (Expected exit code 0, got 1)
+Parsing succeeded: Program(List(),Stmts(List(VarDeclStmt(StringType,Ident(QualName(0)),RvalueExpr(Str(, ))), VarDeclStmt(IntType,Ident(QualName(1)),RvalueExpr(IntExpr(5))), BlockStmt(Stmts(List(VarDeclStmt(CharType,Ident(QualName(2)),RvalueExpr(Ch(x))), BlockStmt(Stmts(List(VarDeclStmt(BoolType,Ident(QualName(3)),RvalueExpr(Bool(true))), BlockStmt(Stmts(List(VarDeclStmt(StringType,Ident(QualName(4)),RvalueExpr(Str(this is a string))), BlockStmt(Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(5)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), BlockStmt(Stmts(List(VarDeclStmt(ArrayType(CharType,1),Ident(QualName(6)),ArrayLiteral(List(Ch(x), Ch(y), Ch(z)))), BlockStmt(Stmts(List(VarDeclStmt(ArrayType(BoolType,1),Ident(QualName(7)),ArrayLiteral(List(Bool(true), Bool(false), Bool(true)))), BlockStmt(Stmts(List(VarDeclStmt(ArrayType(StringType,1),Ident(QualName(8)),ArrayLiteral(List(Str(array), Str(of), Str(strings)))), BlockStmt(Stmts(List(VarDeclStmt(PairType(IntType,IntType),Ident(QualName(9)),NewPair(IntExpr(1),IntExpr(2))), BlockStmt(Stmts(List(VarDeclStmt(PairType(CharType,BoolType),Ident(QualName(10)),NewPair(Ch(a),Bool(true))), VarDeclStmt(PairType(CharType,BoolType),Ident(QualName(11)),NewPair(Ch(b),Bool(false))), VarDeclStmt(ArrayType(PairType(CharType,BoolType),1),Ident(QualName(12)),ArrayLiteral(List(Ident(QualName(10)), Ident(QualName(11))))), BlockStmt(Stmts(List(VarDeclStmt(ArrayType(IntType,1),Ident(QualName(13)),ArrayLiteral(List(IntExpr(1), IntExpr(2), IntExpr(3)))), VarDeclStmt(ArrayType(CharType,1),Ident(QualName(14)),ArrayLiteral(List(Ch(a), Ch(b), Ch(c)))), VarDeclStmt(PairType(ArrayType(IntType,1),ArrayType(CharType,1)),Ident(QualName(15)),NewPair(Ident(QualName(13)),Ident(QualName(14)))), BlockStmt(Stmts(List(SkipStmt))), VarDeclStmt(ArrayType(IntType,1),Ident(QualName(16)),PairElement(Fst(LvalueIdent(Ident(QualName(15)))))), VarDeclStmt(ArrayType(CharType,1),Ident(QualName(17)),PairElement(Snd(LvalueIdent(Ident(QualName(15)))))), PrintStmt(Str(( [)), PrintStmt(ArrayElem(Ident(QualName(16)),List(IntExpr(0)))), PrintStmt(Ident(QualName(0))), PrintStmt(ArrayElem(Ident(QualName(16)),List(IntExpr(1)))), PrintStmt(Ident(QualName(0))), PrintStmt(ArrayElem(Ident(QualName(16)),List(IntExpr(2)))), PrintStmt(Str(] , [)), PrintStmt(ArrayElem(Ident(QualName(17)),List(IntExpr(0)))), PrintStmt(Ident(QualName(0))), PrintStmt(ArrayElem(Ident(QualName(17)),List(IntExpr(1)))), PrintStmt(Ident(QualName(0))), PrintStmt(ArrayElem(Ident(QualName(17)),List(IntExpr(2)))), PrintlnStmt(Str(] )))))), VarDeclStmt(PairType(CharType,BoolType),Ident(QualName(18)),RvalueExpr(ArrayElem(Ident(QualName(12)),List(IntExpr(0))))), VarDeclStmt(CharType,Ident(QualName(19)),PairElement(Fst(LvalueIdent(Ident(QualName(18)))))), VarDeclStmt(BoolType,Ident(QualName(20)),PairElement(Snd(LvalueIdent(Ident(QualName(18)))))), VarDeclStmt(PairType(CharType,BoolType),Ident(QualName(21)),RvalueExpr(ArrayElem(Ident(QualName(12)),List(IntExpr(1))))), VarDeclStmt(CharType,Ident(QualName(22)),PairElement(Fst(LvalueIdent(Ident(QualName(21)))))), VarDeclStmt(BoolType,Ident(QualName(23)),PairElement(Snd(LvalueIdent(Ident(QualName(21)))))), PrintStmt(Str([ )), PrintStmt(Ident(QualName(18))), PrintStmt(Str( = ()), PrintStmt(Ident(QualName(19))), PrintStmt(Ident(QualName(0))), PrintStmt(Ident(QualName(20))), PrintStmt(Str(), )), PrintStmt(Ident(QualName(21))), PrintStmt(Str( = ()), PrintStmt(Ident(QualName(22))), PrintStmt(Ident(QualName(0))), PrintStmt(Ident(QualName(23))), PrintlnStmt(Str() ]))))), VarDeclStmt(IntType,Ident(QualName(24)),PairElement(Fst(LvalueIdent(Ident(QualName(9)))))), VarDeclStmt(IntType,Ident(QualName(25)),PairElement(Snd(LvalueIdent(Ident(QualName(9)))))), PrintStmt(Ident(QualName(24))), PrintStmt(Ident(QualName(0))), PrintlnStmt(Ident(QualName(25)))))), VarDeclStmt(StringType,Ident(QualName(26)),RvalueExpr(ArrayElem(Ident(QualName(8)),List(IntExpr(0))))), VarDeclStmt(StringType,Ident(QualName(27)),RvalueExpr(ArrayElem(Ident(QualName(8)),List(IntExpr(1))))), VarDeclStmt(StringType,Ident(QualName(28)),RvalueExpr(ArrayElem(Ident(QualName(8)),List(IntExpr(2))))), PrintStmt(Ident(QualName(26))), PrintStmt(Ident(QualName(0))), PrintStmt(Ident(QualName(27))), PrintStmt(Ident(QualName(0))), PrintlnStmt(Ident(QualName(28)))))), PrintStmt(ArrayElem(Ident(QualName(7)),List(IntExpr(0)))), PrintStmt(Ident(QualName(0))), PrintStmt(ArrayElem(Ident(QualName(7)),List(IntExpr(1)))), PrintStmt(Ident(QualName(0))), PrintlnStmt(ArrayElem(Ident(QualName(7)),List(IntExpr(2))))))), PrintlnStmt(Ident(QualName(6)))))), VarDeclStmt(IntType,Ident(QualName(29)),RvalueExpr(ArrayElem(Ident(QualName(5)),List(IntExpr(0))))), VarDeclStmt(IntType,Ident(QualName(30)),RvalueExpr(ArrayElem(Ident(QualName(5)),List(IntExpr(1))))), VarDeclStmt(IntType,Ident(QualName(31)),RvalueExpr(ArrayElem(Ident(QualName(5)),List(IntExpr(2))))), PrintStmt(Ident(QualName(29))), PrintStmt(Ident(QualName(0))), PrintStmt(Ident(QualName(30))), PrintStmt(Ident(QualName(0))), PrintlnStmt(Ident(QualName(31)))))), PrintlnStmt(Ident(QualName(4)))))), PrintlnStmt(Ident(QualName(3)))))), PrintlnStmt(Ident(QualName(2)))))), PrintlnStmt(Ident(QualName(1))))))
+Funcs: 0, Vars: 32
+0 -> comma: String
+1 -> x: Int
+2 -> x: Char
+3 -> x: Bool
+4 -> x: String
+5 -> x: Array(Int,1)
+6 -> x: Array(Char,1)
+7 -> x: Array(Bool,1)
+8 -> x: Array(String,1)
+9 -> x: Pair(Int,Int)
+10 -> y: Pair(Char,Bool)
+11 -> z: Pair(Char,Bool)
+12 -> x: Array(Pair(Char,Bool),1)
+13 -> y: Array(Int,1)
+14 -> z: Array(Char,1)
+15 -> x: Pair(Array(Int,1),Array(Char,1))
+16 -> a: Array(Int,1)
+17 -> b: Array(Char,1)
+18 -> a: Pair(Char,Bool)
+19 -> aa: Char
+20 -> ab: Bool
+21 -> b: Pair(Char,Bool)
+22 -> ba: Char
+23 -> bb: Bool
+24 -> y: Int
+25 -> z: Int
+26 -> a: String
+27 -> b: String
+28 -> c: String
+29 -> a: Int
+30 -> b: Int
+31 -> c: Int
+Symbol Table: vars: ()
+✅ Success: src/test/wacc-examples/valid/scope/printAllTypes.wacc (Exit code 0 as expected)
 
 Processing file: src/test/wacc-examples/valid/scope/scope.wacc
 Hello WACC!
@@ -10540,7 +10734,15 @@ begin
   int b = a[1 - "horse"];
   int c = a[!false]
 end
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/array/arrayIndexComplexNotInt.wacc (Expected exit code 200, got 1)
+
+Semantic Errors Found:
+Type Error at (14, 15):
+    Binary operator expected Int, but is applied on String.
+Type Error at (14, 11):
+    Array index is of unknown type.
+Type Error at (15, 11):
+    Array index expects int but gets Bool.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/array/arrayIndexComplexNotInt.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/array/arrayIndexNotInt.wacc
 Hello WACC!
@@ -10592,7 +10794,13 @@ begin
   int[] sameAsA = ab[0];
   int oops = sameAsA[0][1]
 end
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/array/arrayMultipleIndexError.wacc (Expected exit code 200, got 1)
+
+Semantic Errors Found:
+Type Error at (18, 19):
+    Trying to access a 1-dimensional array, but ab is 2-dimensional.
+Type Error at (19, 14):
+    Trying to access a 2-dimensional array, but sameAsA is 1-dimensional.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/array/arrayMultipleIndexError.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/array/badIndex.wacc
 Hello WACC!
@@ -10614,7 +10822,11 @@ begin
   println a[1][2]
 end
 
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/array/badIndex.wacc (Expected exit code 200, got 1)
+
+Semantic Errors Found:
+Type Error at (14, 11):
+    Trying to access a 2-dimensional array, but a is 1-dimensional.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/array/badIndex.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/array/indexUndefIdent.wacc
 Hello WACC!
@@ -10700,7 +10912,7 @@ end
 
 Semantic Errors Found:
 Type Error at (14, 3):
-    Expected: String[], Actual: char[][].
+    Expected: String[], Actual: char[][][][].
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/array/noArrayCovariance.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/array/noStringIndex.wacc
@@ -10754,7 +10966,7 @@ end
 
 Semantic Errors Found:
 Type Error at (15, 3):
-    Expected: int[], Actual: int[][].
+    Expected: int[], Actual: int[][][][].
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/array/nonMatchingArrays.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/array/wrongArrayDimension.wacc
@@ -10777,7 +10989,11 @@ begin
   int oops = a[1][2][3]
 end
 
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/array/wrongArrayDimension.wacc (Expected exit code 200, got 1)
+
+Semantic Errors Found:
+Type Error at (14, 14):
+    Trying to access a 3-dimensional array, but a is 1-dimensional.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/array/wrongArrayDimension.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/array/wrongArrayType.wacc
 Hello WACC!
@@ -10872,10 +11088,11 @@ begin
   println "should not get here" 
 end
 
-Parsing succeeded: Program(List(),Stmts(List(ReturnStmt(IntExpr(42)), PrintlnStmt(Str(should not get here)))))
-Funcs: 0, Vars: 0
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/exit/globalReturn.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Return Placement Error at (12, 3):
+    Return outside of function is not allowed.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/exit/globalReturn.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/exit/returnsInMain.wacc
 Hello WACC!
@@ -10908,10 +11125,17 @@ begin
   end
 end
 
-Parsing succeeded: Program(List(),Stmts(List(WhileStmt(Bool(true),Stmts(List(ReturnStmt(IntExpr(3))))), IfStmt(Bool(true),Stmts(List(ReturnStmt(IntExpr(4)))),Stmts(List(ReturnStmt(IntExpr(5))))), BlockStmt(Stmts(List(ReturnStmt(IntExpr(6))))))))
-Funcs: 0, Vars: 0
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/exit/returnsInMain.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Return Placement Error at (14, 5):
+    Return outside of function is not allowed.
+Return Placement Error at (18, 5):
+    Return outside of function is not allowed.
+Return Placement Error at (20, 5):
+    Return outside of function is not allowed.
+Return Placement Error at (24, 5):
+    Return outside of function is not allowed.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/exit/returnsInMain.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/expressions/boolOpTypeErr.wacc
 Hello WACC!
@@ -11013,6 +11237,10 @@ begin
   println x < y
 end
 
+
+Semantic Errors Found:
+Type Error at (16, 13):
+    Binary operator expected Int or Char, but is applied on Pair(int,int).
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/lessPairExpr.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/expressions/mixedOpTypeErr.wacc
@@ -11061,6 +11289,10 @@ begin
   println x > y
 end
 
+
+Semantic Errors Found:
+Type Error at (14, 13):
+    Binary operator expected Int or Char, but is applied on int[].
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/expressions/moreArrExpr.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/expressions/stringElemErr.wacc
@@ -11290,14 +11522,13 @@ begin
 end
 	
 
-Parsing succeeded: Program(List(Func(IntType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1)))),Stmts(List(ReturnStmt(Ident(QualName(1))))))),Stmts(List(VarDeclStmt(BoolType,Ident(QualName(2)),RvalueExpr(Bool(true))), VarDeclStmt(IntType,Ident(QualName(3)),FunctionCall(Ident(QualName(0)),List(Ident(QualName(2))))))))
-Funcs: 1, Vars: 3
-0 -> f: Int(Ident(StrName(x)))
-1 -> x: Int
-2 -> b: Bool
-3 -> x: Int
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/function/functionBadParam.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (16, 11):
+    Function f argument expects Int, but gets Bool.
+Type Error at (16, 7):
+    Variable x has unknown type.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/function/functionBadParam.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/function/functionBadReturn.wacc
 Hello WACC!
@@ -11351,14 +11582,13 @@ begin
 end
 	
 
-Parsing succeeded: Program(List(Func(IntType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(IntType,Ident(QualName(2)))),Stmts(List(ReturnStmt(IntExpr(0)))))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(3)),FunctionCall(Ident(QualName(0)),List(IntExpr(1), IntExpr(2), IntExpr(3)))), PrintlnStmt(Ident(QualName(3))))))
-Funcs: 1, Vars: 3
-0 -> f: Int(Ident(StrName(a)), Ident(StrName(b)))
-1 -> a: Int
-2 -> b: Int
-3 -> x: Int
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/function/functionOverArgs.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (15, 13):
+    Function f expects 2 arguments, but gets 3 arguments.
+Type Error at (15, 9):
+    Variable x has unknown type.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/function/functionOverArgs.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/function/functionRedefine.wacc
 Hello WACC!
@@ -11415,14 +11645,15 @@ end
 
 	
 
-Parsing succeeded: Program(List(Func(IntType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(BoolType,Ident(QualName(2)))),Stmts(List(ReturnStmt(IntExpr(0)))))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(3)),FunctionCall(Ident(QualName(0)),List(Bool(true), IntExpr(1)))), PrintlnStmt(Ident(QualName(3))))))
-Funcs: 1, Vars: 3
-0 -> f: Int(Ident(StrName(a)), Ident(StrName(b)))
-1 -> a: Int
-2 -> b: Bool
-3 -> x: Int
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/function/functionSwapArgs.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (15, 13):
+    Function f argument expects Int, but gets Bool.
+Type Error at (15, 13):
+    Function f argument expects Bool, but gets Int.
+Type Error at (15, 9):
+    Variable x has unknown type.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/function/functionSwapArgs.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/function/functionUnderArgs.wacc
 Hello WACC!
@@ -11448,14 +11679,13 @@ end
 
 	
 
-Parsing succeeded: Program(List(Func(IntType,Ident(QualName(0)),List(Param(IntType,Ident(QualName(1))), Param(IntType,Ident(QualName(2)))),Stmts(List(ReturnStmt(IntExpr(0)))))),Stmts(List(VarDeclStmt(IntType,Ident(QualName(3)),FunctionCall(Ident(QualName(0)),List(IntExpr(1)))), PrintlnStmt(Ident(QualName(3))))))
-Funcs: 1, Vars: 3
-0 -> f: Int(Ident(StrName(a)), Ident(StrName(b)))
-1 -> a: Int
-2 -> b: Int
-3 -> x: Int
-Symbol Table: vars: ()
-❌ Failure: src/test/wacc-examples/invalid/semanticErr/function/functionUnderArgs.wacc (Expected exit code 200, got 0)
+
+Semantic Errors Found:
+Type Error at (15, 13):
+    Function f expects 2 arguments, but gets 1 arguments.
+Type Error at (15, 9):
+    Variable x has unknown type.
+✅ Success: src/test/wacc-examples/invalid/semanticErr/function/functionUnderArgs.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/function/invalidReturnsBranched.wacc
 Hello WACC!
@@ -11591,6 +11821,10 @@ Scope Error at (13, 5):
     Variable x is not declared in this scope.
 Type Error at (12, 3):
     Function f expects Int but returns ?.
+Type Error at (18, 11):
+    Function f argument expects Bool, but gets Int.
+Type Error at (18, 7):
+    Variable y has unknown type.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/multiple/funcMess.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/multiple/ifAndWhileErrs.wacc
@@ -11680,6 +11914,14 @@ begin
   println MIxED
 end
 
+
+Semantic Errors Found:
+Scope Error at (13, 11):
+    Variable NUMBER is not declared in this scope.
+Scope Error at (16, 11):
+    Variable index is not declared in this scope.
+Scope Error at (19, 11):
+    Variable MIxED is not declared in this scope.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/multiple/multiCaseSensitivity.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/multiple/multiTypeErrs.wacc
@@ -11888,8 +12130,6 @@ end
 Semantic Errors Found:
 Type Error at (13, 3):
     Expected: Pair(char[],char[]), Actual: Pair(?,?).
-Type Error at (14, 3):
-    Expected: Pair(String,String), Actual: Pair(char[],char[]).
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/pairs/noPairCovariance.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/pairs/nonMatchingPairs.wacc
@@ -11993,6 +12233,10 @@ begin
   println x + y
 end
 
+
+Semantic Errors Found:
+Type Error at (14, 13):
+    Binary operator expected Int, but is applied on char.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/print/printTypeErr01.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/read/readIntoBadFst.wacc
@@ -12442,6 +12686,10 @@ begin
   
 end
 
+
+Semantic Errors Found:
+Scope Error at (14, 11):
+    Variable NUMBER is not declared in this scope.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/variables/caseMatters.wacc (Exit code 200 as expected)
 
 Processing file: src/test/wacc-examples/invalid/semanticErr/variables/doubleDeclare.wacc
@@ -12623,5 +12871,5 @@ Type Error at (12, 3):
     Condition of While statement expects boolean but returns Int.
 ✅ Success: src/test/wacc-examples/invalid/semanticErr/while/whileIntCondition.wacc (Exit code 200 as expected)
 
-✅ Files exited correctly: 315
-❌ Files exited incorrectly: 52
+✅ Files exited correctly: 340
+❌ Files exited incorrectly: 27
