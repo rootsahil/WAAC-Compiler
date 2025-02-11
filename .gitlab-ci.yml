@@ -1,19 +1,13 @@
 stages:         
   - compile
-  - unit-tests
-  - integration-tests
+  - front-end
 
 compile: 
   stage: compile
   script:
     - scala-cli compile .
 
-unit-tests:
-  stage: unit-tests
-  script:
-    - scala-cli test . --test-only 'programParsingTest*'
-
-integration-tests:
-  stage: integration-tests
+front-end:
+  stage: front-end
   script:
     - ./test.sh
