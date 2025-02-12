@@ -1,14 +1,5 @@
 package wacc
 
-sealed trait Operand 
-
-case class IRInt(value: BigInt)            extends Operand
-case class IRBool(value: Boolean)          extends Operand
-case class IRChar(value: Char)             extends Operand
-case class IRString(value: String)         extends Operand
-case class IRVar(qn: QualifiedName)        extends Operand  
-case class IRTemp(id: Int)                 extends Operand  
-
 sealed trait IRInstr
 
 case class IRAssign(dst: Operand, src: Operand) extends IRInstr

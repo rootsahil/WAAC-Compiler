@@ -15,17 +15,18 @@ object TempVarGenerator {
 
 // Symbol Table of var qualified name -> TempVarInfo 
 // A class is used for encapsulating per-function stack frames
-object TempVarTable {
+class TempVarTable() {
     private val table: mutable.Map[QualifiedName, TempInfo] = mutable.Map()
 
     // Tracks stack pointer dynamically
     private var offset = 0  
 
-    def addTemp(varName: QualifiedName): Unit = {
+    def addTemp(varName: QualifiedName): IRTemp = {
         val tempVar = TempVarGenerator.newTemp()  // Generate new temp variable
         offset -= 8  // Move stack pointer down (8-byte alignment)
         val tempInfo = TempInfo(tempVar, offset)
         table(varName) = tempInfo
+        tempVar
     }
 
     def getTemp(varName: QualifiedName): Option[IRTemp] = 
