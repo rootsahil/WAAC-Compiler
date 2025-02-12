@@ -41,6 +41,20 @@ case class IRJumpZero(label: IRLabel) extends IRInstr
 
 case class IRExit(code: Operand) extends IRInstr
 
+case class IRFuncDef(name: String, 
+                    params: List[IRVar], body: List[IRInstr]) extends IRInstr
+
+case class IRCall(dst: Operand, name: String, args: List[Operand]) extends IRInstr
+
+case class IRReturn(value: Operand) extends IRInstr
+
+case class IRParam(param: Operand) extends IRInstr 
+
+case class IRPrint(value: Operand) extends IRInstr
+
+case class IRRead(dst: Operand) extends IRInstr
+
+
 
 
 
