@@ -3,69 +3,97 @@ package wacc
 object ASTToIRGenerator {
 
     /** Convert an expression to TAC IR */
-   def generateIRExpr(expr: Expr, tempTable: TempVarTable): Operand = expr match {
+   def generateIRExpr(expr: Expr, tempTable: TempVarTable): 
+                     (Operand, TempVarTable) = expr match {
         // atoms are directly converted
-        case IntExpr(value) => IRInt(value)
-        case Bool(value)    => IRBool(value)
-        case Ch(value)      => IRChar(value)
-        case Str(value)     => IRString(value)
+        case IntExpr(value) => (IRInt(value), tempTable)
+        case Bool(value)    => (IRBool(value), tempTable)
+        case Ch(value)      => (IRChar(value), tempTable)
+        case Str(value)     => (IRString(value), tempTable) 
 
         // ident gets a temp value 
         case Ident(QualName(qname)) =>
-            tempTable.getTemp(qname).getOrElse {
-                val newTemp: IRTemp = tempTable.addTemp(qname)
-                newTemp
-            }
+            tempTable.getTemp(qname) match {
+            case Some(temp) => (temp, tempTable) // Variable already exists
+            case None =>
+                val newTemp = tempTable.addTemp(qname) // Allocate new temp
+                (newTemp, tempTable)
+        }
         // unary operator operands 
-        case Not(e) => IRUnaryOp(IROp.Not, generateIRExpr(e, tempTable)) 
-        case Neg(e) => IRUnaryOp(IROp.Neg, generateIRExpr(e, tempTable)) 
-        case Len(e) => IRUnaryOp(IROp.Len, generateIRExpr(e, tempTable)) 
-        case Ord(e) => IRUnaryOp(IROp.Ord, generateIRExpr(e, tempTable)) 
-        case Chr(e) => IRUnaryOp(IROp.Chr, generateIRExpr(e, tempTable)) 
+        case Not(e) => unaryOpIRGenHelper(IROp.Not, e, tempTable)
+        case Neg(e) => unaryOpIRGenHelper(IROp.Neg, e, tempTable)
+        case Len(e) => unaryOpIRGenHelper(IROp.Len, e, tempTable)
+        case Ord(e) => unaryOpIRGenHelper(IROp.Ord, e, tempTable) 
+        case Chr(e) => unaryOpIRGenHelper(IROp.Chr, e, tempTable)
         
         // binary operators operands
-        case Add(left, right) => IRBinaryOp(IROp.Add, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Sub(left, right) => IRBinaryOp(IROp.Sub, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Mul(left, right) => IRBinaryOp(IROp.Mul, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Div(left, right) => IRBinaryOp(IROp.Div, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Mod(left, right) => IRBinaryOp(IROp.Mod, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Gt(left, right) => IRBinaryOp(IROp.Gt, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Gte(left, right) => IRBinaryOp(IROp.Gte, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Lt(left, right) => IRBinaryOp(IROp.Lt, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Lte(left, right) => IRBinaryOp(IROp.Lte, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Eq(left, right)  => IRBinaryOp(IROp.Eq, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Neq(left, right) => IRBinaryOp(IROp.Neq, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case And(left, right) => IRBinaryOp(IROp.And, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-        case Or(left, right)  => IRBinaryOp(IROp.Or, 
-                                            generateIRExpr(left, tempTable), 
-                                            generateIRExpr(right, tempTable))
-
+        case Add(left, right) => binaryOpIRGenHelper(IROp.Add, left, right, tempTable)
+        case Sub(left, right) => binaryOpIRGenHelper(IROp.Sub, left, right, tempTable)
+        case Mul(left, right) => binaryOpIRGenHelper(IROp.Mul, left, right, tempTable)
+        case Div(left, right) => binaryOpIRGenHelper(IROp.Div, left, right, tempTable)
+        case Mod(left, right) => binaryOpIRGenHelper(IROp.Mod, left, right, tempTable)
+        case Gt(left, right)  => binaryOpIRGenHelper(IROp.Gt, left, right, tempTable)
+        case Gte(left, right) => binaryOpIRGenHelper(IROp.Gte, left, right, tempTable)
+        case Lt(left, right)  => binaryOpIRGenHelper(IROp.Lt, left, right, tempTable)
+        case Lte(left, right) => binaryOpIRGenHelper(IROp.Lte, left, right, tempTable)
+        case Eq(left, right)  => binaryOpIRGenHelper(IROp.Eq, left, right, tempTable)
+        case Neq(left, right) => binaryOpIRGenHelper(IROp.Neq, left, right, tempTable)
+        case And(left, right) => binaryOpIRGenHelper(IROp.And, left, right, tempTable)
+        case Or(left, right)  => binaryOpIRGenHelper(IROp.Or, left, right, tempTable)
         case _ =>
             throw new UnsupportedOperationException(s"Unsupported expression: $expr")
     }
+    private def binaryOpIRGenHelper(op: IROp, left: Expr, 
+                                    right: Expr, table: TempVarTable): (Operand, TempVarTable) = {
+            val (leftOp, tempTable1) = generateIRExpr(left, table)
+            val (rightOp, tempTable2) = generateIRExpr(right, tempTable1)
+            (IRBinaryOp(op, leftOp, rightOp), tempTable2)
+        }
+    private def unaryOpIRGenHelper(op: IROp, e: Expr, 
+                                    table: TempVarTable): (Operand, TempVarTable) = {
+            val (operand, tempTable1) = generateIRExpr(e, table)
+            (IRUnaryOp(op, operand), tempTable1)
+        }
 
+    def generateIRStmt(stmt: Stmt, tempTable: TempVarTable): 
+        (List[IRInstr], TempVarTable) = stmt match {
+
+        /** List of Statements */
+        case Stmts(statements) =>
+            statements.foldLeft((List[IRInstr](), tempTable)) { 
+                case ((accIR, accTable), stmt) =>
+                val (stmtIR, updatedTable) = generateIRStmt(stmt, accTable)
+                (accIR ++ stmtIR, updatedTable)
+            }
+        /** Skip Statement */
+        case SkipStmt =>
+            (List(), tempTable)
+        
+        case ReturnStmt(expr) =>
+            val (finalOp, updatedTable) = generateIRExpr(expr, tempTable)
+            (List(IRReturn(finalOp)), updatedTable)
+
+        case ExitStmt(expr) =>
+            val (finalOp, updatedTable) = generateIRExpr(expr, tempTable)
+            (List(IRExit(finalOp)), updatedTable)
+        
+        case VarDeclStmt(_, Ident(QualName(name)), rvalue) =>
+            val (instrs, finalOp, updatedTable) = generateIRRvalue(rvalue, tempTable)
+            val newTemp = updatedTable.addTemp(name)
+            (instrs :+ IRAssign(newTemp, finalOp), updatedTable)
+
+        /** Unsupported Cases */
+        case _ =>
+            throw new UnsupportedOperationException(s"Unsupported statement: $stmt")
+}
+    def generateIRRvalue(rvalue: Rvalue, tempTable: TempVarTable): 
+        (List[IRInstr], Operand, TempVarTable) = rvalue match {
+
+        /** Simple Expression - Directly Returns an Operand */
+        case RvalueExpr(expr) =>
+            val (exprOp, updatedTable) = generateIRExpr(expr, tempTable)
+            (List(), exprOp, updatedTable)
+        case _ => throw new UnsupportedOperationException(s"Unsupported rvalue: $rvalue")
+
+    }
 }
