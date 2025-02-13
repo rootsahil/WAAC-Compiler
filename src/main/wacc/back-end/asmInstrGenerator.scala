@@ -1,7 +1,7 @@
 package wacc  
 
 object AsmGenerator {
-    def asmInstrGenerateir(ir: List[IRInstr]): List[AsmInstr] = {
+    def asmInstrGenerator(ir: List[IRInstr]): List[AsmInstr] = {
         return List()
     }
 }

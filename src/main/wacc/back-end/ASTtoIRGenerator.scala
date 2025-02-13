@@ -93,7 +93,32 @@ object ASTToIRGenerator {
         case RvalueExpr(expr) =>
             val (exprOp, updatedTable) = generateIRExpr(expr, tempTable)
             (List(), exprOp, updatedTable)
+        case ArrayLiteral(exprs) => ???
+        case FunctionCall(expr, params) => ???
+        case NewPair(ex1, ex2) => ???
+        case PairElement(pe) => generateIRPairElem(pe, tempTable)
         case _ => throw new UnsupportedOperationException(s"Unsupported rvalue: $rvalue")
 
     }
+
+    def generateIRLvalue(lvalue: Lvalue, tempTable: TempVarTable): 
+        (List[IRInstr], Operand, TempVarTable) = lvalue match {
+
+        /** Simple Expression - Directly Returns an Operand */
+        case LvalueIdent(expr) => 
+            val (exprOp, updatedTable) = generateIRExpr(expr, tempTable)
+            (List(), exprOp, updatedTable)
+        case LvalueArrayElem(expr) =>
+            val (exprOp, updatedTable) = generateIRExpr(expr, tempTable)
+            (List(), exprOp, updatedTable)
+        case LvaluePairElem(pe) => generateIRPairElem(pe, tempTable)
+        case _ => throw new UnsupportedOperationException(s"Unsupported lvalue: $lvalue")
+
+    }
+    
+    def generateIRPairElem(pe: PairElem, tempTable: TempVarTable): 
+        (List[IRInstr], Operand, TempVarTable) = pe match {
+            case Fst(lv) => generateIRLvalue(lv, tempTable)
+            case Snd(lv) => generateIRLvalue(lv, tempTable)
+        }
 }

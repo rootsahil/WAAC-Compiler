@@ -1,6 +1,7 @@
 package wacc
 
 import parsley.{Success, Failure}
+import wacc.AsmGenerator.asmInstrGenerator
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
@@ -32,6 +33,7 @@ def main(args: Array[String]): Unit = {
           if (ErrorHandler.noErrors()) {
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
+            // printInstr(asmInstrGenerator(generateIRProgram(program)))
           } else {
             // Print errors if any are found
             ErrorHandler.printErrors()
