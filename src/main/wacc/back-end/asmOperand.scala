@@ -4,12 +4,20 @@ sealed trait AsmOperand
 
 sealed trait Reg extends AsmOperand
 
-enum SepcialReg extends AsmOperand {
+case class RegX(num: BigInt) extends Reg {
+  require(num >= 0 && num <= 30, "XReg must be between X0 and X30")
+}
+case class RegW(num: BigInt) extends Reg {
+  require(num >= 0 && num <= 30, "WReg must be between W0 and W30")
+}
+
+enum SpecialReg extends Reg {
     case FP 
     case SP
+    case LR
 }
 case class Label(labelName: String) extends AsmOperand
-case class Imm(value: Int) extends AsmOperand
+case class Imm(value: BigInt) extends AsmOperand
 
 
 sealed trait OfsMode

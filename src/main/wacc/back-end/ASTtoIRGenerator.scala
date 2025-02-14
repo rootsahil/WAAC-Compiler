@@ -2,6 +2,20 @@ package wacc
 
 object ASTToIRGenerator {
 
+  // def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
+    // val tempVarTable = new TempVarTable()
+    
+    // // Generate IR for functions
+    // /val funcIRs = program.functions.flatMap(func => generateIRFunc(func, tempVarTable))
+    
+    // // Generate IR for main statement
+    // val mainIR = generateIRStmt(program.stmt, tempVarTable)
+    
+    // // Return IR instructions + tempVarTable
+    // (funcIRs ++ mainIR, tempVarTable)
+  // }
+
+
   def generateIRExpr(
       expr: Expr,
       tempTable: TempVarTable
@@ -28,27 +42,27 @@ object ASTToIRGenerator {
           (Nil, newTemp, tempTable)
       }
 
-    // Unary Operators 
+    // Unary Operators
     case Not(e) => genUnaryOp(IROp.Not, e, tempTable)
     case Neg(e) => genUnaryOp(IROp.Neg, e, tempTable)
     case Len(e) => genUnaryOp(IROp.Len, e, tempTable)
     case Ord(e) => genUnaryOp(IROp.Ord, e, tempTable)
     case Chr(e) => genUnaryOp(IROp.Chr, e, tempTable)
 
-    // Binary Operators 
-    case Add(l, r)  => genBinaryOp(IROp.Add, l, r, tempTable)
-    case Sub(l, r)  => genBinaryOp(IROp.Sub, l, r, tempTable)
-    case Mul(l, r)  => genBinaryOp(IROp.Mul, l, r, tempTable)
-    case Div(l, r)  => genBinaryOp(IROp.Div, l, r, tempTable)
-    case Mod(l, r)  => genBinaryOp(IROp.Mod, l, r, tempTable)
-    case Gt(l, r)   => genBinaryOp(IROp.Gt, l, r, tempTable)
-    case Gte(l, r)  => genBinaryOp(IROp.Gte, l, r, tempTable)
-    case Lt(l, r)   => genBinaryOp(IROp.Lt, l, r, tempTable)
-    case Lte(l, r)  => genBinaryOp(IROp.Lte, l, r, tempTable)
-    case Eq(l, r)   => genBinaryOp(IROp.Eq, l, r, tempTable)
-    case Neq(l, r)  => genBinaryOp(IROp.Neq, l, r, tempTable)
-    case And(l, r)  => genBinaryOp(IROp.And, l, r, tempTable)
-    case Or(l, r)   => genBinaryOp(IROp.Or, l, r, tempTable)
+    // Binary Operators
+    case Add(l, r) => genBinaryOp(IROp.Add, l, r, tempTable)
+    case Sub(l, r) => genBinaryOp(IROp.Sub, l, r, tempTable)
+    case Mul(l, r) => genBinaryOp(IROp.Mul, l, r, tempTable)
+    case Div(l, r) => genBinaryOp(IROp.Div, l, r, tempTable)
+    case Mod(l, r) => genBinaryOp(IROp.Mod, l, r, tempTable)
+    case Gt(l, r)  => genBinaryOp(IROp.Gt, l, r, tempTable)
+    case Gte(l, r) => genBinaryOp(IROp.Gte, l, r, tempTable)
+    case Lt(l, r)  => genBinaryOp(IROp.Lt, l, r, tempTable)
+    case Lte(l, r) => genBinaryOp(IROp.Lte, l, r, tempTable)
+    case Eq(l, r)  => genBinaryOp(IROp.Eq, l, r, tempTable)
+    case Neq(l, r) => genBinaryOp(IROp.Neq, l, r, tempTable)
+    case And(l, r) => genBinaryOp(IROp.And, l, r, tempTable)
+    case Or(l, r)  => genBinaryOp(IROp.Or, l, r, tempTable)
 
     case _ =>
       throw new UnsupportedOperationException(s"Unsupported expression: $expr")
@@ -122,8 +136,8 @@ object ASTToIRGenerator {
       }
       val freshArr = updatedTable.addAnonymousTemp()
       val allocInstr = IRArrayAlloc(freshArr, IRInt(exprs.size))
-      val storeInstrs = elemOperands.zipWithIndex.map {
-        case (op, i) => IRArrayStore(freshArr, IRInt(i), op)
+      val storeInstrs = elemOperands.zipWithIndex.map { case (op, i) =>
+        IRArrayStore(freshArr, IRInt(i), op)
       }
       (elemInstrs ++ (allocInstr +: storeInstrs), freshArr, updatedTable)
 
@@ -213,22 +227,19 @@ object ASTToIRGenerator {
 
     case VarDeclStmt(_, Ident(QualName(name)), rvalue) =>
       val (rvInstrs, rvOp, tab1) = generateIRRvalue(rvalue, tempTable)
-  
+
       val newTemp = tab1.addTemp(name)
 
       val assignInstr = IRAssign(newTemp, rvOp)
       (rvInstrs :+ assignInstr, tab1)
 
-
     case AssignmentStmt(lhs, rhs) =>
-
       val (rvInstrs, rvOp, tabR) = generateIRRvalue(rhs, tempTable)
 
       val (lvInstrs, lvOp, tabL) = generateIRLvalue(lhs, tabR)
-      
+
       val assignInstr = IRAssign(lvOp, rvOp)
       (rvInstrs ++ lvInstrs :+ assignInstr, tabL)
-
 
     case ReadStmt(value) =>
       val (lvInstrs, lvOp, tabL) = generateIRLvalue(value, tempTable)
@@ -254,9 +265,9 @@ object ASTToIRGenerator {
     case IfStmt(cond, thenBranch, elseBranch) =>
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
       // We generate two fresh labels
-      val labelThen  = IRLabel(genLabelName("if_then"))
-      val labelElse  = IRLabel(genLabelName("if_else"))
-      val labelEnd   = IRLabel(genLabelName("if_end"))
+      val labelThen = IRLabel(genLabelName("if_then"))
+      val labelElse = IRLabel(genLabelName("if_else"))
+      val labelEnd = IRLabel(genLabelName("if_end"))
 
       //   <condInstrs...>
       //   IRJumpZero(condOp, labelElse)
@@ -281,11 +292,10 @@ object ASTToIRGenerator {
       )
 
     case WhileStmt(cond, body) =>
-
       // three fresh labels
-      val labelCond  = IRLabel(genLabelName("while_cond"))
-      val labelBody  = IRLabel(genLabelName("while_body"))
-      val labelEnd   = IRLabel(genLabelName("while_end"))
+      val labelCond = IRLabel(genLabelName("while_cond"))
+      val labelBody = IRLabel(genLabelName("while_body"))
+      val labelEnd = IRLabel(genLabelName("while_end"))
 
       //   labelCond:
       //     <condInstr>
@@ -312,7 +322,6 @@ object ASTToIRGenerator {
       )
 
     case BlockStmt(st) =>
-
       generateIRStmt(st, tempTable)
   }
 
