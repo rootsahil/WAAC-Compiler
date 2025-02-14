@@ -33,7 +33,7 @@ class TempVarTable() {
         val t = TempVarGenerator.newTemp()
         offset -= 8
         val info = TempInfo(t, offset)
-        table(QualName(-1)) = info  // or store in a separate structure
+        table(-1) = info  // or store in a separate structure
         t
     }
 
