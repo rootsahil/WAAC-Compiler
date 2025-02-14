@@ -24,11 +24,22 @@ case class IRLen(dst: Operand, src: Operand) extends IRInstr
 case class IROrd(dst: Operand, src: Operand) extends IRInstr
 case class IRChr(dst: Operand, src: Operand) extends IRInstr
 
+case class IRNewPair(dst: Operand, fstOp: Operand, sndOp: Operand) extends IRInstr
+case class IRFree(value: Operand) extends IRInstr
+case class IRLoadFst(dst: Operand, pairOp: Operand) extends IRInstr
+case class IRLoadSnd(dst: Operand, pairOp: Operand) extends IRInstr
+
+case class IRArrayAlloc(dst: Operand, size: Operand) extends IRInstr
+case class IRArrayStore(arr: Operand, index: Operand, srcVal: Operand) extends IRInstr
+case class IRArrayLoad(dst: Operand, arr: Operand, index: Operand) extends IRInstr
+
+
 case class IRLabel(label: String) extends IRInstr
 
-case class IRJump(label: IRLabel) extends IRInstr
+case class IRJump(label: String) extends IRInstr
 
-case class IRJumpZero(label: IRLabel) extends IRInstr
+case class IRJumpZero(cond: Operand, label: String) extends IRInstr
+
 
 case class IRExit(code: Operand) extends IRInstr
 

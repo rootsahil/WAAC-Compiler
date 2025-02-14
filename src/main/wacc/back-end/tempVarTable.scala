@@ -29,6 +29,14 @@ class TempVarTable() {
         tempVar
     }
 
+    def addAnonymousTemp(): IRTemp = {
+        val t = TempVarGenerator.newTemp()
+        offset -= 8
+        val info = TempInfo(t, offset)
+        table(QualName(-1)) = info  // or store in a separate structure
+        t
+    }
+
     def getTemp(varName: QualifiedName): Option[IRTemp] = 
         table.get(varName).map(_.temp)
 
