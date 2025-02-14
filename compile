@@ -9,6 +9,7 @@ if [[ $# -eq 1 && -f $1 ]]; then
   # Pass the contents of the file to the compiler
   ./wacc-compiler "$1"
 else
+  echo "File not recognised: $1"
   echo "Usage: ./compile <file>"
   exit 1
 fi

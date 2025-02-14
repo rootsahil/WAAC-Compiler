@@ -1,14 +1,5 @@
 package wacc
 
-sealed trait Operand 
-
-case class IRInt(value: BigInt)            extends Operand
-case class IRBool(value: Boolean)          extends Operand
-case class IRChar(value: Char)             extends Operand
-case class IRString(value: String)         extends Operand
-case class IRVar(qn: QualifiedName)        extends Operand  
-case class IRTemp(id: Int)                 extends Operand  
-
 sealed trait IRInstr
 
 case class IRAssign(dst: Operand, src: Operand) extends IRInstr
@@ -33,14 +24,37 @@ case class IRLen(dst: Operand, src: Operand) extends IRInstr
 case class IROrd(dst: Operand, src: Operand) extends IRInstr
 case class IRChr(dst: Operand, src: Operand) extends IRInstr
 
+case class IRNewPair(dst: Operand, fstOp: Operand, sndOp: Operand) extends IRInstr
+case class IRFree(value: Operand) extends IRInstr
+case class IRLoadFst(dst: Operand, pairOp: Operand) extends IRInstr
+case class IRLoadSnd(dst: Operand, pairOp: Operand) extends IRInstr
+
+case class IRArrayAlloc(dst: Operand, size: Operand) extends IRInstr
+case class IRArrayStore(arr: Operand, index: Operand, srcVal: Operand) extends IRInstr
+case class IRArrayLoad(dst: Operand, arr: Operand, index: Operand) extends IRInstr
+
+
 case class IRLabel(label: String) extends IRInstr
 
-case class IRJump(label: IRLabel) extends IRInstr
+case class IRJump(label: String) extends IRInstr
 
-case class IRJumpZero(label: IRLabel) extends IRInstr
+case class IRJumpZero(cond: Operand, label: String) extends IRInstr
+
 
 case class IRExit(code: Operand) extends IRInstr
 
+case class IRFuncDef(name: String, 
+                    params: List[IRVar], body: List[IRInstr]) extends IRInstr
+
+case class IRCall(dst: Operand, name: String, args: List[Operand]) extends IRInstr
+
+case class IRReturn(value: Operand) extends IRInstr
+
+case class IRParam(param: Operand) extends IRInstr 
+
+case class IRPrint(value: Operand) extends IRInstr
+
+case class IRRead(dst: Operand) extends IRInstr
 
 
 
