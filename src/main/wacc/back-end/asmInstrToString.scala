@@ -1,7 +1,7 @@
 package wacc  
 
 def asmInstrToString(instr: AsmInstr): String = instr match {
-  case MOV(dest, src) => s"mov ${operandToString(dest)} ${operandToString(src)}"
+  case MOV(dest, src) => s"mov ${operandToString(dest)}, ${operandToString(src)}"
   case BL(label) => s"bl ${operandToString(label)}"
   case RET() => "ret"
   // STP (Store Pair)

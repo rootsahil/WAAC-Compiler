@@ -1,6 +1,9 @@
 package wacc
 
+import java.io.{File, PrintWriter}
 import parsley.{Success, Failure}
+import wacc.AsmGenerator.asmInstrGenerator
+import wacc.ASTToIRGenerator.generateIRProgram
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
@@ -32,9 +35,29 @@ def main(args: Array[String]): Unit = {
           if (ErrorHandler.noErrors()) {
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
-            // printInstr(asmInstrGenerator(generateIRProgram(program)))
-            val (irList, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
-            IRPrettyPrinter.dumpIR(irList)
+            val (ir, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
+            IRPrettyPrinter.dumpIR(ir)
+            // println(s"\nIR:\n$ir")
+
+            // Generate assembly instructions
+            var asmCode = asmInstrGenerator(ir)
+              .map(instr => asmInstrToString(instr))
+              .mkString("\n")
+
+            asmCode = ".data\n.align 4\n.text\n.global main\nmain:\n" + asmCode
+
+            // Ensure output directory exists
+            val outputDir = "output_assembly"
+            new File(outputDir).mkdirs()
+
+            // Determine output file path inside output_assembly
+            val outputFilePath = s"$outputDir/${new File(filePath).getName.replace(".wacc", ".s")}"
+            val outputFile = new File(outputFilePath)
+
+            // Write to assembly file
+            val writer = new PrintWriter(outputFile)
+            writer.write(asmCode)
+            writer.close()
           } else {
             // Print errors if any are found
             ErrorHandler.printErrors()
