@@ -2,18 +2,19 @@ package wacc
 
 object ASTToIRGenerator {
 
-  // def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
-    // val tempVarTable = new TempVarTable()
+  def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
+    val tempVarTable = new TempVarTable()
     
-    // // Generate IR for functions
-    // /val funcIRs = program.functions.flatMap(func => generateIRFunc(func, tempVarTable))
+    // Generate IR for functions
+    // val funcIRs = program.functions.flatMap(func => generateIRFunc(func, tempVarTable))
     
-    // // Generate IR for main statement
-    // val mainIR = generateIRStmt(program.stmt, tempVarTable)
+    // Generate IR for main statement
+    val mainIR = generateIRStmt(program.stmt, tempVarTable)
     
-    // // Return IR instructions + tempVarTable
-    // (funcIRs ++ mainIR, tempVarTable)
-  // }
+    // Return IR instructions + tempVarTable
+    mainIR
+    //(funcIRs ++ mainIR, tempVarTable)
+  }
 
 
   def generateIRExpr(
@@ -266,7 +267,7 @@ object ASTToIRGenerator {
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
       // We generate two fresh labels
       val labelThen = IRLabel(genLabelName("if_then"))
-      val labelElse = IRLabel(genLabelName("if_else"))
+      // val labelElse = IRLabel(genLabelName("if_else"))
       val labelEnd = IRLabel(genLabelName("if_end"))
 
       //   <condInstrs...>
@@ -277,16 +278,16 @@ object ASTToIRGenerator {
       //   <else IR>
       // labelEnd:
 
-      val jumpZero = IRJumpZero(condOp, labelElse.label)
+      val jumpZero = IRJumpZero(condOp, labelThen.label)
       val (thenIR, tabThen) = generateIRStmt(thenBranch, tabC)
       val jumpEnd = IRJump(labelEnd.label)
       val (elseIR, tabElse) = generateIRStmt(elseBranch, tabThen)
       (
         condInstrs ++
           List(jumpZero) ++
-          thenIR ++
-          List(jumpEnd, labelElse) ++
           elseIR ++
+          List(jumpEnd, labelThen) ++
+          thenIR ++
           List(labelEnd),
         tabElse
       )
