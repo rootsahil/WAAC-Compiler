@@ -37,7 +37,7 @@ def main(args: Array[String]): Unit = {
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             val (ir, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
             IRPrettyPrinter.dumpIR(ir)
-            // println(s"\nIR:\n$ir")
+            println(s"\nIR:\n$ir")
 
             // Generate assembly instructions
             var asmCode = asmInstrGenerator(ir)
@@ -45,6 +45,8 @@ def main(args: Array[String]): Unit = {
               .mkString("\n")
 
             asmCode = ".data\n.align 4\n.text\n.global main\nmain:\n" + asmCode
+
+            println(s"\nAssembly:\n$asmCode")
 
             // Ensure output directory exists
             val outputDir = "output_assembly"
