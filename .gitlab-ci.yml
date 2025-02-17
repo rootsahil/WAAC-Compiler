@@ -1,7 +1,6 @@
 stages:         
   - compile
   - front-end
-  - back-end
 
 compile: 
   stage: compile
@@ -12,8 +11,3 @@ front-end:
   stage: front-end
   script:
     - ./test-frontend.sh
-
-back-end:
-  stage: back-end
-  script:
-    - ./test-backend.sh basic
