@@ -44,8 +44,8 @@ case class IRArrayLoad(dst: Operand, arr: Operand, index: Operand)         exten
 
 // Labels and jumps
 case class IRLabel(label: String)      extends IRInstr
-case class IRJump(label: String)       extends IRInstr
-case class IRJumpZero(cond: Operand, label: String) extends IRInstr
+case class IRJump(label: IRLabel)       extends IRInstr
+case class IRJumpTrue(cond: Operand, label: IRLabel) extends IRInstr
 
 // Function-related
 case class IRFuncDef(name: String, params: List[IRVar], body: List[IRInstr]) extends IRInstr

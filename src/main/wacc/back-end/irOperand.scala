@@ -24,3 +24,6 @@ enum IROp {
   case And, Or
   case Not, Neg, Len, Ord, Chr
 }
+
+case class IRBinOp(op: IROp, left: Operand, right: Operand) extends Operand
+case class IRUnOp(op: IROp, exp: Operand) extends Operand
