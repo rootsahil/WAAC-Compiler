@@ -132,40 +132,42 @@ object ASTToIRGenerator {
     // if c then s1 else s2 fi
     case IfStmt(cond, thenB, elseB) =>
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
-      val labelElse = IRLabel(genLabelName("if_else"))
-      val labelEnd  = IRLabel(genLabelName("if_end"))
+      val labelThenBranch = genLabelName("then_branch")
+      val labelEnd  = genLabelName("if_end")
 
-      val jumpZero = IRJumpZero(condOp, labelElse.label)
+      val jumpTrue = IRJumpTrue(condOp, labelThenBranch)
       val (thenIR, tabThen) = generateIRStmt(thenB, tabC)
-      val jumpEnd = IRJump(labelEnd.label)
+      val jumpEnd = IRJump(labelEnd)
       val (elseIR, tabElse) = generateIRStmt(elseB, tabThen)
 
-      val all = condInstrs ++
-                List(jumpZero) ++
-                thenIR ++
-                List(jumpEnd, labelElse) ++
+      val res = condInstrs ++
+                List(jumpTrue) ++
                 elseIR ++
+                List(jumpEnd) ++
+                List(labelThenBranch) ++
+                thenIR ++
                 List(labelEnd)
-      (all, tabElse)
+      (res, tabElse)
 
     // while c do s done
     case WhileStmt(cond, body) =>
-      val labelCond = IRLabel(genLabelName("while_cond"))
-      val labelBody = IRLabel(genLabelName("while_body"))
-      val labelEnd  = IRLabel(genLabelName("while_end"))
+      val labelCond = genLabelName("while_cond")
+      val labelBody = genLabelName("while_body")
+    //   val labelEnd  = IRLabel(genLabelName("while_end"))
 
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
-      val jumpZero = IRJumpZero(condOp, labelEnd.label)
+      val jumpTrue = IRJumpTrue(condOp, labelBody)
 
       val (bodyIR, tabB) = generateIRStmt(body, tabC)
-      val jumpCond = IRJump(labelCond.label)
+      val jumpCond = IRJump(labelCond)
 
-      val all = List(labelCond) ++
-                condInstrs ++
-                List(jumpZero, labelBody) ++
+      val res = List(labelBody) ++
                 bodyIR ++
-                List(jumpCond, labelEnd)
-      (all, tabB)
+                List(labelCond) ++
+                condInstrs ++
+                List(jumpTrue)
+        // removed the end label as will move on if condition is not satisfied
+      (res, tabB)
 
     // begin ... end block
     case BlockStmt(st) =>
@@ -206,19 +208,19 @@ object ASTToIRGenerator {
       // reading from fst or snd
       generateIRPairElem(pe, tempTable)
 
-    case FunctionCall(fnExpr, args) =>
-      val (fnInstrs, fnOp, tabFn) = generateIRExpr(fnExpr, tempTable)
-      val (paramInstrs, paramOps, tabParams) =
-        args.foldLeft((List.empty[IRInstr], List.empty[Operand], tabFn)) {
-          case ((accI, accOps, accT), argE) =>
-            val (i, op, t) = generateIRExpr(argE, accT)
-            (accI ++ i, accOps :+ op, t)
-        }
-      val freshRet = tabParams.addAnonymousTemp()
-      // use our helper to get the call name
-      val callName = extractNameOperand(fnOp)
-      val callInstr = IRCall(freshRet, callName, paramOps)
-      (fnInstrs ++ paramInstrs :+ callInstr, freshRet, tabParams)
+    // case FunctionCall(fnExpr, args) =>
+    //   val (fnInstrs, fnOp, tabFn) = generateIRExpr(fnExpr, tempTable)
+    //   val (paramInstrs, paramOps, tabParams) =
+    //     args.foldLeft((List.empty[IRInstr], List.empty[Operand], tabFn)) {
+    //       case ((accI, accOps, accT), argE) =>
+    //         val (i, op, t) = generateIRExpr(argE, accT)
+    //         (accI ++ i, accOps :+ op, t)
+    //     }
+    //   val freshRet = tabParams.addAnonymousTemp()
+    //   // use our helper to get the call name
+    //   val callName = extractNameOperand(fnOp)
+    //   val callInstr = List(IRCall(freshRet, callName, paramOps), jumpEnd) ++
+    //   (fnInstrs ++ paramInstrs :+ callInstr, freshRet, tabParams)
   }
 
 
@@ -333,17 +335,19 @@ object ASTToIRGenerator {
       table: TempVarTable
   ): (List[IRInstr], Operand, TempVarTable) = {
     val (instrsE, operandE, tableE) = generateIRExpr(e, table)
-    val fresh = tableE.addAnonymousTemp()
-    val irInstr = op match {
-      case IROp.Not => IRNot(fresh, operandE)
-      case IROp.Neg => IRNeg(fresh, operandE)
-      case IROp.Len => IRLen(fresh, operandE)
-      case IROp.Ord => IROrd(fresh, operandE)
-      case IROp.Chr => IRChr(fresh, operandE)
-      case _ =>
-        throw new UnsupportedOperationException(s"Invalid unary op: $op")
-    }
-    (instrsE :+ irInstr, fresh, tableE)
+    // val fresh = tableE.addAnonymousTemp()
+    // val irInstr = op match {
+    //   case IROp.Not => IRNot(fresh, operandE)
+    //   case IROp.Neg => IRNeg(fresh, operandE)
+    //   case IROp.Len => IRLen(fresh, operandE)
+    //   case IROp.Ord => IROrd(fresh, operandE)
+    //   case IROp.Chr => IRChr(fresh, operandE)
+    //   case _ =>
+    //     throw new UnsupportedOperationException(s"Invalid unary op: $op")
+    // }
+    // (instrsE :+ irInstr, fresh, tableE)
+    val newOperand = IRUnOp(op, operandE)
+    (List(), newOperand, tableE)
   }
 
   private def genBinaryOp(
@@ -354,31 +358,26 @@ object ASTToIRGenerator {
   ): (List[IRInstr], Operand, TempVarTable) = {
     val (instrsL, operandL, tableL) = generateIRExpr(left, table)
     val (instrsR, operandR, tableR) = generateIRExpr(right, tableL)
-    val fresh = tableR.addAnonymousTemp()
-    val irInstr = op match {
-      case IROp.Add => IRAdd(fresh, operandL, operandR)
-      case IROp.Sub => IRSub(fresh, operandL, operandR)
-      case IROp.Mul => IRMul(fresh, operandL, operandR)
-      case IROp.Div => IRDiv(fresh, operandL, operandR)
-      case IROp.Mod => IRMod(fresh, operandL, operandR)
-      case IROp.Gt  => IRGt(fresh, operandL, operandR)
-      case IROp.Gte => IRGte(fresh, operandL, operandR)
-      case IROp.Lt  => IRLt(fresh, operandL, operandR)
-      case IROp.Lte => IRLte(fresh, operandL, operandR)
-      case IROp.Eq  => IREq(fresh, operandL, operandR)
-      case IROp.Neq => IRNeq(fresh, operandL, operandR)
-      case IROp.And => IRAnd(fresh, operandL, operandR)
-      case IROp.Or  => IROr(fresh, operandL, operandR)
-      case _ =>
-        throw new UnsupportedOperationException(s"Invalid binary op: $op")
-    }
-    (instrsL ++ instrsR :+ irInstr, fresh, tableR)
-  }
-
-  // Label generator
-  private var labelCounter = 0
-  private def genLabelName(prefix: String): String = {
-    labelCounter += 1
-    s"${prefix}_$labelCounter"
+    // val fresh = tableR.addAnonymousTemp()
+    // val irInstr = op match {
+    //   case IROp.Add => IRAdd(fresh, operandL, operandR)
+    //   case IROp.Sub => IRSub(fresh, operandL, operandR)
+    //   case IROp.Mul => IRMul(fresh, operandL, operandR)
+    //   case IROp.Div => IRDiv(fresh, operandL, operandR)
+    //   case IROp.Mod => IRMod(fresh, operandL, operandR)
+    //   case IROp.Gt  => IRGt(fresh, operandL, operandR)
+    //   case IROp.Gte => IRGte(fresh, operandL, operandR)
+    //   case IROp.Lt  => IRLt(fresh, operandL, operandR)
+    //   case IROp.Lte => IRLte(fresh, operandL, operandR)
+    //   case IROp.Eq  => IREq(fresh, operandL, operandR)
+    //   case IROp.Neq => IRNeq(fresh, operandL, operandR)
+    //   case IROp.And => IRAnd(fresh, operandL, operandR)
+    //   case IROp.Or  => IROr(fresh, operandL, operandR)
+    //   case _ =>
+    //     throw new UnsupportedOperationException(s"Invalid binary op: $op")
+    // }
+    // (instrsL ++ instrsR :+ irInstr, fresh, tableR)
+    val newOperand = IRBinOp(op, operandL, operandR)
+    (List(), newOperand, tableR)
   }
 }

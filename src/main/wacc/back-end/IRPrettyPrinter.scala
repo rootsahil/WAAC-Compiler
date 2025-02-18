@@ -73,8 +73,8 @@ object IRPrettyPrinter {
       s"$lab:"
     case IRJump(lab) =>
       s"jump $lab"
-    case IRJumpZero(c, lab) =>
-      s"if ($c == 0) jump $lab"
+    case IRJumpTrue(c, lab) =>
+      s"if ($c is true) jump $lab"
 
     case IRFuncDef(name, params, body) =>
       val pStr = params.map(ppOperand).mkString(", ")
