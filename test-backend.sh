@@ -33,6 +33,8 @@ process_valid_tests() {
     expected_exit_code=$(sed -n '/# Exit:/!b;n;s/# //p' "$file") # (grep -Pzo '# Exit:\s# \d+' "$file" | sed -n 's/# Exit:\s# \([0-9]\+\)/\1/p')
     expected_exit_code=${expected_exit_code:-0}  # Default to 0 if not specified
 
+    expected_output=$(awk '/# Output/{flag=1; next} /^#/ && flag{print substr($0, 3); next} !/^#/{flag=0}' "$file")
+
     # Run the compiler to generate the assembly file
     ./compile "$file"
 
@@ -54,17 +56,35 @@ process_valid_tests() {
     fi
 
     # Run the executable using QEMU
-    qemu-aarch64 -L /usr/aarch64-linux-gnu/ "$exec_file"
+    actual_output=$(qemu-aarch64 -L /usr/aarch64-linux-gnu/ "$exec_file" 2>&1)
     actual_exit_code=$?
+    echo "$actual_output"
+    
 
     # Compare expected and actual exit codes
+    exit_code_match=1
     if [[ "$actual_exit_code" -eq "$expected_exit_code" ]]; then
-      echo -e "✅ Success: $file (Exit code $actual_exit_code as expected)\n"
-      success_count=$((success_count + 1))
+      echo -e "✅ Success: $file (Exit code $expected_exit_code as expected)"
     else
-      echo -e "❌ Failure: $file (Expected $expected_exit_code, got $actual_exit_code)\n"
+      echo -e "❌ Failure: $file (Expected exit code $expected_exit_code, got $?)"
       failure_count=$((failure_count + 1))
       test_failed=1
+      exit_code_match=0
+    fi
+
+    # Compare expected and actual output (if expected output exists)
+    output_match=1
+    if [[ "$actual_output" == "$expected_output" || -z "$expected_output" ]]; then
+      echo -e "✅ Output matches expected output."
+    else
+      echo -e "❌ Output mismatch:\nExpected:\n$expected_output\nGot:\n$actual_output"
+      failure_count=$((failure_count + 1))
+      test_failed=1
+      output_match=0
+    fi
+
+    if [[ "$exit_code_match" -eq 1 && "$output_match" -eq 1 ]]; then
+      success_count=$((success_count + 1))
     fi
   done
 }
