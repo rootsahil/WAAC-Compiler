@@ -225,7 +225,7 @@ object ASTToIRGenerator {
 
 
   def generateIRExpr(expr: Expr, tempTable: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = expr match {
+  ): (List[IRInstr], IRAtom, TempVarTable) = expr match {
 
     case IntExpr(value)  => (Nil, IRInt(value), tempTable)
     case Bool(value)     => (Nil, IRBool(value), tempTable)
@@ -277,7 +277,7 @@ object ASTToIRGenerator {
       baseExpr: Expr,
       indices: List[Expr],
       table: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = {
+  ): (List[IRInstr], IRAtom, TempVarTable) = {
     val (arrInstrs, arrOp, tab1) = generateIRExpr(baseExpr, table)
     val (idxInstrs, idxOp, tab2) = generateIRExpr(indices.head, tab1)
     val fresh = tab2.addAnonymousTemp()
@@ -333,21 +333,12 @@ object ASTToIRGenerator {
       op: IROp,
       e: Expr,
       table: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = {
-    val (instrsE, operandE, tableE) = generateIRExpr(e, table)
-    // val fresh = tableE.addAnonymousTemp()
-    // val irInstr = op match {
-    //   case IROp.Not => IRNot(fresh, operandE)
-    //   case IROp.Neg => IRNeg(fresh, operandE)
-    //   case IROp.Len => IRLen(fresh, operandE)
-    //   case IROp.Ord => IROrd(fresh, operandE)
-    //   case IROp.Chr => IRChr(fresh, operandE)
-    //   case _ =>
-    //     throw new UnsupportedOperationException(s"Invalid unary op: $op")
-    // }
-    // (instrsE :+ irInstr, fresh, tableE)
-    val newOperand = IRUnOp(op, operandE)
-    (List(), newOperand, tableE)
+  ): (List[IRInstr], IRAtom, TempVarTable) = {
+    val (instrsE, atomE, tableE) = generateIRExpr(e, table)
+    val newTemp = tableE.addAnonymousTemp()
+    val newExpr = IRUnOp(op, atomE)
+    val newInstr = IRAssign(newTemp, newExpr)
+    (instrsE:+ newInstr, newTemp, tableE)
   }
 
   private def genBinaryOp(
@@ -355,29 +346,12 @@ object ASTToIRGenerator {
       left: Expr,
       right: Expr,
       table: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = {
-    val (instrsL, operandL, tableL) = generateIRExpr(left, table)
-    val (instrsR, operandR, tableR) = generateIRExpr(right, tableL)
-    // val fresh = tableR.addAnonymousTemp()
-    // val irInstr = op match {
-    //   case IROp.Add => IRAdd(fresh, operandL, operandR)
-    //   case IROp.Sub => IRSub(fresh, operandL, operandR)
-    //   case IROp.Mul => IRMul(fresh, operandL, operandR)
-    //   case IROp.Div => IRDiv(fresh, operandL, operandR)
-    //   case IROp.Mod => IRMod(fresh, operandL, operandR)
-    //   case IROp.Gt  => IRGt(fresh, operandL, operandR)
-    //   case IROp.Gte => IRGte(fresh, operandL, operandR)
-    //   case IROp.Lt  => IRLt(fresh, operandL, operandR)
-    //   case IROp.Lte => IRLte(fresh, operandL, operandR)
-    //   case IROp.Eq  => IREq(fresh, operandL, operandR)
-    //   case IROp.Neq => IRNeq(fresh, operandL, operandR)
-    //   case IROp.And => IRAnd(fresh, operandL, operandR)
-    //   case IROp.Or  => IROr(fresh, operandL, operandR)
-    //   case _ =>
-    //     throw new UnsupportedOperationException(s"Invalid binary op: $op")
-    // }
-    // (instrsL ++ instrsR :+ irInstr, fresh, tableR)
-    val newOperand = IRBinOp(op, operandL, operandR)
-    (List(), newOperand, tableR)
+  ): (List[IRInstr], IRAtom, TempVarTable) = {
+    val (instrsL, atomL, tableL) = generateIRExpr(left, table)
+    val (instrsR, atomR, tableR) = generateIRExpr(right, tableL)
+    val newTemp = tableR.addAnonymousTemp()
+    val newExpr = IRBinOp(op, atomL, atomR)
+    val newInstr = IRAssign(newTemp, newExpr)
+    (instrsL ++ instrsR :+ newInstr, newTemp, tableR)
   }
 }
