@@ -7,3 +7,5 @@
 output.*
 
 output_assembly
+*.s
+*.out

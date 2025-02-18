@@ -29,4 +29,6 @@ object IRHelpers {
 
       TempVarGenerator.newTemp().id
   }
+
+  // def extractAtomOrAllocate()
 }
