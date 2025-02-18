@@ -49,11 +49,11 @@ def main(args: Array[String]): Unit = {
             println(s"\nAssembly:\n$asmCode")
 
             // Ensure output directory exists
-            val outputDir = "output_assembly"
-            new File(outputDir).mkdirs()
+            // val outputDir = "output_assembly"
+            // new File(outputDir).mkdirs()
 
             // Determine output file path inside output_assembly
-            val outputFilePath = s"$outputDir/${new File(filePath).getName.replace(".wacc", ".s")}"
+            val outputFilePath = s"${new File(filePath).getName.replace(".wacc", ".s")}"
             val outputFile = new File(outputFilePath)
 
             // Write to assembly file

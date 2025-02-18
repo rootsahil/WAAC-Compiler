@@ -2,7 +2,7 @@
 
 # Directories
 valid_dir="src/test/wacc-examples/valid/$1"
-output_dir="output_assembly"
+output_dir=""
 
 # Ensure output directory exists
 mkdir -p "$output_dir"
@@ -20,12 +20,12 @@ test_failed=0  # Track failures affecting pass/fail
 
 # Function to compile, emulate, and check exit codes
 process_valid_tests() {
-  rm -rf "$output_dir"/*
+  # rm -rf "$output_dir"/*
   for file in $(find "$valid_dir" -type f -name "*.wacc"); do
     filename=$(basename -- "$file")
     filename_no_ext="${filename%.wacc}"
-    asm_file="$output_dir/$filename_no_ext.s"
-    exec_file="$output_dir/$filename_no_ext.out"
+    asm_file="$filename_no_ext.s"
+    exec_file="$filename_no_ext.out"
 
     echo "Processing file: $file"
 
