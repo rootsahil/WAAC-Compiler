@@ -29,6 +29,22 @@ object OfsMode {
   case object SignedOffset extends OfsMode // [Xn{, #imm}]
 }
 
+def asmExprGenerator(op: Operand, dst: Reg): List[AsmInstr] = op match {
+  case IRBool(value) => if(value) List(MOV(dst, Imm(1))) else List(MOV(dst, Imm(0)))
+  case IRChar(value) => List(MOV(dst, Imm(value.toInt)))
+  case IRInt(value) => List(MOV(dst, Imm(value)))
+  case IRString(value) => ???
+  case IRTemp(id) => List(MOV(dst, RegW(19))) // to be fixed later 
+  case IRVar(qn) => ??? 
+  case IRArrayLocation(base, index) => ???
+  case IRNull => List(MOV(dst, Imm(0)))
+  // case IRBinOp(IROp.Add, left, right) =>
+  //   val (asmRight, dst2) = asmExprGenerator(right, dst)
+  //   asmExprGenerator(left, dst) ++ asmRight ++ List(MOV(temp, l), ADDS(dst, temp, dst2))
+  case IRUnOp(op, exp) => ???
+  case _ => ???
+}
+
 def opToasmOp(op: Operand): AsmOperand = op match {
   case IRBool(value) => if(value) Imm(1) else Imm(0)
   case IRChar(value) => Imm(value.toInt)

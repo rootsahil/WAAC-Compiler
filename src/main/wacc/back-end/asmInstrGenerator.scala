@@ -27,7 +27,7 @@ object AsmGenerator {
     def asmInstrGenerator(ir: List[IRInstr]): List[AsmInstr] = {
         val translatedInstr = ir.flatMap {
             case IRExit(IRInt(code)) => List(MOV(RegW(0), Imm(code)), BL(Label("exit")))
-            case IRReturn(value) => List(MOV(RegW(0), opToasmOp(value)))
+            // case IRReturn(value) => asmExprGenerator(value) ++ List(MOV(RegW(0), opToAsmOp(value)))
             case _ => List() // works for skip 
         }
         return commonPrologue ++ translatedInstr ++ commonEpilogue
