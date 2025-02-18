@@ -4,7 +4,9 @@ package wacc
 sealed trait IRInstr
 
 // Generic assignment (like t1 := t2)
-case class IRAssign(dst: Operand, src: Operand) extends IRInstr
+case class IRAssign(dst: IRTemp, src: Operand) extends IRInstr
+//temporarily here
+case class IRAssignment(dst: Operand, src: Operand) extends IRInstr
 
 // Binary operations
 case class IRMul(dst: Operand, left: Operand, right: Operand) extends IRInstr

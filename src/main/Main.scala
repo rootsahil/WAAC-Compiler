@@ -40,7 +40,7 @@ def main(args: Array[String]): Unit = {
             println(s"\nIR:\n$ir")
 
             // Generate assembly instructions
-            var asmCode = asmInstrGenerator(ir)
+            var asmCode = asmInstrGenerator(ir, tempTable)
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 

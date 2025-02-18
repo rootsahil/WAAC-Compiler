@@ -14,11 +14,37 @@ case class BL(label: Label) extends AsmInstr
 case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
                offset: Option[Imm] = None, mode: OfsMode) extends AsmInstr 
 
+
+
 // add
 case class ADDS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
 
 // sub
 case class SUBS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
+
+// Binary Arithmetic Instructions
+case class ADD(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 + src2
+case class SUB(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 - src2
+case class MUL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
+case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1 / src2
+
+// Logical Operations
+case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
+case class ORR(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 | src2
+
+// Comparison and Branching
+case class CMP(src1: Reg, src2: Reg) extends AsmInstr  // CMP Xn, Xm
+case class B(label: Label) extends AsmInstr  // B label (Unconditional Branch)
+case class BEQ(label: Label) extends AsmInstr  // BEQ label (Branch if Equal)
+case class BNE(label: Label) extends AsmInstr  // BNE label (Branch if Not Equal)
+case class BLT(label: Label) extends AsmInstr  // BLT label (Branch if Less Than)
+case class BLE(label: Label) extends AsmInstr  // BLE label (Branch if Less or Equal)
+case class BGT(label: Label) extends AsmInstr  // BGT label (Branch if Greater Than)
+case class BGE(label: Label) extends AsmInstr  // BGE label (Branch if Greater or Equal)
+
+// Load and Store
+case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
+case class STR(src: Reg, addr: AsmOperand) extends AsmInstr  // Store to memory
 
 // branch overflow (b.vs)
 case class BVS(label: Label) extends AsmInstr 

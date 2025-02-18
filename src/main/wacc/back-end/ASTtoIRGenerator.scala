@@ -67,7 +67,7 @@ object ASTToIRGenerator {
         case LvalueIdent(idExpr) =>
           // LvalueIdent(Ident(QualName(...))) => fetch the IRTemp
           val (idInstrs, idOp, tabL) = generateIRLvalue(lhs, tabR)
-          val assign = IRAssign(idOp, rhsOp)
+          val assign = IRAssignment(idOp, rhsOp)
           (rhsInstrs ++ idInstrs :+ assign, tabL)
 
         case LvalueArrayElem(ArrayElem(base, indices)) =>
@@ -237,7 +237,7 @@ object ASTToIRGenerator {
       (Nil, IRNull, tempTable)
 
     case Ident(QualName(qn)) =>
-      tempTable.getTemp(qn) match {
+      tempTable.lookupQualifiedName(qn) match {
         case Some(temp) => (Nil, temp, tempTable)
         case None =>
           // optionally throw an error or create a new one
