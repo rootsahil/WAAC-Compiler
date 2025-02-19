@@ -18,15 +18,15 @@ case class LDP(reg1: Reg, reg2: Reg, base: Reg,
 
 // add
 case class ADDS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
-
 // sub
 case class SUBS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
+case class SMULL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
+case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1 / src2
+case class MSUB(dest: Reg, src1: Reg, src2: Reg, src3: Reg) extends AsmInstr // dest = src3 - (src1 * src2)
 
 // Binary Arithmetic Instructions
 case class ADD(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 + src2
 case class SUB(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 - src2
-case class SMULL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
-case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1 / src2
 
 // Logical Operations
 case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
