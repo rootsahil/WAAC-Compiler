@@ -57,6 +57,7 @@ case class IRReturn(value: Operand)  extends IRInstr
 // I/O
 case class IRExit(code: Operand)  extends IRInstr
 case class IRPrint(value: Operand)extends IRInstr
+case class IRPrintln(value: Operand) extends IRInstr
 case class IRRead(dst: Operand)   extends IRInstr
 
 // Free statement

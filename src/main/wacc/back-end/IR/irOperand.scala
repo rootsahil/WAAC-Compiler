@@ -9,7 +9,7 @@ sealed trait IRExpr extends Operand
 case class IRInt(value: BigInt)   extends IRAtom
 case class IRBool(value: Boolean) extends IRAtom
 case class IRChar(value: Char)    extends IRAtom
-case class IRString(value: String)extends IRAtom
+// case class IRString(value: String)extends IRExpr
 
 case object IRNull extends IRAtom
 

@@ -26,18 +26,18 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case ADDLabelLo(dest, src, label) =>
     s"add ${operandToString(dest)}, ${operandToString(src)}, :lo12:${operandToString(label)}"
 
-  case DataWord(v) =>
-    s".word $v"
+  // case DataWord(v) =>
+  //   s".word $v"
 
-  case AsmLabel(lbl) =>
+  case LabelDef(lbl) =>
     // Just print the label name + colon
     s"${lbl.labelName}:"
 
-  case Asciz(str) =>
-    s""".asciz "$str""""
+  // case Asciz(str) =>
+  //   s""".asciz "$str""""
 
-  case Align(n) =>
-    s".align $n"
+  // case Align(n) =>
+  //   s".align $n"
 
   case _ => ""
 }

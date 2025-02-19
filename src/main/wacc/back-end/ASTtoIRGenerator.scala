@@ -3,6 +3,7 @@ package wacc
 object ASTToIRGenerator {
 
   import IRHelpers._
+  import stringTable._
 
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
@@ -97,16 +98,16 @@ object ASTToIRGenerator {
       }
 
     // printing
-    case PrintStmt(expr) =>
-      val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
-      val printInstr = IRPrint(finalOp)
-      (exprInstrs :+ printInstr, tabE)
+    // case PrintStmt(expr) =>
+    //   val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
+    //   val printInstr = IRPrint(finalOp)
+    //   (exprInstrs :+ printInstr, tabE)
 
-    case PrintlnStmt(expr) =>
-      val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
-      val printInstr = IRPrint(finalOp)
-      val newlineInstr = IRPrint(IRString("\n"))
-      (exprInstrs ++ List(printInstr, newlineInstr), tabE)
+    // case PrintlnStmt(expr) =>
+    //   val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
+    //   val printInstr = IRPrint(finalOp)
+    //   val newlineInstr = IRPrint(IRString("\n"))
+    //   (exprInstrs ++ List(printInstr, newlineInstr), tabE)
 
     // read lval
     case ReadStmt(lval) =>
@@ -230,7 +231,7 @@ object ASTToIRGenerator {
     case IntExpr(value)  => (Nil, IRInt(value), tempTable)
     case Bool(value)     => (Nil, IRBool(value), tempTable)
     case Ch(value)       => (Nil, IRChar(value), tempTable)
-    case Str(value)      => (Nil, IRString(value), tempTable)
+    case Str(value)      => (Nil, getStringLabel(value) , tempTable)
 
     case PairLiteral =>
       // null pair
