@@ -25,7 +25,7 @@ case class SUBS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmIn
 // Binary Arithmetic Instructions
 case class ADD(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 + src2
 case class SUB(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 - src2
-case class MUL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
+case class SMULL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
 case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1 / src2
 
 // Logical Operations

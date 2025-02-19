@@ -26,7 +26,7 @@ val commonEpilogue: List[AsmInstr] = List(
 object AsmGenerator {
     def asmInstrGenerator(ir: List[IRInstr], table: TempVarTable): List[AsmInstr] = {
         val translatedInstr = ir.flatMap {
-            case IRExit(IRInt(code)) => List(MOV(RegW(0), Imm(code)), BL(Label("exit")))
+            case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
             // case IRReturn(value) => asmExprGenerator(value) ++ List(MOV(RegW(0), opToAsmOp(value)))
             case IRAssign(dest, expr) => expr match {
               case binOp: IRBinOp => binaryOpAsmGen(dest.asInstanceOf[IRTemp], binOp.op, binOp.left, binOp.right, table)
@@ -48,9 +48,9 @@ object AsmGenerator {
       val destReg = RegX(11)
 
       val opInstr = op match {
-        case IROp.Add  => List(ADD(destReg, RegX(9), RegX(10)))
-        case IROp.Sub  => List(SUB(destReg, RegX(9), RegX(10)))
-        case IROp.Mul  => List(MUL(destReg, RegX(9), RegX(10)))
+        case IROp.Add  => List(ADDS(destReg, RegX(9), RegX(10)))
+        case IROp.Sub  => List(SUBS(destReg, RegX(9), RegX(10)))
+        case IROp.Mul  => List(SMULL(destReg, RegW(9), RegW(10)))
         case IROp.Div  => List(SDIV(destReg, RegX(9), RegX(10)))
         case IROp.And  => List(AND(destReg, RegX(9), RegX(10)))
         case IROp.Or   => List(ORR(destReg, RegX(9), RegX(10)))

@@ -11,6 +11,14 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   // LDP (Load Pair)
   case LDP(reg1, reg2, base, offset, mode) =>
     s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
+  case ADDS(dst, src, imm) => 
+    s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
+  case SMULL(dest, src1, src2) =>
+    s"smull ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
+  case LDR(dest, addr) => 
+    s"ldr ${operandToString(dest)}, [sp, ${operandToString(addr)}]"
+  case STR(src, addr) => 
+    s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
   case _ => ""
 }
 
