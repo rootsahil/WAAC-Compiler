@@ -51,3 +51,11 @@ case class BVS(label: Label) extends AsmInstr
 
 // return 
 case class RET() extends AsmInstr
+
+case class ADRP(reg: Reg, label: Label) extends AsmInstr
+case class ADDLabelLo(dest: Reg, src: Reg, label: Label) extends AsmInstr
+
+case class DataWord(value: Int) extends AsmInstr
+case class AsmLabel(label: Label) extends AsmInstr
+case class Asciz(str: String) extends AsmInstr
+case class Align(alignValue: Int) extends AsmInstr

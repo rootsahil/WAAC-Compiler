@@ -1,6 +1,7 @@
 package wacc  
 
 import SpecialReg.*
+import scala.collection.mutable
 
 // val pre: List[AsmInstr] = List(
 //   DotData,  
@@ -24,6 +25,30 @@ val commonEpilogue: List[AsmInstr] = List(
 )
 
 object AsmGenerator {
+
+    private val stringLiterals = mutable.LinkedHashMap[String, Label]()
+    
+    // Generate or retrieve a label for a given string
+    def getStringLabel(str: String): Label = {
+      stringLiterals.getOrElseUpdate(str, Label(s".L.str${stringLiterals.size}"))
+    }
+
+    def generateDataSection(): List[AsmInstr] = {
+      // For each string-literal => label, produce:
+      //   .word length
+      //   label:
+      //   .asciz "the actual string"
+      //   .align 4
+      stringLiterals.toList.flatMap { case (theString, lbl) =>
+        List(
+          DataWord(theString.length), // e.g. .word 30
+          AsmLabel(lbl),              // .L.str0:
+          Asciz(theString),           // .asciz "A simple character example is "
+          Align(4)                    // .align 4
+        )
+      }
+    }
+
     def asmInstrGenerator(ir: List[IRInstr], table: TempVarTable): List[AsmInstr] = {
         val translatedInstr = ir.flatMap {
             case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
@@ -37,7 +62,9 @@ object AsmGenerator {
               case _ =>
                     throw new RuntimeException(s"Unsupported assignment expression: $expr")
             }
-            case _ => List() // works for skip 
+          case IRPrint(operand) =>
+              genPrintInstr(operand, table)
+          case _ => List() // works for skip 
         }
         return commonPrologue ++ translatedInstr ++ commonEpilogue
     }
@@ -79,4 +106,33 @@ object AsmGenerator {
     case IROp.Add | IROp.Sub | IROp.Mul | IROp.Div | IROp.Mod => true  
     case _ => false  
   }
+
+  def genPrintInstr(op: Operand, table: TempVarTable): List[AsmInstr] = op match {
+    case IRChar(c) =>
+      List(
+        MOV(RegW(0), Imm(c.toInt)),  // move the ASCII value into w0
+        BL(Label("_printc"))
+      )
+    case IRString(strVal) =>
+      val lbl = getStringLabel(strVal)
+      List(
+        ADRP(RegX(0), lbl),
+        ADDLabelLo(RegX(0), RegX(0), lbl),
+        BL(Label("_prints"))
+      )
+    case IRInt(num) =>
+      List(
+        MOV(RegW(0), Imm(num)),
+        BL(Label("_printi"))
+      )
+    case IRBool(b) =>
+      val boolVal = if (b) 1 else 0
+      List(
+        MOV(RegW(0), Imm(boolVal)),
+        BL(Label("_printi"))
+      )
+    case _ =>
+      throw new RuntimeException(s"IRPrint expects an atomic operand, got: $op")
+  }
+
 }
