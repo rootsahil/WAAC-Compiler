@@ -52,6 +52,7 @@ object AsmGenerator {
         case IROp.Sub  => List(SUBS(destReg, RegX(9), RegX(10)))
         case IROp.Mul  => List(SMULL(destReg, RegW(9), RegW(10)))
         case IROp.Div  => List(SDIV(destReg, RegX(9), RegX(10)))
+        case IROp.Mod  => List(SDIV(RegX(11), RegX(9), RegX(10)), MSUB(destReg, RegX(11), RegX(10), RegX(9)))
         case IROp.And  => List(AND(destReg, RegX(9), RegX(10)))
         case IROp.Or   => List(ORR(destReg, RegX(9), RegX(10)))
 

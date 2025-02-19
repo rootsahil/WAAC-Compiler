@@ -15,6 +15,10 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
   case SMULL(dest, src1, src2) =>
     s"smull ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
+  case SDIV(dest, src1, src2) =>
+    s"sdiv ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
+  case MSUB(dest, src1, src2, src3) =>
+    s"msub ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}, ${{operandToString(src3)}}"
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [sp, ${operandToString(addr)}]"
   case STR(src, addr) => 
