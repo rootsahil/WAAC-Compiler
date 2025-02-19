@@ -27,7 +27,7 @@ object IRHelpers {
     case Ident(QualName(qn)) => qn
     case _ =>
 
-      TempVarGenerator.newTemp()
+    TempVarGenerator.newTemp()
   }
 
 }

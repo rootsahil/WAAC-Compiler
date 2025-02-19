@@ -48,12 +48,3 @@ class TempVarTable {
     getOffset(temp.id)
   }
 }
-
-  // Label generator
-  private var labelCounter = 0
-  private def genLabelName(prefix: String): IRLabel = {
-    labelCounter += 1
-    val labelName = s"${prefix}_$labelCounter"
-    IRLabel(labelName)
-  }
-

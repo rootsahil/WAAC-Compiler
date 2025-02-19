@@ -28,3 +28,6 @@ enum IROp {
 
 case class IRBinOp(op: IROp, left: IRAtom, right: IRAtom) extends IRExpr
 case class IRUnOp(op: IROp, exp: IRAtom) extends IRExpr
+
+case class IRLabel(label: String) extends IRAtom 
+case class IRStringLabel(label: String) extends IRAtom
