@@ -45,6 +45,12 @@ object AsmGenerator {
           val (instr, label, func) = genPrintInstr(operand, table)
           funcMap.addFunction(label, func)
           instr
+
+        // needs to add the newline 
+        // case IRPrintln(operand) => 
+        //   val (instr, label, func) = genPrintInstr(operand, table)
+        //   funcMap.addFunction(label, func)
+        //   instr
         case _ => List() // works for skip 
       }
       val finalInstr = commonPrologue ++ translatedInstr ++ commonEpilogue

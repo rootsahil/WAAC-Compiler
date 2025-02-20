@@ -8,43 +8,47 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case STP(reg1, reg2, base, offset, mode) =>
     s"stp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
 
-  // LDP (Load Pair)
-  case LDP(reg1, reg2, base, offset, mode) =>
-    s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
   case ADDS(dst, src, imm) => 
     s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
   case SMULL(dest, src1, src2) =>
     s"smull ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
 
-  // load 
+  // load and store 
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [sp, ${operandToString(addr)}]"
 
-  case ADRP(reg, label) =>
-    s"adrp ${operandToString(reg)}, ${operandToString(label)}"
+  case STR(src, addr) => 
+    s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
+
+  case LDP(reg1, reg2, base, offset, mode) =>
+    s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
   
   case LDUR(dest, base, ofs, mode) =>
     s"ldur ${dest.toString}, [${base.toString},${formatOffsetMode(ofs, mode)}"
 
-  // store
-  case STR(src, addr) => 
-    s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
-
   case ADDLabelLo(dest, src, label) =>
     s"add ${operandToString(dest)}, ${operandToString(src)}, :lo12:${operandToString(label)}"
 
-  // case DataWord(v) =>
-  //   s".word $v"
+  // Address Registers 
+  case ADRP(reg, label) =>
+    s"adrp ${operandToString(reg)}, ${operandToString(label)}"
+  case ADR(reg, label) => 
+    s"adr ${operandToString(reg)}, ${operandToString(label)}"
 
+ 
+
+  // label definition
   case LabelDef(lbl) =>
     // Just print the label name + colon
     s"${lbl.labelName}:"
 
+  // words 
+  case DataWord(v) =>
+    s".word $v"
   case Asciz(str) =>
     s""".asciz "$str""""
-
-  // case Align(n) =>
-  //   s".align $n"
+  case Align(n) =>
+    s".align $n"
 
   case _ => ""
 }

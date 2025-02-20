@@ -27,7 +27,7 @@ case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1
 case class ORR(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 | src2
 
 // Comparison and Branching
-case class CMP(src1: Reg, src2: Reg) extends AsmInstr  // CMP Xn, Xm
+case class CMP(src1: Reg, src2: AsmOperand) extends AsmInstr  // CMP Xn, Xm
 case class B(label: Label) extends AsmInstr  // B label (Unconditional Branch)
 case class BEQ(label: Label) extends AsmInstr  // BEQ label (Branch if Equal)
 case class BNE(label: Label) extends AsmInstr  // BNE label (Branch if Not Equal)
@@ -41,10 +41,13 @@ case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memor
 case class STR(src: Reg, addr: AsmOperand) extends AsmInstr  // Store to memory
 case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
                offset: Option[Imm] = None, mode: Option[OfsMode]= None) extends AsmInstr // Load Pair
-case class ADRP(reg: Reg, label: Label) extends AsmInstr
 case class ADDLabelLo(dest: Reg, src: Reg, label: Label) extends AsmInstr
 case class LDUR(dest: Reg, base: Reg, offset: Option[Imm] = None, 
                 mode: Option[OfsMode] = None) extends AsmInstr
+
+// Address registers
+case class ADRP(reg: Reg, label: Label) extends AsmInstr
+case class ADR(reg: Reg, label: Label) extends AsmInstr
 
 // branch overflow (b.vs)
 case class BVS(label: Label) extends AsmInstr 
@@ -55,7 +58,7 @@ case class RET() extends AsmInstr
 // label definition
 case class LabelDef(label: Label) extends AsmInstr
 
-// case class DataWord(value: Int) extends AsmInstr
-
+// word
+case class DataWord(value: Int) extends AsmInstr
 case class Asciz(str: String) extends AsmInstr
-// case class Align(alignValue: Int) extends AsmInstr
+case class Align(alignValue: Int) extends AsmInstr

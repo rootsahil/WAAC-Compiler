@@ -105,7 +105,7 @@ object IRPrettyPrinter {
     case IRInt(v)      => v.toString
     case IRBool(b)     => b.toString
     case IRChar(c)     => s"'$c'"
-    case IRStringLabel(s)   => s""""$s""""
+    case IRStringLabel(s)   => s"stringLabel$s"
     case IRLabel(s)    => s""""$s""""
     case IRNull        => "null"
     case IRVar(qn)     => s"var$qn"
