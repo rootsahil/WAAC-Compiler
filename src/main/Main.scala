@@ -42,13 +42,16 @@ def main(args: Array[String]): Unit = {
 
             // generate data section
             val data = generateDataSection()
+            // Generate assembly instructions and function map 
+            val (instrs, funcMap) = asmInstrGenerator(ir, tempTable)
+            
+            val functions = funcMap.getAllFunctions()
 
-            // Generate assembly instructions
-            var asmCode = asmInstrGenerator(ir, tempTable)
+            var asmCode = (instrs ++ functions)
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 
-            asmCode = data + ".align 4\n.text\n.global main\nmain:\n" + asmCode
+            asmCode = data + ".align 4\n.text\n.global main\nmain:\n" + asmCode 
 
             println(s"\nAssembly:\n$asmCode")
 
