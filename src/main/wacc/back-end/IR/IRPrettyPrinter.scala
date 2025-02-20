@@ -92,6 +92,8 @@ object IRPrettyPrinter {
       s"exit $c"
     case IRPrint(v) =>
       s"print $v"
+    case IRPrintln(v) =>
+      s"println $v"
     case IRRead(dst) =>
       s"read $dst"
     case IRFree(v) =>

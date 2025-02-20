@@ -15,6 +15,7 @@ enum SpecialReg extends Reg {
     case FP 
     case SP
     case LR
+    case XZR
 }
 case class Label(labelName: String) extends AsmOperand
 case object ERROR_OVERFLOW extends AsmOperand {

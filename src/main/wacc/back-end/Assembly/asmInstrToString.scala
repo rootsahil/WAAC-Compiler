@@ -15,13 +15,20 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
   case SMULL(dest, src1, src2) =>
     s"smull ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
+
+  // load 
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [sp, ${operandToString(addr)}]"
-  case STR(src, addr) => 
-    s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
 
   case ADRP(reg, label) =>
     s"adrp ${operandToString(reg)}, ${operandToString(label)}"
+  
+  case LDUR(dest, base, ofs, mode) =>
+    s"ldur ${dest.toString}, [${base.toString},${formatOffsetMode(ofs, mode)}"
+
+  // store
+  case STR(src, addr) => 
+    s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
 
   case ADDLabelLo(dest, src, label) =>
     s"add ${operandToString(dest)}, ${operandToString(src)}, :lo12:${operandToString(label)}"
@@ -33,8 +40,8 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     // Just print the label name + colon
     s"${lbl.labelName}:"
 
-  // case Asciz(str) =>
-  //   s""".asciz "$str""""
+  case Asciz(str) =>
+    s""".asciz "$str""""
 
   // case Align(n) =>
   //   s".align $n"
@@ -42,21 +49,13 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case _ => ""
 }
 
-// def formatOffsetMode(offset: Option[Imm], mode: OfsMode): String = {
-//   val offsetStr = offset.map(o => s", ${operandToString(o)}").getOrElse("")
-//   val modeStr = mode match {
-//     case OfsMode.PreIndex     => s"$offsetStr]!"
-//     case OfsMode.PostIndex    => s"], #${offsetStr}"
-//     case OfsMode.SignedOffset => s"$offsetStr]"
-//   }
-//   modeStr
-// }
 
-def formatOffsetMode(offset: Option[Imm], mode: OfsMode): String = {
+def formatOffsetMode(offset: Option[Imm], mode: Option[OfsMode]): String = {
   val offsetStr = offset.map(o => s", ${operandToString(o)}").getOrElse("") // Print actual imm if present
   mode match {
     case OfsMode.PreIndex     => s"$offsetStr]!"
     case OfsMode.PostIndex    => if (offset.isDefined) s"], ${operandToString(offset.get)}" else "]"
     case OfsMode.SignedOffset => s"$offsetStr]"
+    case _ => ""
   }
 }

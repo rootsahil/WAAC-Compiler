@@ -13,14 +13,14 @@ import scala.collection.mutable
 
 // Save FP and LR, adjust SP, then Set up new FP
 val commonPrologue: List[AsmInstr] = List(
-  STP(FP, LR, SP, Some(Imm(-16)), OfsMode.PreIndex),  
+  STP(FP, LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),  
   MOV(FP, SP)                                      
 )
 
 // Restore FP and LR, adjust SP, Return 
 val commonEpilogue: List[AsmInstr] = List(
   MOV(RegX(0), Imm(0)),            // i suspect should take away later on
-  LDP(SpecialReg.FP, SpecialReg.LR, SpecialReg.SP, Some(Imm(16)), OfsMode.PostIndex),  
+  LDP(SpecialReg.FP, SpecialReg.LR, SpecialReg.SP, Some(Imm(16)), Some(OfsMode.PostIndex)),  
   RET()                     
 )
 

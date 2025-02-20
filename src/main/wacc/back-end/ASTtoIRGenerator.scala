@@ -98,16 +98,15 @@ object ASTToIRGenerator {
       }
 
     // printing
-    // case PrintStmt(expr) =>
-    //   val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
-    //   val printInstr = IRPrint(finalOp)
-    //   (exprInstrs :+ printInstr, tabE)
+    case PrintStmt(expr) =>
+      val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
+      val printInstr = IRPrint(finalOp)
+      (exprInstrs :+ printInstr, tabE)
 
-    // case PrintlnStmt(expr) =>
-    //   val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
-    //   val printInstr = IRPrint(finalOp)
-    //   val newlineInstr = IRPrint(IRString("\n"))
-    //   (exprInstrs ++ List(printInstr, newlineInstr), tabE)
+    case PrintlnStmt(expr) =>
+      val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
+      val printInstr = IRPrintln(finalOp)
+      (exprInstrs :+ printInstr, tabE)
 
     // read lval
     case ReadStmt(lval) =>
