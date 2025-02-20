@@ -16,6 +16,11 @@ enum SpecialReg extends Reg {
     case SP
     case LR
 }
+
+enum CF extends AsmOperand {
+  case EQ, NE, GT, LT, GE, LE
+}
+
 case class Label(labelName: String) extends AsmOperand
 case object ERROR_OVERFLOW extends AsmOperand {
   val label: Label = Label("_errorOverflow")

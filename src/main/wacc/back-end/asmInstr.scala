@@ -10,6 +10,8 @@ case class MOV(dest: AsmOperand, src: AsmOperand) extends AsmInstr
 // branch 
 case class BL(label: Label) extends AsmInstr 
 
+case class LabelDef(label: Label) extends AsmInstr
+
 // load pair 
 case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
                offset: Option[Imm] = None, mode: OfsMode) extends AsmInstr 
@@ -32,8 +34,11 @@ case class SUB(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1
 case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
 case class ORR(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 | src2
 
+case class NEGS(dest: Reg, src: Reg) extends AsmInstr
+
 // Comparison and Branching
-case class CMP(src1: Reg, src2: Reg) extends AsmInstr  // CMP Xn, Xm
+case class CMP(src1: AsmOperand, src2: AsmOperand) extends AsmInstr  // CMP Xn, Xm
+case class CSET(dest: Reg, src2: CF) extends AsmInstr  // CSET Xn, cf
 case class B(label: Label) extends AsmInstr  // B label (Unconditional Branch)
 case class BEQ(label: Label) extends AsmInstr  // BEQ label (Branch if Equal)
 case class BNE(label: Label) extends AsmInstr  // BNE label (Branch if Not Equal)
