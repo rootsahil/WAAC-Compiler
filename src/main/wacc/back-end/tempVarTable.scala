@@ -15,7 +15,7 @@ object TempVarGenerator {
 
 class TempVarTable {
   private val table: mutable.Map[Int, TempInfo] = mutable.Map()
-  private var offset = 0
+  private var offset = -8
 
   def addTemp(varName: QualifiedName): IRTemp = {
     val tempVar = TempVarGenerator.newTemp()

@@ -18,6 +18,13 @@ def operandToString(op: AsmOperand): String = op match {
   // Labels (used in branch instructions)
   case Label(name) => name
 
+  case CF.EQ => "eq"
+  case CF.NE => "ne"
+  case CF.GT => "gt"
+  case CF.LT => "lt"
+  case CF.GE => "ge"
+  case CF.LE => "le"
+
   // Default case (if new operand types are added later)
   case _ => throw new NotImplementedError(s"Unknown operand: $op")
 }
