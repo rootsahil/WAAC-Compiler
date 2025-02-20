@@ -5,7 +5,7 @@ stages:
 compile: 
   stage: compile
   script:
-    - scala-cli compile .
+    - scala-cli compile --server=false .
 
 front-end:
   stage: front-end
