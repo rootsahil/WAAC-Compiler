@@ -1,4 +1,5 @@
 package wacc 
+import SpecialReg.*
 
 def operandToString(op: AsmOperand): String = op match {
   
@@ -7,9 +8,11 @@ def operandToString(op: AsmOperand): String = op match {
   case RegW(n) => s"w$n"
 
   // Special registers
-  case SpecialReg.FP => "fp"  
-  case SpecialReg.SP => "sp"
-  case SpecialReg.LR => "lr"   
+  case FP => "fp"  
+  case SP => "sp"
+  case LR => "lr"
+  case XZR => "xzr"
+
 
   // Immediate values
   case Imm(value) => s"#$value"

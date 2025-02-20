@@ -4,6 +4,7 @@ import java.io.{File, PrintWriter}
 import parsley.{Success, Failure}
 import wacc.AsmGenerator.asmInstrGenerator
 import wacc.ASTToIRGenerator.generateIRProgram
+import wacc.stringTable.generateDataSection
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
@@ -39,12 +40,18 @@ def main(args: Array[String]): Unit = {
             // IRPrettyPrinter.dumpIR(ir)
             println(s"\nIR:\n$ir")
 
-            // Generate assembly instructions
-            var asmCode = asmInstrGenerator(ir, tempTable)
+            // generate data section
+            val data = generateDataSection()
+            // Generate assembly instructions and function map 
+            val (instrs, funcMap) = asmInstrGenerator(ir, tempTable)
+            
+            val functions = funcMap.getAllFunctions()
+
+            var asmCode = (instrs ++ functions)
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 
-            asmCode = ".data\n.align 4\n.text\n.global main\nmain:\n" + asmCode
+            asmCode = data + ".align 4\n.text\n.global main\nmain:\n" + asmCode 
 
             println(s"\nAssembly:\n$asmCode")
 

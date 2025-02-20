@@ -11,9 +11,6 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case STP(reg1, reg2, base, offset, mode) =>
     s"stp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
 
-  // LDP (Load Pair)
-  case LDP(reg1, reg2, base, offset, mode) =>
-    s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
   case ADDS(dst, src, imm) => 
     s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
   case SUBS(dst, src, imm) => 
@@ -29,6 +26,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
 
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [sp, ${operandToString(addr)}]"
+
   case STR(src, addr) => 
     s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
 
@@ -36,24 +34,46 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"cmp ${operandToString(src1)}, ${operandToString(src2)}"
   case CSET(dest, src2) =>
     s"cset ${operandToString(dest)}, ${operandToString(src2)}"
+  case LDP(reg1, reg2, base, offset, mode) =>
+    s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
+  
+  case LDUR(dest, base, ofs, mode) =>
+    s"ldur ${operandToString(dest)}, [${operandToString(base)}${formatOffsetMode(ofs, mode)}"
+
+  case ADDLabelLo(dest, src, label) =>
+    s"add ${operandToString(dest)}, ${operandToString(src)}, :lo12:${operandToString(label)}"
+
+  // Address Registers 
+  case ADRP(reg, label) =>
+    s"adrp ${operandToString(reg)}, ${operandToString(label)}"
+  case ADR(reg, label) => 
+    s"adr ${operandToString(reg)}, ${operandToString(label)}"
+
+ 
+
+  // label definition
+  case LabelDef(lbl) =>
+    // Just print the label name + colon
+    s"${lbl.labelName}:"
+
+  // words 
+  case DataWord(v) =>
+    s".word $v"
+  case Asciz(str) =>
+    s""".asciz "$str""""
+  case Align(n) =>
+    s".align $n"
+
   case _ => ""
 }
 
-// def formatOffsetMode(offset: Option[Imm], mode: OfsMode): String = {
-//   val offsetStr = offset.map(o => s", ${operandToString(o)}").getOrElse("")
-//   val modeStr = mode match {
-//     case OfsMode.PreIndex     => s"$offsetStr]!"
-//     case OfsMode.PostIndex    => s"], #${offsetStr}"
-//     case OfsMode.SignedOffset => s"$offsetStr]"
-//   }
-//   modeStr
-// }
 
-def formatOffsetMode(offset: Option[Imm], mode: OfsMode): String = {
+def formatOffsetMode(offset: Option[Imm], mode: Option[OfsMode]): String = {
   val offsetStr = offset.map(o => s", ${operandToString(o)}").getOrElse("") // Print actual imm if present
   mode match {
-    case OfsMode.PreIndex     => s"$offsetStr]!"
-    case OfsMode.PostIndex    => if (offset.isDefined) s"], ${operandToString(offset.get)}" else "]"
-    case OfsMode.SignedOffset => s"$offsetStr]"
+    case Some(OfsMode.PreIndex)    => s"$offsetStr]!"
+    case Some(OfsMode.PostIndex)    => if (offset.isDefined) s"], ${operandToString(offset.get)}" else "]"
+    case Some(OfsMode.SignedOffset) => s"$offsetStr]"
+    case _ => ""
   }
 }

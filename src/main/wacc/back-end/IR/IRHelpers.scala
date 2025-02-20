@@ -11,7 +11,7 @@ object IRHelpers {
 
   def extractNameOperand(op: Operand): String = op match {
 
-    case IRString(fn) => fn
+    // case IRString(fn) => fn
 
     case IRVar(qn)    => s"func$qn"
 
@@ -27,7 +27,7 @@ object IRHelpers {
     case Ident(QualName(qn)) => qn
     case _ =>
 
-      TempVarGenerator.newTemp()
+    TempVarGenerator.newTemp()
   }
 
 }

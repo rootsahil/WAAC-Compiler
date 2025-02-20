@@ -25,7 +25,8 @@ class IRSpec extends AnyFlatSpec {
     val (irs, _) = generateIRStmt(
       ExitStmt(IntExpr(5)(0,0))(0,0), TempVarTable()
       )
-    val res = asmInstrGenerator(irs).map(asmInstrToString)
+    val tempTable = new TempVarTable()
+    val res = asmInstrGenerator(irs, tempTable).map(asmInstrToString)
     res.foreach { instr =>
       println(instr)
     }

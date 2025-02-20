@@ -3,6 +3,7 @@ package wacc
 object ASTToIRGenerator {
 
   import IRHelpers._
+  import stringTable._
 
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
@@ -104,9 +105,8 @@ object ASTToIRGenerator {
 
     case PrintlnStmt(expr) =>
       val (exprInstrs, finalOp, tabE) = generateIRExpr(expr, tempTable)
-      val printInstr = IRPrint(finalOp)
-      val newlineInstr = IRPrint(IRString("\n"))
-      (exprInstrs ++ List(printInstr, newlineInstr), tabE)
+      val printInstr = IRPrintln(finalOp)
+      (exprInstrs :+ printInstr, tabE)
 
     // read lval
     case ReadStmt(lval) =>
@@ -132,8 +132,8 @@ object ASTToIRGenerator {
     // if c then s1 else s2 fi
     case IfStmt(cond, thenB, elseB) =>
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
-      val labelThenBranch = genLabelName("then_branch")
-      val labelEnd  = genLabelName("if_end")
+      val labelThenBranch = genLabel("then_branch")
+      val labelEnd  = genLabel("if_end")
 
       val jumpTrue = IRJumpTrue(condOp, labelThenBranch)
       val (thenIR, tabThen) = generateIRStmt(thenB, tabC)
@@ -144,15 +144,15 @@ object ASTToIRGenerator {
                 List(jumpTrue) ++
                 elseIR ++
                 List(jumpEnd) ++
-                List(labelThenBranch) ++
+                List(IRLabelDef(labelThenBranch)) ++
                 thenIR ++
-                List(labelEnd)
+                List(IRLabelDef(labelEnd))
       (res, tabElse)
 
     // while c do s done
     case WhileStmt(cond, body) =>
-      val labelCond = genLabelName("while_cond")
-      val labelBody = genLabelName("while_body")
+      val labelCond = genLabel("while_cond")
+      val labelBody = genLabel("while_body")
     //   val labelEnd  = IRLabel(genLabelName("while_end"))
 
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
@@ -161,9 +161,9 @@ object ASTToIRGenerator {
       val (bodyIR, tabB) = generateIRStmt(body, tabC)
       val jumpCond = IRJump(labelCond)
 
-      val res = List(labelBody) ++
+      val res = List(IRLabelDef(labelBody)) ++
                 bodyIR ++
-                List(labelCond) ++
+                List(IRLabelDef(labelCond)) ++
                 condInstrs ++
                 List(jumpTrue)
         // removed the end label as will move on if condition is not satisfied
@@ -230,7 +230,7 @@ object ASTToIRGenerator {
     case IntExpr(value)  => (Nil, IRInt(value), tempTable)
     case Bool(value)     => (Nil, IRBool(value), tempTable)
     case Ch(value)       => (Nil, IRChar(value), tempTable)
-    case Str(value)      => (Nil, IRString(value), tempTable)
+    case Str(value)      => (Nil, getStringLabel(value) , tempTable)
 
     case PairLiteral =>
       // null pair

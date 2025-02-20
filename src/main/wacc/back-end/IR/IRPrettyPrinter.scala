@@ -69,7 +69,7 @@ object IRPrettyPrinter {
     case IRArrayLoad(d, a, i) =>
       s"$d = $a[$i]"
 
-    case IRLabel(lab) =>
+    case IRLabelDef(lab) =>
       s"$lab:"
     case IRJump(lab) =>
       s"jump $lab"
@@ -92,6 +92,8 @@ object IRPrettyPrinter {
       s"exit $c"
     case IRPrint(v) =>
       s"print $v"
+    case IRPrintln(v) =>
+      s"println $v"
     case IRRead(dst) =>
       s"read $dst"
     case IRFree(v) =>
@@ -103,7 +105,8 @@ object IRPrettyPrinter {
     case IRInt(v)      => v.toString
     case IRBool(b)     => b.toString
     case IRChar(c)     => s"'$c'"
-    case IRString(s)   => s""""$s""""
+    case IRStringLabel(s)   => s"stringLabel$s"
+    case IRLabel(s)    => s""""$s""""
     case IRNull        => "null"
     case IRVar(qn)     => s"var$qn"
     case IRTemp(id)    => s"t$id"

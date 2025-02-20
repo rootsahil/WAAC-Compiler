@@ -3,20 +3,12 @@ package wacc
 sealed trait AsmInstr
 
 case class STP(reg1: Reg, reg2: Reg, base: Reg, 
-               offset: Option[Imm] = None, mode: OfsMode) extends AsmInstr 
+               offset: Option[Imm] = None, mode: Option[OfsMode]) extends AsmInstr 
 
 case class MOV(dest: AsmOperand, src: AsmOperand) extends AsmInstr 
 
 // branch 
 case class BL(label: Label) extends AsmInstr 
-
-case class LabelDef(label: Label) extends AsmInstr
-
-// load pair 
-case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
-               offset: Option[Imm] = None, mode: OfsMode) extends AsmInstr 
-
-
 
 // add
 case class ADDS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
@@ -50,9 +42,26 @@ case class BGE(label: Label) extends AsmInstr  // BGE label (Branch if Greater o
 // Load and Store
 case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
 case class STR(src: Reg, addr: AsmOperand) extends AsmInstr  // Store to memory
+case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
+               offset: Option[Imm] = None, mode: Option[OfsMode]= None) extends AsmInstr // Load Pair
+case class ADDLabelLo(dest: Reg, src: Reg, label: Label) extends AsmInstr
+case class LDUR(dest: Reg, base: Reg, offset: Option[Imm] = None, 
+                mode: Option[OfsMode] = None) extends AsmInstr
+
+// Address registers
+case class ADRP(reg: Reg, label: Label) extends AsmInstr
+case class ADR(reg: Reg, label: Label) extends AsmInstr
 
 // branch overflow (b.vs)
 case class BVS(label: Label) extends AsmInstr 
 
 // return 
 case class RET() extends AsmInstr
+
+// label definition
+case class LabelDef(label: Label) extends AsmInstr
+
+// word
+case class DataWord(value: Int) extends AsmInstr
+case class Asciz(str: String) extends AsmInstr
+case class Align(alignValue: Int) extends AsmInstr
