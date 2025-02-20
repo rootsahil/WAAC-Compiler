@@ -29,6 +29,16 @@ object IOHelper{
         throw new RuntimeException(s"IRPrint expects an atomic operand, got: $op")
     }
 
+    val pushlrForPrint: List[AsmInstr] = List(STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
+
+    def endForPrint(lab: String): List[AsmInstr] = List(
+        BL(Label(lab)),
+        MOV(RegX(0), Imm(0)),
+        BL(Label("fflush")),
+        LDP(LR, XZR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
+        RET()
+    )
+
     // _prints
     val prints = Label("_prints")
     val printsFmtLabel = Label(".L._prints_fmt")
@@ -39,20 +49,20 @@ object IOHelper{
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
             MOV(RegX(2), RegX(0)),
             LDUR(RegW(1), RegX(0), Some(Imm(-4)), Some(OfsMode.SignedOffset)),
-        ADRP(RegX(0), printsFmtLabel)))
-    //    ++ endForPrint)
+            ADR(RegX(0), printsFmtLabel))
+        ++ endForPrint("printf"))
     
     // _printc
     val printc = Label("_printc")
     val printcFmtLabel = Label(".L._printc_fmt")
-    val funcPrintc: List[AsmInstr] = 
+    val funcPrintc: List[AsmInstr] =
         (generateWordsHelper(List((printcFmtLabel, "%c"))) ++
         List(
             LabelDef(printc),
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
             MOV(RegX(1), RegX(0)),
-            ADR(RegX(0), printcFmtLabel)) ++
-        endForPrint)
+            ADR(RegX(0), printcFmtLabel))
+        ++ endForPrint("printf"))
 
     // _printb
     val printb = Label("_printb")
@@ -88,7 +98,7 @@ object IOHelper{
             // Load format string "%.*s" into x0
             ADR(RegX(0), printbFmtLabel),
         ) ++
-        endForPrint)
+        endForPrint("printf"))
 
     // _printi
     val printi = Label("_printi")
@@ -101,28 +111,29 @@ object IOHelper{
             MOV(RegX(1), RegX(0)),
             ADR(RegX(0), printiFmtLabel)
         ) ++ 
-        endForPrint)
+        endForPrint("printf"))
 
-    val pushlrForPrint: List[AsmInstr] = List()
-
-    val endForPrint: List[AsmInstr] = List(
-        BL(Label("printf")),
-        MOV(RegX(0), Imm(0)),
-        BL(Label("fflush")),
-        LDP(LR, XZR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
-        RET()
-    )
-
-    def generateWordsHelper(words: List[(Label, String)]): List[AsmInstr] = {
-        val flattenedWords = words.flatMap { case (label, str) =>
+    def generateWordsHelper(words: List[(Label, String)]): List[AsmInstr] =
+        words.flatMap { case (label, str) =>
             List(
-            DataWord(str.length),   // .word <length>
-            LabelDef(label),        // .L.<label>:
-            Asciz(str),             // .asciz "<string>"
+                DataWord(str.length),   // .word <length>
+                LabelDef(label),        // .L.<label>:
+                Asciz(str)              // .asciz "<string>"
             )
-        }
-        flattenedWords ++ List(Align(4)) 
-        }
+        } ++ List(Align(4))
+
+    val println = Label("_println")
+    val printlnFmtLabel = Label(".L._println_fmt")
+    def genPrintlnConst(): (Label, List[AsmInstr]) = {
+        val printlnFunc = generateWordsHelper(List((printlnFmtLabel, ""))) ++
+        List(LabelDef(println)) ++
+        pushlrForPrint ++
+        List(
+            ADR(RegX(0), printlnFmtLabel)
+        ) ++
+        endForPrint("puts")
+        (println, printlnFunc)
+    }
 
 }
     
