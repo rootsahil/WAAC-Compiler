@@ -51,7 +51,7 @@ def main(args: Array[String]): Unit = {
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 
-            asmCode = data + ".align 4\n.text\n.global main\nmain:\n" + asmCode 
+            asmCode = data + ".align 4\n.text\n.global main\nmain:\n" + asmCode + "\n"
 
             println(s"\nAssembly:\n$asmCode")
 
