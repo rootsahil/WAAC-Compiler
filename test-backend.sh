@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # Directories
-valid_dir="src/test/wacc-examples/valid/$1"
+valid_dir="src/test/wacc-examples/valid/basic/$1"
 output_dir=""
 
 # Ensure output directory exists
-mkdir -p "$output_dir"
+# mkdir -p "$output_dir"
 
 # Check if the valid directory exists
 if [ ! -d "$valid_dir" ]; then
