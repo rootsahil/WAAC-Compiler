@@ -1,10 +1,8 @@
 begin
-int a = 3;
-read a;
-print "You input: ";
-println a;
-char b = 'g';
-read b;
-print "You input: ";
-println b
+  int i = 1 ;
+  println "Can you count to 10?" ;
+  while i <= 10 do
+    println i ;
+    i = i + 1
+  done
 end
