@@ -150,5 +150,55 @@ object IOHelper{
         (println, printlnFunc)
     }
 
+    def genReadInstr(op: Operand, table: TempVarTable): (List[AsmInstr], Label, List[AsmInstr]) = op match {
+        case t@IRTemp(id) =>
+            val loadAtom = loadOperand(t, RegW(0), table)
+            val typ = table.lookupType(id)
+            typ match {
+                case Some(KnownType.Int) =>
+                    val res = loadAtom ++ List(BL(readi))
+                    (res, readi, funcReadi)
+                case Some(KnownType.Char) =>
+                    val res = loadAtom ++ List(BL(readc))
+                    (res, readc, funcReadc)
+            }
+        case _ =>
+        throw new RuntimeException(s"IRRead expects an atomic operand, got: $op")
+    }
+
+    val pushlrForRead: List[AsmInstr] = List(STP(RegX(0), LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
+
+    val endForRead: List[AsmInstr] = List(
+        BL(Label("scanf")),
+        LDP(RegX(0), LR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
+        RET()
+    )
+
+    // _readi
+    val readi = Label("_readi")
+    val readiFmtLabel = Label(".L._readi_fmt")
+    val funcReadi: List[AsmInstr] = 
+        (generateWordsHelper(List((readiFmtLabel, "%d"))) ++
+        List(LabelDef(readi)) ++
+        pushlrForRead ++
+        List(
+            MOV(RegX(1), SP),
+            ADR(RegX(0), readiFmtLabel)
+        ) ++ 
+        endForRead)
+
+    // _readc
+    val readc = Label("_readc")
+    val readcFmtLabel = Label(".L._readc_fmt")
+    val funcReadc: List[AsmInstr] = 
+        (generateWordsHelper(List((readcFmtLabel, " %c"))) ++
+        List(LabelDef(readc)) ++
+        pushlrForRead ++
+        List(
+            MOV(RegX(1), SP),
+            ADR(RegX(0), readcFmtLabel)
+        ) ++ 
+        endForRead)
+
 }
     

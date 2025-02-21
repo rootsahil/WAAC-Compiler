@@ -1,7 +1,10 @@
 begin
 int a = 3;
-a = 4;
-a = 5;
-a = 6;
-println a
+read a;
+print "You input: ";
+println a;
+char b = 'g';
+read b;
+print "You input: ";
+println b
 end

@@ -3,6 +3,7 @@ package wacc
 import SpecialReg.*
 import scala.collection.mutable
 import IOHelper._
+import wacc.IOHelper.genReadInstr
 
 // Save FP and LR, adjust SP, then Set up new FP
 val commonPrologue: List[AsmInstr] = List(
@@ -30,7 +31,6 @@ object AsmGenerator {
             val (instr, label, func) = genPrintInstr(operand, table)
             funcMap.addFunction(label, func)
             instr
-
           // needs to add the newline 
           case IRPrintln(operand) => 
             val (instr, label, func) = genPrintInstr(operand, table)
@@ -38,6 +38,10 @@ object AsmGenerator {
             val (printlnLabel, printlnFunc) = genPrintlnConst()
             funcMap.addFunction(printlnLabel, printlnFunc)
             instr ++ List(BL(printlnLabel))
+          case IRRead(operand@IRTemp(x)) =>
+            val (instr, label, func) = genReadInstr(operand, table)
+            funcMap.addFunction(label, func)
+            instr ++ List(STR(RegW(0), StackAddr(table.getOffsetFromTemp(operand))))
           case _ => List() // works for skip 
       }
       val finalInstr = commonPrologue ++ translatedInstr ++ commonEpilogue
