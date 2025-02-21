@@ -154,7 +154,6 @@ object ASTToIRGenerator {
     case WhileStmt(cond, body) =>
       val labelCond = genLabel("while_cond")
       val labelBody = genLabel("while_body")
-    //   val labelEnd  = IRLabel(genLabelName("while_end"))
 
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
       val jumpTrue = IRJumpTrue(condOp, labelBody)

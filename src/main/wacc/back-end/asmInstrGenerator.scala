@@ -3,14 +3,7 @@ package wacc
 import SpecialReg.*
 import scala.collection.mutable
 import IOHelper._
-
-// val pre: List[AsmInstr] = List(
-//   DotData,  
-//   DotAlignFour,
-//   DotText,
-//   DotGlobalMain,
-//   Main                                     
-// )
+import LabelGenerator._
 
 // Save FP and LR, adjust SP, then Set up new FP
 val commonPrologue: List[AsmInstr] = List(
@@ -42,19 +35,34 @@ object AsmGenerator {
             case _ =>
                   throw new RuntimeException(s"Unsupported assignment expression: $expr")
           }
+        // IfStmts convention: load the condition to RegX(9) and jump 
+        case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
+          val tempReg = RegX(9)
+          val loadInstr = loadOperand(cond, tempReg, table)
+          val cmpJump = List(BEQ(convertLabel(thenLabel)))
+          loadInstr ++ cmpJump 
+        
+        case IRJump(label: IRLabel) =>
+          List(B(convertLabel(label)))
+        
+        case IRLabelDef(label: IRLabel) =>
+          List(LabelDef(convertLabel(label)))
+
+        // print and println
         case IRPrint(operand) =>
           val (instr, label, func) = genPrintInstr(operand, table)
           funcMap.addFunction(label, func)
           instr
-
-        // needs to add the newline 
+ 
         case IRPrintln(operand) => 
           val (instr, label, func) = genPrintInstr(operand, table)
           funcMap.addFunction(label, func)
           val (printlnLabel, printlnFunc) = genPrintlnConst()
           funcMap.addFunction(printlnLabel, printlnFunc)
           instr ++ List(BL(printlnLabel))
-        case _ => List() // works for skip 
+
+        // skip
+        case _ => List()  
       }
       val finalInstr = commonPrologue ++ translatedInstr ++ commonEpilogue
       (finalInstr, funcMap)

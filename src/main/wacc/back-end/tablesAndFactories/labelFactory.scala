@@ -13,4 +13,5 @@ package wacc
     labelCounter += 1
     Label(labelName)
   }
+  def convertLabel(irLabel: IRLabel): Label = Label(irLabel.label)
  }
