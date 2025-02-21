@@ -4,6 +4,7 @@ object ASTToIRGenerator {
 
   import IRHelpers._
   import stringTable._
+  import LabelGenerator._
 
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
