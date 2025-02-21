@@ -1,7 +1,8 @@
 begin
-int a = 3;
-a = 4;
-a = 5;
-a = 6;
-println a
+  int i = 1 ;
+  println "Can you count to 10?" ;
+  while i <= 10 do
+    println i ;
+    i = i + 1
+  done
 end

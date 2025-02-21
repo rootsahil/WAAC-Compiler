@@ -4,6 +4,7 @@ object ASTToIRGenerator {
 
   import IRHelpers._
   import stringTable._
+  import LabelGenerator._
 
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
@@ -153,7 +154,6 @@ object ASTToIRGenerator {
     case WhileStmt(cond, body) =>
       val labelCond = genLabel("while_cond")
       val labelBody = genLabel("while_body")
-    //   val labelEnd  = IRLabel(genLabelName("while_end"))
 
       val (condInstrs, condOp, tabC) = generateIRExpr(cond, tempTable)
       val jumpTrue = IRJumpTrue(condOp, labelBody)
@@ -161,7 +161,7 @@ object ASTToIRGenerator {
       val (bodyIR, tabB) = generateIRStmt(body, tabC)
       val jumpCond = IRJump(labelCond)
 
-      val res = List(IRLabelDef(labelBody)) ++
+      val res = List(jumpCond, IRLabelDef(labelBody)) ++
                 bodyIR ++
                 List(IRLabelDef(labelCond)) ++
                 condInstrs ++

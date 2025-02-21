@@ -3,6 +3,7 @@ package wacc
 import SpecialReg.*
 import scala.collection.mutable
 import IOHelper._
+import LabelGenerator._
 
 // Save FP and LR, adjust SP, then Set up new FP
 val commonPrologue: List[AsmInstr] = List(
@@ -22,23 +23,36 @@ object AsmGenerator {
     def asmInstrGenerator(ir: List[IRInstr], table: TempVarTable): (List[AsmInstr], FunctionMap) = {
       val funcMap = new FunctionMap()
       val translatedInstr = ir.flatMap {
-          case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
-          // case IRReturn(value) => asmExprGenerator(value) ++ List(MOV(RegW(0), opToAsmOp(value)))
-          case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table)
-          case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table)
-          case IRPrint(operand) =>
-            val (instr, label, func) = genPrintInstr(operand, table)
-            funcMap.addFunction(label, func)
-            instr
+        case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
+        // case IRReturn(value) => asmExprGenerator(value) ++ List(MOV(RegW(0), opToAsmOp(value)))
+        case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table)
+        case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table)
+        case IRPrint(operand) =>
+          val (instr, label, func) = genPrintInstr(operand, table)
+          funcMap.addFunction(label, func)
+          instr
 
-          // needs to add the newline 
-          case IRPrintln(operand) => 
-            val (instr, label, func) = genPrintInstr(operand, table)
-            funcMap.addFunction(label, func)
-            val (printlnLabel, printlnFunc) = genPrintlnConst()
-            funcMap.addFunction(printlnLabel, printlnFunc)
-            instr ++ List(BL(printlnLabel))
-          case _ => List() // works for skip 
+        // needs to add the newline 
+        case IRPrintln(operand) => 
+          val (instr, label, func) = genPrintInstr(operand, table)
+          funcMap.addFunction(label, func)
+          val (printlnLabel, printlnFunc) = genPrintlnConst()
+          funcMap.addFunction(printlnLabel, printlnFunc)
+          instr ++ List(BL(printlnLabel))
+
+        // IfStmts convention: load the condition to RegX(9) and jump 
+        case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
+          val tempReg = RegX(9)
+          val loadInstr = loadOperand(cond, tempReg, table)
+          val cmpJump = List(CMP(tempReg, Imm(1)), BEQ(convertLabel(thenLabel)))
+          loadInstr ++ cmpJump 
+        
+        case IRJump(label: IRLabel) =>
+          List(B(convertLabel(label)))
+        
+        case IRLabelDef(label: IRLabel) =>
+          List(LabelDef(convertLabel(label)))
+        case _ => List() // works for skip 
       }
       val finalInstr = commonPrologue ++ translatedInstr ++ commonEpilogue
       (finalInstr, funcMap)
