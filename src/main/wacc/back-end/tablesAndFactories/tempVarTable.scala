@@ -51,4 +51,8 @@ class TempVarTable {
   def getOffsetFromTemp(temp: IRTemp): Int = {
     getOffset(temp.id)
   }
+  def getStackSize(): Int = {
+    if (offset % 16  == 0) offset
+    else (offset - 8)
+  }
 }

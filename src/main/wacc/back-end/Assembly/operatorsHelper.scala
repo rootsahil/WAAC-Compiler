@@ -1,4 +1,5 @@
 package wacc 
+import AsmHelper._
 import LabelGenerator._
     // convention: load left expression to RegX(9), right to RegX(10), result to RegX(11) 
     // and then store to the dest TempVar

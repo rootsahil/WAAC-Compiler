@@ -16,7 +16,7 @@ def operandToString(op: AsmOperand): String = op match {
 
   // Immediate values
   case Imm(value) => s"#$value"
-  case StackAddr(ofs) => s"#${-ofs}"
+  case StackAddr(ofs) => s"#${ofs}"
 
   // Labels (used in branch instructions)
   case Label(name) => name

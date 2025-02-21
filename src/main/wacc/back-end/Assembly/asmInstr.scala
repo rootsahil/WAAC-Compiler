@@ -19,8 +19,8 @@ case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1
 case class MSUB(dest: Reg, src1: Reg, src2: Reg, src3: Reg) extends AsmInstr // dest = src3 - (src1 * src2)
 
 // Binary Arithmetic Instructions
-case class ADD(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 + src2
-case class SUB(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 - src2
+case class ADD(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 + src2
+case class SUB(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 - src2
 
 // Logical Operations
 case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2

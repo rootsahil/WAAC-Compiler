@@ -1,5 +1,6 @@
 package wacc
 import SpecialReg.*
+import AsmHelper._
 
 object IOHelper{
 

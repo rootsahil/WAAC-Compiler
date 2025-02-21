@@ -12,6 +12,10 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case STP(reg1, reg2, base, offset, mode) =>
     s"stp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
 
+  case SUB(dst, src1, src2) => 
+    s"sub ${operandToString(dst)},  ${operandToString(src1)}, ${operandToString(src2)}"
+  case ADD(dst, src1, src2) => 
+    s"add ${operandToString(dst)},  ${operandToString(src1)}, ${operandToString(src2)}"
   case ADDS(dst, src, imm) => 
     s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
   case SUBS(dst, src, imm) => 
@@ -26,10 +30,10 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"negs ${operandToString(dest)}, ${operandToString(src)}"
 
   case LDR(dest, addr) => 
-    s"ldr ${operandToString(dest)}, [sp, ${operandToString(addr)}]"
+    s"ldr ${operandToString(dest)}, [fp, ${operandToString(addr)}]"
 
   case STR(src, addr) => 
-    s"str ${operandToString(src)}, [sp, ${operandToString(addr)}]"
+    s"str ${operandToString(src)}, [fp, ${operandToString(addr)}]"
 
   case CMP(src1, src2) =>
     s"cmp ${operandToString(src1)}, ${operandToString(src2)}"
