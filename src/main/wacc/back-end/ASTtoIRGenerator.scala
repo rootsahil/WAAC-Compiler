@@ -67,8 +67,8 @@ object ASTToIRGenerator {
 
         case LvalueIdent(idExpr) =>
           // LvalueIdent(Ident(QualName(...))) => fetch the IRTemp
-          val (idInstrs, idOp, tabL) = generateIRLvalue(lhs, tabR)
-          val assign = IRAssignment(idOp, rhsOp)
+          val (idInstrs, irt@IRTemp(_), tabL) = generateIRLvalue(lhs, tabR)
+          val assign = IRAssignment(irt, rhsOp)
           (rhsInstrs ++ idInstrs :+ assign, tabL)
 
         case LvalueArrayElem(ArrayElem(base, indices)) =>
@@ -189,7 +189,7 @@ object ASTToIRGenerator {
             val (i, op, t) = generateIRExpr(e, accT)
             (accI ++ i, accOps :+ op, t)
         }
-      val freshArr = updatedTable.addAnonymousTemp()
+      val freshArr = updatedTable.addAnonymousTemp(?)
       val allocInstr = IRArrayAlloc(freshArr, IRInt(exprs.size))
       val storeInstrs = elemOperands.zipWithIndex.map { case (op, i) =>
         IRArrayStore(freshArr, IRInt(i), op)
@@ -200,7 +200,7 @@ object ASTToIRGenerator {
       // allocate pair and store ex1->fst, ex2->snd
       val (instrs1, op1, tab1) = generateIRExpr(ex1, tempTable)
       val (instrs2, op2, tab2) = generateIRExpr(ex2, tab1)
-      val freshPair = tab2.addAnonymousTemp()
+      val freshPair = tab2.addAnonymousTemp(?)
       val newPairInstr = IRNewPair(freshPair, op1, op2)
       (instrs1 ++ instrs2 :+ newPairInstr, freshPair, tab2)
 
@@ -280,7 +280,7 @@ object ASTToIRGenerator {
   ): (List[IRInstr], IRAtom, TempVarTable) = {
     val (arrInstrs, arrOp, tab1) = generateIRExpr(baseExpr, table)
     val (idxInstrs, idxOp, tab2) = generateIRExpr(indices.head, tab1)
-    val fresh = tab2.addAnonymousTemp()
+    val fresh = tab2.addAnonymousTemp(?)
     val load  = IRArrayLoad(fresh, arrOp, idxOp)
     (arrInstrs ++ idxInstrs :+ load, fresh, tab2)
   }
@@ -305,14 +305,14 @@ object ASTToIRGenerator {
     // fst p
     case Fst(lv) =>
       val (lvInstrs, lvOp, tabL) = generateIRLvalue(lv, tempTable)
-      val fresh = tabL.addAnonymousTemp()
+      val fresh = tabL.addAnonymousTemp(?)
       val loadInstr = IRLoadFst(fresh, lvOp)
       (lvInstrs :+ loadInstr, fresh, tabL)
 
     // snd p
     case Snd(lv) =>
       val (lvInstrs, lvOp, tabL) = generateIRLvalue(lv, tempTable)
-      val fresh = tabL.addAnonymousTemp()
+      val fresh = tabL.addAnonymousTemp(?)
       val loadInstr = IRLoadSnd(fresh, lvOp)
       (lvInstrs :+ loadInstr, fresh, tabL)
   }
@@ -335,7 +335,7 @@ object ASTToIRGenerator {
       table: TempVarTable
   ): (List[IRInstr], IRAtom, TempVarTable) = {
     val (instrsE, atomE, tableE) = generateIRExpr(e, table)
-    val newTemp = tableE.addAnonymousTemp()
+    val newTemp = tableE.addAnonymousTemp(getSemTypeFromOp(op))
     val newExpr = IRUnOp(op, atomE)
     val newInstr = IRAssign(newTemp, newExpr)
     (instrsE:+ newInstr, newTemp, tableE)
@@ -349,9 +349,16 @@ object ASTToIRGenerator {
   ): (List[IRInstr], IRAtom, TempVarTable) = {
     val (instrsL, atomL, tableL) = generateIRExpr(left, table)
     val (instrsR, atomR, tableR) = generateIRExpr(right, tableL)
-    val newTemp = tableR.addAnonymousTemp()
+    val newTemp = tableR.addAnonymousTemp(getSemTypeFromOp(op))
     val newExpr = IRBinOp(op, atomL, atomR)
     val newInstr = IRAssign(newTemp, newExpr)
     (instrsL ++ instrsR :+ newInstr, newTemp, tableR)
+  }
+
+  private def getSemTypeFromOp(op: IROp) = op match {
+    case IROp.Add | IROp.Sub | IROp.Mul | IROp.Div | IROp.Mod | IROp.Len | IROp.Ord | IROp.Neg => KnownType.Int
+    case IROp.Not | IROp.And | IROp.Or | IROp.Eq | IROp.Neq | IROp.Lt | IROp.Lte | IROp.Gt | IROp.Gte => KnownType.Bool
+    case IROp.Chr => KnownType.Char
+    case _ => ?
   }
 }

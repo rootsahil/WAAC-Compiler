@@ -1,8 +1,7 @@
 begin
-int x = 5+6+7;
-int y = --x;
-print "hello world!";
-println"whattttt";
-string f = "hy";
-exit y
+int a = 3;
+a = 4;
+a = 5;
+a = 6;
+println a
 end
