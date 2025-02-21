@@ -39,7 +39,7 @@ object AsmGenerator {
         case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
           val tempReg = RegX(9)
           val loadInstr = loadOperand(cond, tempReg, table)
-          val cmpJump = List(BEQ(convertLabel(thenLabel)))
+          val cmpJump = List(CMP(tempReg, Imm(1)), BEQ(convertLabel(thenLabel)))
           loadInstr ++ cmpJump 
         
         case IRJump(label: IRLabel) =>

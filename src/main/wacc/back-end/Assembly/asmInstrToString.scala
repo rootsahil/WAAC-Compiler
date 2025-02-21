@@ -5,6 +5,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case BL(label) => s"bl ${operandToString(label)}"
   case BEQ(label) => s"b.eq ${operandToString(label)}"
   case BNE(label) => s"b.ne ${operandToString(label)}"
+  case B(label)   => s"b ${operandToString(label)}"
   case LabelDef(label) => s"${{operandToString(label)}}:"
   case RET() => "ret"
   // STP (Store Pair)

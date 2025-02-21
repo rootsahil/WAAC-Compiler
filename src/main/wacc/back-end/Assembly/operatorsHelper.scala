@@ -56,7 +56,7 @@ import LabelGenerator._
       )
 
       if (isAndorOr(op)) then
-        leftInstrs ++ rightInstrs ++ opInstr ++ andOrStore
+        leftInstrs ++ opInstr ++ rightInstrs ++ andOrStore
       else
         leftInstrs ++ rightInstrs ++ opInstr ++ storeInstr
   }
