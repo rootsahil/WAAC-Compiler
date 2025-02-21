@@ -22,6 +22,10 @@ case object ERROR_OVERFLOW extends AsmOperand {
   val label: Label = Label("_errorOverflow")
 }
 
+enum CF extends AsmOperand {
+  case EQ, NE, GT, LT, GE, LE
+}
+
 case class StackAddr(ofs: Int) extends AsmOperand
 case class Imm(value: BigInt) extends AsmOperand
 

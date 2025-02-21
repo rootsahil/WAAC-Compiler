@@ -23,8 +23,23 @@ object IOHelper{
             val loadAtom = loadOperand(b, RegW(0), table)
             val res = loadAtom ++ List(BL(printb))
             (res, printb, funcPrintb)
-        // case t@IRTemp(_) =>
-            // need the type for the temp 
+        case t@IRTemp(id) =>
+            val loadAtom = loadOperand(t, RegW(0), table)
+            val typ = table.lookupType(id)
+            typ match {
+                case Some(KnownType.Int) =>
+                    val res = loadAtom ++ List(BL(printi))
+                    (res, printi, funcPrinti)
+                case Some(KnownType.Bool) =>
+                    val res = loadAtom ++ List(BL(printb))
+                    (res, printb, funcPrintb)
+                case Some(KnownType.Char) =>
+                    val res = loadAtom ++ List(BL(printc))
+                    (res, printc, funcPrintc)
+                case Some(KnownType.String) =>
+                    val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
+                    (res, prints, funcPrints)
+            }
         case _ =>
         throw new RuntimeException(s"IRPrint expects an atomic operand, got: $op")
     }

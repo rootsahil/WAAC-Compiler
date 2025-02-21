@@ -12,22 +12,25 @@ case class BL(label: Label) extends AsmInstr
 
 // add
 case class ADDS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
-
 // sub
 case class SUBS(dst: AsmOperand, src: AsmOperand, imm: AsmOperand) extends AsmInstr
+case class SMULL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
+case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1 / src2
+case class MSUB(dest: Reg, src1: Reg, src2: Reg, src3: Reg) extends AsmInstr // dest = src3 - (src1 * src2)
 
 // Binary Arithmetic Instructions
 case class ADD(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 + src2
 case class SUB(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 - src2
-case class SMULL(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 * src2
-case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1 / src2
 
 // Logical Operations
 case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
 case class ORR(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 | src2
 
+case class NEGS(dest: Reg, src: Reg) extends AsmInstr
+
 // Comparison and Branching
-case class CMP(src1: Reg, src2: AsmOperand) extends AsmInstr  // CMP Xn, Xm
+case class CMP(src1: AsmOperand, src2: AsmOperand) extends AsmInstr  // CMP Xn, Xm
+case class CSET(dest: Reg, src2: CF) extends AsmInstr  // CSET Xn, cf
 case class B(label: Label) extends AsmInstr  // B label (Unconditional Branch)
 case class BEQ(label: Label) extends AsmInstr  // BEQ label (Branch if Equal)
 case class BNE(label: Label) extends AsmInstr  // BNE label (Branch if Not Equal)

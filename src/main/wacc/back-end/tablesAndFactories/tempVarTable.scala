@@ -2,7 +2,7 @@ package wacc
 
 import scala.collection.mutable
 
-case class TempInfo(temp: Option[QualifiedName], offset: Int)
+case class TempInfo(temp: Option[QualifiedName], offset: Int, typ: SemType)
 
 object TempVarGenerator {
   private var tempCounter: Int = 0
@@ -20,23 +20,27 @@ class TempVarTable {
   def addTemp(varName: QualifiedName): IRTemp = {
     val tempVar = TempVarGenerator.newTemp()
     offset -= 8 
-    val tempInfo = TempInfo(Some(varName), offset)
+    val tempInfo = TempInfo(Some(varName), offset, SymbolTable.lookUpVar(varName).get)
     table(tempVar) = tempInfo
     IRTemp(tempVar)
   }
 
-  def addAnonymousTemp(): IRTemp = {
+  def addAnonymousTemp(typ: SemType): IRTemp = {
     val tempVar = TempVarGenerator.newTemp()
     offset -= 8
-    val info = TempInfo(None, offset)
+    val info = TempInfo(None, offset, typ)
     table(tempVar) = info
     IRTemp(tempVar)
   }
 
   def lookupQualifiedName(varName: QualifiedName): Option[IRTemp] = {
     table.collectFirst {
-      case (tempId, TempInfo(Some(name), _)) if name == varName => IRTemp(tempId)
+      case (tempId, TempInfo(Some(name), _, _)) if name == varName => IRTemp(tempId)
     }
+  }
+
+  def lookupType(tempId: Int): Option[SemType] = {
+    table.get(tempId).map(_.typ)
   }
 
   def getOffset(tempId: Int): Int = {

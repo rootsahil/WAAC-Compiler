@@ -1,4 +1,7 @@
 begin
-print "hello world!";
-println"whattttt"
+int a = 3;
+a = 4;
+a = 5;
+a = 6;
+println a
 end
