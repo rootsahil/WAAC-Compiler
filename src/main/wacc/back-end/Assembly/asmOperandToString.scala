@@ -16,7 +16,10 @@ def operandToString(op: AsmOperand): String = op match {
 
   // Immediate values
   case Imm(value) => s"#$value"
+
+  // addresses 
   case StackAddr(ofs) => s"#${ofs}"
+  case MemoryAddr(reg) => s"[${operandToString(reg)}]"
 
   // Labels (used in branch instructions)
   case Label(name) => name

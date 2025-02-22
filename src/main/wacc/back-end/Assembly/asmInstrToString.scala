@@ -5,6 +5,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case BL(label) => s"bl ${operandToString(label)}"
   case BEQ(label) => s"b.eq ${operandToString(label)}"
   case BNE(label) => s"b.ne ${operandToString(label)}"
+  case BLT(label) s"b.lt ${operandToString(label)}"
   case B(label)   => s"b ${operandToString(label)}"
   case LabelDef(label) => s"${{operandToString(label)}}:"
   case RET() => "ret"
@@ -29,16 +30,28 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case NEGS(dest, src) => 
     s"negs ${operandToString(dest)}, ${operandToString(src)}"
 
+  case LSL(dest, src, scale) => 
+    s"lsl ${operandToString(dest)}, ${operandToString(src)}, ${operandToString(scale)}"
+
+  // loading and storing 
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [fp, ${operandToString(addr)}]"
 
-  case STR(src, addr) => 
-    s"str ${operandToString(src)}, [fp, ${operandToString(addr)}]"
+  case STR(src, ofs) => 
+    s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
+  case STR_MEM_ADDR(src, addr) => 
+    s"str ${operandToString(src)}, [${operandToString(addr)}]"
+  
+  case STUR(src, target, ofs) =>
+    s"stur ${operandToString(src)}, [${operandToString(target)}, ${operandToString(ofs)}]"
 
   case CMP(src1, src2) =>
     s"cmp ${operandToString(src1)}, ${operandToString(src2)}"
   case CSET(dest, src2) =>
     s"cset ${operandToString(dest)}, ${operandToString(src2)}"
+
+  case CSEL(r1, r2, r3, cf) =>
+    s"csel ${operandToString(r1)}, ${operandToString(r2)}, ${operandToString(r3)}, ${operandToString(cf)}"
   case LDP(reg1, reg2, base, offset, mode) =>
     s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
   

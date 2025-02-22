@@ -5,6 +5,7 @@ import scala.collection.mutable
 import IOHelper._
 import LabelGenerator._
 import AsmHelper._
+import ArraysHelper._
 
 object AsmGenerator {
 
@@ -49,6 +50,29 @@ object AsmGenerator {
         
         case IRLabelDef(label: IRLabel) =>
           List(LabelDef(convertLabel(label)))
+
+        // Arrays
+        case IRArrayAlloc(dest: IRTemp, size: Int) =>
+          val (allocateInstr, funcs) = mallocAndStoreLength(size)
+          funcMap.addFunctions(funcs) 
+          val tempReg = RegX(9) // addr stored in RegX(9)
+          val storeToTemp = storeTemp(dest, tempReg, table)
+          allocateInstr ++ storeToTemp
+        
+        // convention: array ptr passed in X7, index in X17, 
+        // value to store in X8
+        case IRArrayStore(arr: IRTemp, index: Int, srcVal: Operand) =>
+          val arrayReg = RegX(7)
+          val indexReg = RegW(17)
+          val valueReg = RegX(8)
+          val loadArrayAddr = loadTemp(arr, tempReg, table)
+          val loadIndex = List(MOV(indexReg, Imm(index)))
+          val loadValue = loadOperand(srcVal, valueReg, table)
+          (branchInstr, funcs) = getFuncsForArrayStore()
+          funcMap.addFunctions(funcs)
+          loadArrayAddr ++ loadIndex ++ loadValue ++ branchInstr
+          
+
         case _ => List() // works for skip 
       }
       val finalInstr = prologue ++ setUpStack ++ translatedInstr ++ restoreStackInstr ++ epilogue

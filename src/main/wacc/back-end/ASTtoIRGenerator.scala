@@ -190,9 +190,9 @@ object ASTToIRGenerator {
             (accI ++ i, accOps :+ op, t)
         }
       val freshArr = updatedTable.addAnonymousTemp(?)
-      val allocInstr = IRArrayAlloc(freshArr, IRInt(exprs.size))
+      val allocInstr = IRArrayAlloc(freshArr, exprs.size)
       val storeInstrs = elemOperands.zipWithIndex.map { case (op, i) =>
-        IRArrayStore(freshArr, IRInt(i), op)
+        IRArrayStore(freshArr, i, op)
       }
       (elemInstrs ++ (allocInstr +: storeInstrs), freshArr, updatedTable)
 

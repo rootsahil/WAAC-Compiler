@@ -10,6 +10,13 @@ class FunctionMap() {
     }
   }
 
+  def addFunctions(funcs: List[(Label, List[AsmInstr])]): Unit = {
+    for ((label, instrs) <- funcs) {
+      addFunction(label, instrs)  
+    }
+  }
+
+
   def getFunction(label: Label): Option[List[AsmInstr]] = functions.get(label)
 
   def getAllFunctions(): List[AsmInstr] = functions.values.flatten.toList
