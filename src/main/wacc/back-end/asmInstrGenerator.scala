@@ -68,7 +68,7 @@ object AsmGenerator {
           val loadArrayAddr = loadTemp(arr, tempReg, table)
           val loadIndex = List(MOV(indexReg, Imm(index)))
           val loadValue = loadOperand(srcVal, valueReg, table)
-          (branchInstr, funcs) = getFuncsForArrayStore()
+          val (branchInstr, funcs) = getFuncsForArrayStore()
           funcMap.addFunctions(funcs)
           loadArrayAddr ++ loadIndex ++ loadValue ++ branchInstr
           

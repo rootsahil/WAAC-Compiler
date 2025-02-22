@@ -1,5 +1,7 @@
 package wacc
 
+import SpecialReg.* 
+
 val BYTES_PER_ARRAY_ELEMENT = 4
 val LOWER_BOUND_FOR_ARRAY_INDEX = 0 
 object ArraysHelper {
@@ -7,7 +9,7 @@ object ArraysHelper {
     val mallocLabel = Label("_malloc")
     val arrayStoreLabel = Label("_arrayStore")
     // convention: the address of the array in memory is stored in RegX(9)
-    def mallocAndStoreLength(size: Int): (List[AsmInstr], List[(Label, List[AsmInstr])]) {
+    def mallocAndStoreLength(size: Int): (List[AsmInstr], List[(Label, List[AsmInstr])]) = {
         val totalSizeByte = (size + 1) * BYTES_PER_ARRAY_ELEMENT // one extra byte for storing length
         val mallocReturnedReg = RegX(0)
         val tempReg1 = RegX(9)
@@ -18,7 +20,7 @@ object ArraysHelper {
             BL(mallocLabel),
             MOV(tempReg1, mallocReturnedReg),
             ADD(tempReg1, tempReg1, Imm(BYTES_PER_ARRAY_ELEMENT)),
-            MOV(tempReg2, Imm(length)),
+            MOV(tempReg2, Imm(size)),
             STUR(tempReg2, tempReg1, Imm(-BYTES_PER_ARRAY_ELEMENT))
         )
         val funcList = List((mallocLabel, mallocInstr()))

@@ -40,9 +40,9 @@ case class IRStoreFst(pairOp: Operand, value: Operand) extends IRInstr
 case class IRStoreSnd(pairOp: Operand, value: Operand) extends IRInstr
 
 // For array instructions
-case class IRArrayAlloc(dst: IRTemp, size: Int)                       extends IRInstr
-case class IRArrayStore(arr: IRTemp, index: Int, srcVal: Operand)     extends IRInstr
-case class IRArrayLoad(dst: Operand, arr: Operand, index: Int)         extends IRInstr
+case class IRArrayAlloc(dst: IRAtom, size: Int)                       extends IRInstr
+case class IRArrayStore(arr: IRAtom, index: IRAtom, srcVal: Operand)     extends IRInstr
+case class IRArrayLoad(dst: Operand, arr: Operand, index: IRAtom)         extends IRInstr
 
 // Labels and jumps
 case class IRLabelDef(label: IRLabel)      extends IRInstr

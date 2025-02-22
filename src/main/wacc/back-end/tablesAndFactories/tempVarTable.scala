@@ -18,11 +18,15 @@ class TempVarTable {
   private var offset = -8
 
   def addTemp(varName: QualifiedName): IRTemp = {
-    val tempVar = TempVarGenerator.newTemp()
-    offset -= 8 
-    val tempInfo = TempInfo(Some(varName), offset, SymbolTable.lookUpVar(varName).get)
-    table(tempVar) = tempInfo
-    IRTemp(tempVar)
+    lookupQualifiedName(varName) match {
+      Some(irTemp) => irTemp
+      None => 
+        val tempVar = TempVarGenerator.newTemp()
+        offset -= 8 
+        val tempInfo = TempInfo(Some(varName), offset, SymbolTable.lookUpVar(varName).get)
+        table(tempVar) = tempInfo
+        IRTemp(tempVar)
+    }
   }
 
   def addAnonymousTemp(typ: SemType): IRTemp = {
