@@ -62,8 +62,8 @@ object ArraysHelper {
     def getFuncsForArrayStore(): (List[AsmInstr], List[(Label, List[AsmInstr])]) = {
         val branchInstr = List(BL(arrayStoreLabel))
         val funcList = List((arrayStoreLabel, arrayStore()), 
-                            (outOfBoundsLabel, outOfBoundsInstr))
-        (branchInstr, funclist)
+                            (outOfBoundsLabel, outOfBoundsInstr()))
+        (branchInstr, funcList)
     }
 
 }

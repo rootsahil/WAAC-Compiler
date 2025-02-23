@@ -3,7 +3,7 @@ import SpecialReg.*
 
 object AsmHelper {
   def loadOperand(atom: IRAtom, dst: Reg, table: TempVarTable): List[AsmInstr] = atom match {
-    case IRBool(value) => if(value) List(MOV(dst, Imm(1))) else List(MOV(dst, Imm(0)))
+    case IRBool(value) => if(value) List(MOV(dst, Imm(1))) else List(MOV(dst, Imm(0))) 
     case IRChar(value) => List(MOV(dst, Imm(value.toInt)))
     case IRInt(value) => List(MOV(dst, Imm(value)))
     case IRStringLabel(label) => List(ADRP(dst, Label(label)),
@@ -44,8 +44,9 @@ object AsmHelper {
 
   def storeTemp(tempVar: IRTemp, src: Reg, table: TempVarTable) = {
     val ofs = table.getOffsetFromTemp(tempVar)
-    List(STR(src, StackAddr(ofs)))
+    List(STR(src, Imm(ofs))) 
   }
+
 }
 
 

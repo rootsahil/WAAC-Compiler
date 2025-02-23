@@ -19,13 +19,13 @@ class TempVarTable {
 
   def addTemp(varName: QualifiedName): IRTemp = {
     lookupQualifiedName(varName) match {
-      Some(irTemp) => irTemp
-      None => 
+      case Some(irTemp) => irTemp
+      case None => 
         val tempVar = TempVarGenerator.newTemp()
         offset -= 8 
         val tempInfo = TempInfo(Some(varName), offset, SymbolTable.lookUpVar(varName).get)
         table(tempVar) = tempInfo
-        IRTemp(tempVar)
+        IRTemp(tempVar)      
     }
   }
 

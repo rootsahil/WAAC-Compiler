@@ -11,6 +11,8 @@ case class IRBool(value: Boolean) extends IRAtom
 case class IRChar(value: Char)    extends IRAtom
 // case class IRString(value: String)extends IRExpr
 
+case object IRRegForArrayElem extends IRAtom
+
 case object IRNull extends IRAtom
 
 case class IRVar(qn: QualifiedName) extends Operand

@@ -47,13 +47,13 @@ import LabelGenerator._
       val leftInstrs  = loadOperand(left, leftReg, table)  
       val rightInstrs = loadOperand(right, rightReg, table) 
 
-      val storeInstr = List(STR(destReg, StackAddr(table.getOffsetFromTemp(dest))))
+      val storeInstr = List(STR(destReg, Imm(table.getOffsetFromTemp(dest))))
 
       val andOrStore = List(
         CMP(rightReg, Imm(1)),
         LabelDef(label),
         CSET(destReg, CF.EQ),
-        STR(destReg, StackAddr(table.getOffsetFromTemp(dest)))
+        STR(destReg, Imm(table.getOffsetFromTemp(dest)))
       )
 
       if (isAndorOr(op)) then
@@ -79,7 +79,7 @@ import LabelGenerator._
     }
 
     val expInstrs  = loadOperand(exp, RegX(9), table)  
-    val storeInstr = List(STR(destReg, StackAddr(table.getOffsetFromTemp(dest))))
+    val storeInstr = List(STR(destReg, Imm(table.getOffsetFromTemp(dest))))
 
     expInstrs ++ opInstr ++ storeInstr
   }

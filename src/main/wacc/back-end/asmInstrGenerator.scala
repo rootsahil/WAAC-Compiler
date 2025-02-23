@@ -33,10 +33,11 @@ object AsmGenerator {
           funcMap.addFunction(printlnLabel, printlnFunc)
           instr ++ List(BL(printlnLabel))
         
-        case IRRead(operand@IRTemp(x)) =>
+        case IRRead(operand: IRTemp) =>
           val (instr, label, func) = genReadInstr(operand, table)
           funcMap.addFunction(label, func)
-          instr ++ List(STR(RegW(0), StackAddr(table.getOffsetFromTemp(operand))))
+          instr ++ List(STR(RegW(0), Imm(table.getOffsetFromTemp(operand))))
+
 
         // IfStmts convention: load the condition to RegX(9) and jump 
         case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
@@ -52,25 +53,26 @@ object AsmGenerator {
           List(LabelDef(convertLabel(label)))
 
         // Arrays
-        case IRArrayAlloc(dest: IRTemp, size: Int) =>
-          val (allocateInstr, funcs) = mallocAndStoreLength(size)
-          funcMap.addFunctions(funcs) 
-          val tempReg = RegX(9) // addr stored in RegX(9)
-          val storeToTemp = storeTemp(dest, tempReg, table)
-          allocateInstr ++ storeToTemp
+        // case IRArrayAlloc(dest: IRTemp, size: Int) =>
+        //   val (allocateInstr, funcs) = mallocAndStoreLength(size)
+        //   funcMap.addFunctions(funcs) 
+        //   val tempReg = RegX(9) // addr stored in RegX(9)
+        //   val storeToTemp = storeTemp(dest, tempReg, table)
+        //   allocateInstr ++ storeToTemp
         
         // convention: array ptr passed in X7, index in X17, 
         // value to store in X8
-        case IRArrayStore(arr: IRTemp, index: Int, srcVal: Operand) =>
-          val arrayReg = RegX(7)
-          val indexReg = RegW(17)
-          val valueReg = RegX(8)
-          val loadArrayAddr = loadTemp(arr, tempReg, table)
-          val loadIndex = List(MOV(indexReg, Imm(index)))
-          val loadValue = loadOperand(srcVal, valueReg, table)
-          val (branchInstr, funcs) = getFuncsForArrayStore()
-          funcMap.addFunctions(funcs)
-          loadArrayAddr ++ loadIndex ++ loadValue ++ branchInstr
+        // case IRArrayStore(arr: IRTemp, index: Int, srcVal: IRAtom) =>
+        //   val arrayReg = RegX(7)
+        //   val indexReg = RegW(17)
+        //   val valueReg = RegX(8)
+        //   val tempReg = RegX(9)
+        //   val loadArrayAddr = loadTemp(arr, tempReg, table)
+        //   val loadIndex = List(MOV(indexReg, Imm(index)))
+        //   val loadValue = loadOperand(srcVal, valueReg, table)
+        //   val (branchInstr, funcs) = getFuncsForArrayStore()
+        //   funcMap.addFunctions(funcs)
+        //   loadArrayAddr ++ loadIndex ++ loadValue ++ branchInstr
           
 
         case _ => List() // works for skip 
