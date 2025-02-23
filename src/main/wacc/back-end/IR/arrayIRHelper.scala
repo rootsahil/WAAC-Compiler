@@ -108,13 +108,16 @@ object ArrayIRHelper{
       var tempVarTable = table
 
       // Iterate through indices and generate instructions
-      for (i <- indices) {
-        val (instr, irAtom, updatedTable) = generateIRExpr(i, tempVarTable)
+      for i in 0 to indices.length - 2  {
+        val (instr, irAtom, updatedTable) = generateIRExpr(indices[i], tempVarTable)
         instr.foreach(instrBuffer += _) 
         tempVarTable = updatedTable
         val arrayAccessInstr = IRAccessArray(irAtom)
         instrBuffer += arrayAccessInstr
       }
+
+      val arrayAccessInstr = IRAccessArray(irAtom)
+      instrBuffer += arrayAccessInstr
 
       // Combine all instructions
       (exprInstr ++ List(baseArrayAddr) ++ instrBuffer.toList, tempVarTable) 

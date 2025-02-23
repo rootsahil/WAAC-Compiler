@@ -62,6 +62,7 @@ case class IRStoreArrayPointer(regForArrayElem: IRAtom, tempVar: IRTemp)  extend
 //IRLoadArray: load the irAtom which I think should be an IRTemp which stores the addr of an array,
 // maybe store this addr at the RegX(7)
 case class IRLoadArray(irAtom: IRAtom, table: TempVarTable)               extends IRInstr
+case class IRGetPointerAtIndex(index: IRAtom) extends IRInstr              extends IRInstr
 
 
 // Labels and jumps

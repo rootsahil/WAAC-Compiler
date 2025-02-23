@@ -148,25 +148,28 @@ object AsmGenerator {
 
           val calculateAddressInstr = List (
             LSL(RegX(17), RegX(17), Imm(2)),
-            ADD(RegX(7), RegX(7), RegX(17))
+            ADD(RegX(8), RegX(7), RegX(17))
           )
+          val storingAddr = List(LDUR(RegX(7), RegX(8), None, None))
+          
           val (outOfBounds, funcs) = outOfBoundsInstr()
           val funcUsed = List((outOfBoundsLabel, outOfBounds))
           funcMap.addFunctions(funcs++funcUsed)
-          loadIndexInstr ++ boundsCheckInstr ++ calculateAddressInstr
+          
+          loadIndexInstr ++ boundsCheckInstr ++ calculateAddressInstr ++ storingAddr
 
         
         case IRStoreArrayPointer(regForArrayElem, tempVar) =>
 
-          val addInstrs = loadOperand(regForArrayElem, RegX(7), table)
+          // val addInstrs = loadOperand(regForArrayElem, RegX(7), table)
 
-          val loadPointerInstrs = loadTemp(tempVar, RegX(8), table)
+          val loadPointerInstrs = loadTemp(tempVar, RegX(7), table)
 
           val storeInstr = List(
-            STORE(RegX(8), RegX(7), None, None)
+            STORE(RegX(7), RegX(8), None, None)
           )
 
-          addInstrs ++ loadPointerInstrs ++ storeInstr
+          loadPointerInstrs ++ storeInstr
       
         case _ => List.empty[AsmInstr] // works for skip 
       }
