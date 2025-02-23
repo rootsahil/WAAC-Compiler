@@ -44,8 +44,8 @@ case class CSEL(reg1: Reg, reg2: Reg, reg3: Reg, compare: CF) extends AsmInstr
 
 // Load and Store
 case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
-case class STR(src: Reg, ofs: Imm) extends AsmInstr  // Store to memory (ofs wrt fp)
-case class STR_MEM_ADDR(src: Reg, addr: Reg) extends AsmInstr // Store to memory (addr saved in Reg)
+case class STR(src: Reg, ofs: Imm) extends AsmInstr  // Store to stack (ofs wrt fp)
+case class STORE(dest: Reg, src: Reg, ofs: Option[Imm], ofsMode: Option[OfsMode]) extends AsmInstr // Store to memory (addr saved in Reg)
 case class STUR(src: Reg, target: Reg, offset: Imm) extends AsmInstr
 case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
                offset: Option[Imm] = None, mode: Option[OfsMode]= None) extends AsmInstr // Load Pair
@@ -59,7 +59,8 @@ case class ADR(reg: Reg, label: Label) extends AsmInstr
 
 // branch overflow (b.vs)
 case class BVS(label: Label) extends AsmInstr 
-
+// compare and branch on zero 
+case class CBZ(reg: Reg, label: Label) extends AsmInstr 
 // return 
 case class RET() extends AsmInstr
 

@@ -2,11 +2,14 @@ package wacc
 
 def asmInstrToString(instr: AsmInstr): String = instr match {
   case MOV(dest, src) => s"mov ${operandToString(dest)}, ${operandToString(src)}"
+  // branch
   case BL(label) => s"bl ${operandToString(label)}"
   case BEQ(label) => s"b.eq ${operandToString(label)}"
   case BNE(label) => s"b.ne ${operandToString(label)}"
   case BLT(label) => s"b.lt ${operandToString(label)}"
   case B(label)   => s"b ${operandToString(label)}"
+  case CBZ(reg, label) => s"cbz ${operandToString(reg)}, ${operandToString(label)}"
+
   case LabelDef(label) => s"${{operandToString(label)}}:"
   case RET() => "ret"
   // STP (Store Pair)
@@ -39,8 +42,8 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
 
   case STR(src, ofs) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
-  case STR_MEM_ADDR(src, addr) => 
-    s"str ${operandToString(src)}, [${operandToString(addr)}]"
+  case STORE(dest, src, ofs, mode) => 
+    s"str ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
   
   case STUR(src, target, ofs) =>
     s"stur ${operandToString(src)}, [${operandToString(target)}, ${operandToString(ofs)}]"

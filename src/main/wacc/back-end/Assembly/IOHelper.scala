@@ -47,10 +47,10 @@ object IOHelper{
 
     val pushlrForPrint: List[AsmInstr] = List(STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
 
-    def endForPrint(lab: String): List[AsmInstr] = List(
-        BL(Label(lab)),
+    def endForPrint(lab: Label): List[AsmInstr] = List(
+        BL(lab),
         MOV(RegX(0), Imm(0)),
-        BL(Label("fflush")),
+        BL(flushLabel),
         LDP(LR, XZR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
         RET()
     )
@@ -66,7 +66,7 @@ object IOHelper{
             MOV(RegX(2), RegX(0)),
             LDUR(RegW(1), RegX(0), Some(Imm(-4)), Some(OfsMode.SignedOffset)),
             ADR(RegX(0), printsFmtLabel))
-        ++ endForPrint("printf"))
+        ++ endForPrint(prints))
     
     // _printc
     val printc = Label("_printc")
@@ -78,7 +78,7 @@ object IOHelper{
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
             MOV(RegX(1), RegX(0)),
             ADR(RegX(0), printcFmtLabel))
-        ++ endForPrint("printf"))
+        ++ endForPrint(printc))
 
     // _printb
     val printb = Label("_printb")
@@ -114,7 +114,7 @@ object IOHelper{
             // Load format string "%.*s" into x0
             ADR(RegX(0), printbFmtLabel),
         ) ++
-        endForPrint("printf"))
+        endForPrint(printb))
 
     // _printi
     val printi = Label("_printi")
@@ -127,7 +127,7 @@ object IOHelper{
             MOV(RegX(1), RegX(0)),
             ADR(RegX(0), printiFmtLabel)
         ) ++ 
-        endForPrint("printf"))
+        endForPrint(printi))
 
     def generateWordsHelper(words: List[(Label, String)]): List[AsmInstr] =
         words.flatMap { case (label, str) =>
@@ -140,6 +140,7 @@ object IOHelper{
 
     val println = Label("_println")
     val printlnFmtLabel = Label(".L._println_fmt")
+    val putsLabel = Label("puts")
     def genPrintlnConst(): (Label, List[AsmInstr]) = {
         val printlnFunc = generateWordsHelper(List((printlnFmtLabel, ""))) ++
         List(LabelDef(println)) ++
@@ -147,7 +148,7 @@ object IOHelper{
         List(
             ADR(RegX(0), printlnFmtLabel)
         ) ++
-        endForPrint("puts")
+        endForPrint(putsLabel)
         (println, printlnFunc)
     }
 

@@ -21,3 +21,5 @@ class FunctionMap() {
 
   def getAllFunctions(): List[AsmInstr] = functions.values.flatten.toList
 }
+
+type FuncDefs = List[(Label, List[AsmInstr])]

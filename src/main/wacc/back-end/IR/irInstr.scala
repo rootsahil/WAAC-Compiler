@@ -39,30 +39,19 @@ case class IRLoadSnd(dst: Operand, pairOp: Operand)                extends IRIns
 case class IRStoreFst(pairOp: Operand, value: Operand) extends IRInstr
 case class IRStoreSnd(pairOp: Operand, value: Operand) extends IRInstr
 
-// For array instructions
-// IREmptyArrayAllocation: allocate a space for empty array in the heap
-// 4 bytes for the length, store 0 in it, another space for alignment
-// return the address (right after represented by this temp 
+// For array instructions:
 case class IREmptyArrayAllocation(temp: IRTemp) extends IRInstr
 // IRAccessArray: take the addr from RegX(7), load irAtom (the index) 
 // check bounds of whether irAtom(the index) is < 0 or over the length 
 // then return the pointer/element? in this index to RegX(7)
 // refer to arraysHelper 
 case class IRAccessArray(irAtom: IRAtom)                             extends IRInstr
-// IRArrayAlloc1D: allocate space for the 1D array
-// refer to arraysHelper
 case class IRArrayAlloc1D(dst: IRTemp, size: Int)                    extends IRInstr
-// IRArrayAlloc1D: allocate space for the 1D array
-// remember to include the length, and each element should be a pointer
 case class IRArrayAllocMD(dst: IRTemp, size: Int)                    extends IRInstr
 // load the arr (should return an addr in the heap representing the array
 // calculate the correct index, then store each expr(srcVal) into the correct place
 // dont need to check bounds
 case class IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
-
-// case class IRArrayStore(arr: IRAtom, index: IRAtom, srcVal: Operand) extends IRInstr
-// case class IRArrayAlloc(dest: IRTemp, size: Int)
-// case class IRArrayLoad1D(dst: Operand, arr: IRTemp, index: IRAtom)      extends IRInstr
 
 // first load the element (should be a pointer?), then load the dst which should be an address to the arr
 // calculate the correct place then store it inside the arr
