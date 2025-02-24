@@ -29,17 +29,17 @@ object ArraysHelper {
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
             // out of bounds error if index < 0 
             CMP(indexReg, Imm(LOWER_BOUND_FOR_ARRAY_INDEX)),
-            CSEL(outOfBoundsOutputReg, indexReg, outOfBoundsOutputReg, CF.LT),
+            CSEL(outOfBoundsOutputReg,  RegX(17), outOfBoundsOutputReg, CF.LT),
             BLT(outOfBoundsLabel),
             // load length of array to tempReg2, if index > length, out of bounds error
             LDUR(tempReg, arrayReg, Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.SignedOffset)),
             CMP(indexReg, tempReg),
-            CSEL(outOfBoundsOutputReg, indexReg, outOfBoundsOutputReg, CF.GE),
-            BGE(outOfBoundsLabel),
+            CSEL(outOfBoundsOutputReg, RegX(17), outOfBoundsOutputReg, CF.GE),
+            BGE(outOfBoundsLabel))
             // calculate address for storing
-            MOV(indexAddrReg, indexReg),
-            LSL(indexAddrReg, indexAddrReg, Imm(shiftAmount)),
-            ADD(indexAddrReg, arrayReg, indexAddrReg))
+            // MOV(indexAddrReg, indexReg),
+            // LSL(indexAddrReg, indexAddrReg, Imm(shiftAmount)),
+            // ADD(indexAddrReg, arrayReg, indexAddrReg))
         }
     
     // load: pass in false for first argument, 
@@ -61,9 +61,13 @@ object ArraysHelper {
                 case 8 => arrayLoad8Label
                 }   
             }
+        val shiftAmount: Int = byteSize match {
+            case BYTES_PER_ARRAY_ELEMENT => 2
+            case BYTES_PER_POINTER => 3
+        }
         val instr = loadOrStore match {
-            case STORE_MODE =>  List(STORE(valueReg, indexAddrReg, Some(Imm(0)), Some(OfsMode.SignedOffset)))
-            case LOAD_MODE => List(LDUR(arrayReg, indexAddrReg, Some(Imm(0)), Some(OfsMode.SignedOffset)))
+            case STORE_MODE =>  List(STR_WITH_SHIFT(RegW(8), arrayReg, RegX(17), Imm(shiftAmount)))
+            case LOAD_MODE => List(LDR_WITH_SHIFT(RegW(7), arrayReg, RegX(17), Imm(shiftAmount)))
         }
         val label = List(
             LabelDef(labelDef)) 

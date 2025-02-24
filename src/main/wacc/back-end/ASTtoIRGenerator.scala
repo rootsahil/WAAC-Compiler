@@ -103,7 +103,7 @@ object ASTToIRGenerator {
           instrBuffer += IRArrStore8(indexAtom, tempVar)
         }
       }
-      (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tabL)
+      (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
 
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
       val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
@@ -123,7 +123,7 @@ object ASTToIRGenerator {
           instrBuffer += IRArrStore4(indexAtom, rhsOp)
         }
       }
-      (exprInstr ++ loadBaseArray ++ instrBuffer.toList, tabL)
+      (rhsExprs ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
     
     // case AssignmentStmt(LvalueArrayElem(base, indices), rhs) =>
     //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)

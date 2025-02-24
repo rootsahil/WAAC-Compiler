@@ -42,12 +42,14 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"ldr ${operandToString(dest)}, [fp, ${operandToString(addr)}]"
   case LDR_GENERAL(dest, addr, offset, mode) => 
   s"ldr ${operandToString(dest)}, [${operandToString(addr)}${formatOffsetMode(offset, mode)}"
-
+  case LDR_WITH_SHIFT(dest, r1, r2, ofs) =>
+  s"ldr ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
   case STR(src, ofs) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
   case STORE(dest, src, ofs, mode) => 
     s"str ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
-  
+  case STR_WITH_SHIFT(dest, r1, r2, ofs) =>
+  s"str ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
   case STUR(src, target, ofs) =>
     s"stur ${operandToString(src)}, [${operandToString(target)}, ${operandToString(ofs)}]"
 
