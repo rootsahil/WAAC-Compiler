@@ -66,7 +66,7 @@ object IOHelper{
             MOV(RegX(2), RegX(0)),
             LDUR(RegW(1), RegX(0), Some(Imm(-4)), Some(OfsMode.SignedOffset)),
             ADR(RegX(0), printsFmtLabel))
-        ++ endForPrint(prints))
+        ++ endForPrint(Label("printf")))
     
     // _printc
     val printc = Label("_printc")
@@ -78,7 +78,7 @@ object IOHelper{
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
             MOV(RegX(1), RegX(0)),
             ADR(RegX(0), printcFmtLabel))
-        ++ endForPrint(printc))
+        ++ endForPrint(Label("printf")))
 
     // _printb
     val printb = Label("_printb")
@@ -114,7 +114,7 @@ object IOHelper{
             // Load format string "%.*s" into x0
             ADR(RegX(0), printbFmtLabel),
         ) ++
-        endForPrint(printb))
+        endForPrint(Label("printf")))
 
     // _printi
     val printi = Label("_printi")
@@ -127,7 +127,7 @@ object IOHelper{
             MOV(RegX(1), RegX(0)),
             ADR(RegX(0), printiFmtLabel)
         ) ++ 
-        endForPrint(printi))
+        endForPrint(Label("printf")))
 
     def generateWordsHelper(words: List[(Label, String)]): List[AsmInstr] =
         words.flatMap { case (label, str) =>

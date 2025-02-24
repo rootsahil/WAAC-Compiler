@@ -40,14 +40,9 @@ case class IRStoreFst(pairOp: Operand, value: Operand) extends IRInstr
 case class IRStoreSnd(pairOp: Operand, value: Operand) extends IRInstr
 
 // For array instructions:
-case class IREmptyArrayAllocation(temp: IRTemp) extends IRInstr
-// IRAccessArray: take the addr from RegX(7), load irAtom (the index) 
-// check bounds of whether irAtom(the index) is < 0 or over the length 
-// then return the pointer/element? in this index to RegX(7)
-// refer to arraysHelper 
-case class IRAccessArray(irAtom: IRAtom)                             extends IRInstr
-case class IRArrayAlloc1D(dst: IRTemp, size: Int)                    extends IRInstr
-case class IRArrayAllocMD(dst: IRTemp, size: Int)                    extends IRInstr
+case class IREmptyArrayAllocation(temp: IRTemp)      extends IRInstr                
+case class IRArrayAlloc1D(dst: IRTemp, size: Int)    extends IRInstr
+case class IRArrayAllocMD(dst: IRTemp, size: Int)    extends IRInstr
 // load the arr (should return an addr in the heap representing the array
 // calculate the correct index, then store each expr(srcVal) into the correct place
 // dont need to check bounds
@@ -56,14 +51,15 @@ case class IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRI
 // first load the element (should be a pointer?), then load the dst which should be an address to the arr
 // calculate the correct place then store it inside the arr
 case class IRLoadAndStore(dst: IRTemp, element: IRTemp, index: Int )      extends IRInstr
-// this is used after IRAccessArray, so take the addr from RegX(7), and 
-// load tempVar, which should be a pointer, store this pointer at the addr of RegX(7)
-case class IRStoreArrayPointer(regForArrayElem: IRAtom, tempVar: IRTemp)  extends IRInstr
+
 //IRLoadArray: load the irAtom which I think should be an IRTemp which stores the addr of an array,
 // maybe store this addr at the RegX(7)
 case class IRLoadArray(irAtom: IRAtom, table: TempVarTable)               extends IRInstr
-case class IRGetPointerAtIndex(index: IRAtom) extends IRInstr              extends IRInstr
-
+case class IRCheckBounds(index: IRAtom) extends IRInstr
+case class IRAccessIndex()    extends IRInstr
+case class IRUpdateArrayReg() extends IRInstr
+case class IRStoreArray(tempVar: IRAtom)          extends IRInstr
+case class IRArrayElementToStack(tempVar: IRTemp) extends IRInstr
 
 // Labels and jumps
 case class IRLabelDef(label: IRLabel)      extends IRInstr

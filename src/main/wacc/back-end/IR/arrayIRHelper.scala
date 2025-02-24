@@ -95,9 +95,10 @@ object ArrayIRHelper{
     }
 
     // load the address of the element to a certain reg
+    // return the address of at the index of that array
     def loadArrayElem(
       base: Expr, 
-      indices: List[Expr], 
+      indices: List[Expr],
       table: TempVarTable
     ): (List[IRInstr], TempVarTable) = {
 
@@ -108,17 +109,16 @@ object ArrayIRHelper{
       var tempVarTable = table
 
       // Iterate through indices and generate instructions
-      for i in 0 to indices.length - 2  {
-        val (instr, irAtom, updatedTable) = generateIRExpr(indices[i], tempVarTable)
+      for (i <- 0 until indices.length)  {
+        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
         instr.foreach(instrBuffer += _) 
         tempVarTable = updatedTable
-        val arrayAccessInstr = IRAccessArray(irAtom)
-        instrBuffer += arrayAccessInstr
+        instrBuffer += IRCheckBounds(indexAtom)
+        instrBuffer += IRAccessIndex()
+        if (i != indices.length - 1) {
+          instrBuffer += IRUpdateArrayReg()
+        } 
       }
-
-      val arrayAccessInstr = IRAccessArray(irAtom)
-      instrBuffer += arrayAccessInstr
-
       // Combine all instructions
       (exprInstr ++ List(baseArrayAddr) ++ instrBuffer.toList, tempVarTable) 
     }

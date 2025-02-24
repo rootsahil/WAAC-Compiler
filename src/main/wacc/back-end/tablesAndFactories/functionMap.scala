@@ -10,7 +10,7 @@ class FunctionMap() {
     }
   }
 
-  def addFunctions(funcs: List[(Label, List[AsmInstr])]): Unit = {
+  def addFunctions(funcs: FuncDefs): Unit = {
     for ((label, instrs) <- funcs) {
       addFunction(label, instrs)  
     }

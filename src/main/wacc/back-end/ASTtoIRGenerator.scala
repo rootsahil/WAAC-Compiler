@@ -85,8 +85,16 @@ object ASTToIRGenerator {
           allocateMDArray(exprs, tempTable)
       }
       val (loadArrayElemInstr, tabL) = loadArrayElem(base, indices, tabR)
-      val storeArrayInstr = List(IRStoreArrayPointer(IRRegForArrayElem, tempVar))
-      (allocateInstr ++ loadArrayElemInstr ++ storeArrayInstr, tabL)
+      val storePointer = List(IRStoreArray(tempVar))
+      (allocateInstr ++ loadArrayElemInstr ++ storePointer, tabL)
+
+    case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
+      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
+      val (loadArrayElemInstr, tabL) = loadArrayElem(base, indices, tabR)
+      val storeElement = List(IRStoreArray(rhsOp))
+      (rhsInstrs ++ loadArrayElemInstr ++ storeElement, tabL)
+    
+
 
     // case AssignmentStmt(LvalueArrayElem(base, indices), rhs) =>
     //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
@@ -234,7 +242,7 @@ object ASTToIRGenerator {
   }
 
   def generateIRRvalue(rvalue: Rvalue, tempTable: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = rvalue match {
+  ): (List[IRInstr], IRAtom, TempVarTable) = rvalue match {
 
     case RvalueExpr(expr) =>
       generateIRExpr(expr, tempTable)
@@ -291,8 +299,10 @@ object ASTToIRGenerator {
 
     // array indexing on the left side => load from array
     case ArrayElem(baseExpr, indices) =>
-      val (loadElemInstr, finalTable) = loadArrayElem(baseExpr, indices, tempTable)
-      (loadElemInstr, IRRegForArrayElem, finalTable)
+      val newTemp = tempTable.addAnonymousTemp(?)
+      val (loadElemInstr, finalTable) = loadArrayElem(baseExpr, indices,tempTable)
+      val bringElementToStack = List(IRArrayElementToStack(newTemp))
+      (loadElemInstr ++ bringElementToStack, newTemp, finalTable)
 
     // unary ops
     case Not(e) => genUnaryOp(IROp.Not, e, tempTable)
@@ -332,7 +342,7 @@ object ASTToIRGenerator {
 
   // pair elem
   def generateIRPairElem(pe: PairElem, tempTable: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = pe match {
+  ): (List[IRInstr], IRAtom, TempVarTable) = pe match {
 
     // fst p
     case Fst(lv) =>
