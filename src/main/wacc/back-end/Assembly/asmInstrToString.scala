@@ -7,6 +7,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case BEQ(label) => s"b.eq ${operandToString(label)}"
   case BNE(label) => s"b.ne ${operandToString(label)}"
   case BLT(label) => s"b.lt ${operandToString(label)}"
+  case BGE(label) => s"b.ge ${operandToString(label)}"
   case B(label)   => s"b ${operandToString(label)}"
   case CBZ(reg, label) => s"cbz ${operandToString(reg)}, ${operandToString(label)}"
 

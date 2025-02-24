@@ -53,8 +53,11 @@ object ArrayIRHelper{
       table: TempVarTable
       ): (List[IRInstr], TempVarTable) = {
       val tempVar = table.addTemp(qName) 
-      val KnownType.Array(t, dim) = SymbolTable.lookUpVar(qName).get
-      val (instr, temp, newTable) = dim match {
+      val arrayDim = SymbolTable.lookUpVar(qName).get match {
+        case KnownType.String        => 1
+        case KnownType.Array(_, dim) => dim
+      }
+      val (instr, temp, newTable) = arrayDim match {
         case 1 => allocate1DArray(exprs, table)
         case _ => allocateMDArray(exprs, table) 
       }

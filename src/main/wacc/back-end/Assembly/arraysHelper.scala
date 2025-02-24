@@ -15,6 +15,10 @@ object ArraysHelper {
     // Special calling convention: array ptr passed in X7, index in X17, 
     // value to store in X8, address at an index in X18
     def arrayAccessIndex(byteSize: Int): (List[AsmInstr]) = {
+        val shiftAmount: Int = byteSize match {
+            case BYTES_PER_ARRAY_ELEMENT => 2
+            case BYTES_PER_POINTER => 3
+        }
         val arrayReg = RegX(7)
         val indexReg = RegW(17)
         val valueReg = RegW(8)
@@ -34,7 +38,7 @@ object ArraysHelper {
             BGE(outOfBoundsLabel),
             // calculate address for storing
             MOV(indexAddrReg, indexReg),
-            LSL(indexAddrReg, indexAddrReg, Imm(byteSize)),
+            LSL(indexAddrReg, indexAddrReg, Imm(shiftAmount)),
             ADD(indexAddrReg, arrayReg, indexAddrReg))
         }
     
