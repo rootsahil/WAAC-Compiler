@@ -27,6 +27,7 @@ enum CF extends AsmOperand {
 }
 
 case class StackAddr(ofs: Int) extends AsmOperand
+case class MemoryAddr(reg: Reg) extends AsmOperand
 case class Imm(value: BigInt) extends AsmOperand
 
 sealed trait OfsMode

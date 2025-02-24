@@ -1,0 +1,101 @@
+package wacc
+import ASTToIRGenerator.generateIRExpr
+import scala.collection.mutable.ListBuffer
+
+
+object ArrayIRHelper{
+
+    // creation of array 
+    def allocate1DArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
+    // e.g. allocate array + store each element
+      val (elemInstrs, elemOperands, updatedTable) =
+        exprs.foldLeft((List.empty[IRInstr], List.empty[Operand], tempTable)) {
+          case ((accI, accOps, accT), e) =>
+            val (i, op, t) = generateIRExpr(e, accT)
+            (accI ++ i, accOps :+ op, t)
+        }
+      val freshArr = updatedTable.addAnonymousTemp(?)
+      val allocInstr = IRArrayAlloc1D(freshArr, exprs.size)
+      val storeInstrs = elemOperands.zipWithIndex.map { case (op, i) =>
+        IRArrayInit1D(freshArr, i, op.asInstanceOf[IRAtom])
+      }
+      (elemInstrs ++ (allocInstr +: storeInstrs), freshArr, updatedTable)
+    }
+
+   def allocateMDArray(exprs: List[Expr], table: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
+    // e.g.  array + store each eleme,nt
+      val freshArr = table.addAnonymousTemp(?)
+      val allocInstr = List(IRArrayAllocMD(freshArr, exprs.size))
+      val elemInstrs = ListBuffer[IRInstr]()
+      var index = 0 
+
+      exprs.foreach {
+        case Ident(QualName(name)) =>
+          val tempVar = table.addTemp(name)
+          elemInstrs += IRArrayInitMD(freshArr, index, tempVar)
+          index += 1
+        case _ =>
+          throw new RuntimeException(s"Invalid expression in multidimensional array")
+      }
+
+      (allocInstr ++ elemInstrs.toList, freshArr, table)
+    }
+
+    def allocateEmptyArray(table: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
+      val newTemp = table.addAnonymousTemp(?)
+      val allocateEmptyArray = IREmptyArrayAllocation(newTemp)
+      (List(allocateEmptyArray), newTemp, table)
+    }
+
+    def arrayAssignment(
+      qName: QualifiedName, 
+      exprs: List[Expr], 
+      table: TempVarTable
+      ): (List[IRInstr], TempVarTable) = {
+      val tempVar = table.addTemp(qName) 
+      val KnownType.Array(t, dim) = SymbolTable.lookUpVar(qName).get
+      val (instr, temp, newTable) = dim match {
+        case 1 => allocate1DArray(exprs, table)
+        case _ => allocateMDArray(exprs, table) 
+      }
+      val assignInstr = IRAssign(tempVar, temp)
+      (instr :+ assignInstr, newTable)
+    }
+    def emptyArrayAssignment(
+      qName: QualifiedName,  
+      table: TempVarTable
+      ): (List[IRInstr], TempVarTable) = {
+      val tempVar = table.addTemp(qName) 
+      val (allocateInstr, newTemp, updatedTable) = allocateEmptyArray(table) 
+      val assignInstr = List(IRAssign(tempVar, newTemp))
+      (allocateInstr ++ assignInstr, updatedTable)
+    }
+
+    // load the address of the element to a certain reg
+    // return the address of at the index of that array
+    // def loadArrayElem(
+    //   base: Expr, 
+    //   indices: List[Expr],
+    //   table: TempVarTable
+    // ): (List[IRInstr], TempVarTable) = {
+
+    //   // Get base array address
+    //   val (exprInstr, irAtom, updatedTable) = generateIRExpr(base, table)
+    //   val baseArrayAddr = IRLoadArray(irAtom, table)
+    //   val instrBuffer = ListBuffer[IRInstr]()
+    //   var tempVarTable = table
+
+    //   // Iterate through indices and generate instructions
+    //   for (i <- 0 until indices.length)  {
+    //     val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+    //     instr.foreach(instrBuffer += _) 
+    //     tempVarTable = updatedTable
+    //     if (i != indices.length - 1) {
+    //       instrBuffer += IRArrLoad8(indexAtom)
+    //     } 
+    //   }
+    //   // Combine all instructions
+    //   (exprInstr ++ List(baseArrayAddr) ++ instrBuffer.toList, tempVarTable) 
+    // }
+
+}

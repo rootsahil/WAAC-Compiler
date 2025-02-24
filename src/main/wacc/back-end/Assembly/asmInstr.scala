@@ -21,6 +21,7 @@ case class MSUB(dest: Reg, src1: Reg, src2: Reg, src3: Reg) extends AsmInstr // 
 // Binary Arithmetic Instructions
 case class ADD(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 + src2
 case class SUB(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 - src2
+case class LSL(dest: Reg, src: Reg, scale: Imm) extends AsmInstr
 
 // Logical Operations
 case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
@@ -39,9 +40,14 @@ case class BLE(label: Label) extends AsmInstr  // BLE label (Branch if Less or E
 case class BGT(label: Label) extends AsmInstr  // BGT label (Branch if Greater Than)
 case class BGE(label: Label) extends AsmInstr  // BGE label (Branch if Greater or Equal)
 
+case class CSEL(reg1: Reg, reg2: Reg, reg3: Reg, compare: CF) extends AsmInstr
+
 // Load and Store
 case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
-case class STR(src: Reg, addr: AsmOperand) extends AsmInstr  // Store to memory
+case class LDR_GENERAL(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
+case class STR(src: Reg, ofs: Imm) extends AsmInstr  // Store to stack (ofs wrt fp)
+case class STORE(dest: Reg, src: Reg, ofs: Option[Imm], ofsMode: Option[OfsMode]) extends AsmInstr // Store to memory (addr saved in Reg)
+case class STUR(src: Reg, target: Reg, offset: Imm) extends AsmInstr
 case class LDP(reg1: Reg, reg2: Reg, base: Reg, 
                offset: Option[Imm] = None, mode: Option[OfsMode]= None) extends AsmInstr // Load Pair
 case class ADDLabelLo(dest: Reg, src: Reg, label: Label) extends AsmInstr
@@ -54,7 +60,8 @@ case class ADR(reg: Reg, label: Label) extends AsmInstr
 
 // branch overflow (b.vs)
 case class BVS(label: Label) extends AsmInstr 
-
+// compare and branch on zero 
+case class CBZ(reg: Reg, label: Label) extends AsmInstr 
 // return 
 case class RET() extends AsmInstr
 

@@ -62,12 +62,31 @@ object IRPrettyPrinter {
     case IRStoreSnd(p, v) =>
       s"snd($p) := $v"
 
-    case IRArrayAlloc(d, sz) =>
-      s"$d = alloc_array($sz)"
-    case IRArrayStore(a, i, v) =>
-      s"$a[$i] := $v"
-    case IRArrayLoad(d, a, i) =>
-      s"$d = $a[$i]"
+    // case IRArrayAlloc(d, sz) =>
+    //   s"$d = alloc_array($sz)"
+    // case IRArrayStore(a, i, v) =>
+    //   s"$a[$i] := $v"
+    // case IRArrayLoad(d, a, i) =>
+    //   s"$d = $a[$i]"
+
+    // Array IRs
+    case IREmptyArrayAllocation(temp) =>
+      s"$temp = empty_array_alloc()"
+      
+    case IRArrayAlloc1D(dst, size) =>
+      s"$dst = alloc_array_1D($size)"
+
+    case IRArrayAllocMD(dst, size) =>
+      s"$dst = alloc_array_MD($size)"
+
+    case IRArrayElementToStack(tempVar: IRAtom) =>
+      s"storing element at addr in x8 at $tempVar"
+
+    case IRArrayInit1D(arr, index, srcVal) =>
+      s"$arr[$index] := $srcVal"
+
+    case IRLoadArray(irAtom, table) =>
+      s"load_array($irAtom, table)"
 
     case IRLabelDef(lab) =>
       s"$lab:"
