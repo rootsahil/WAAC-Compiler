@@ -127,7 +127,7 @@ object AsmGenerator {
         case IRArrStore8(indexAtom, tempVar) =>
           val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
           val loadValToValReg = loadOperand(tempVar ,arrayValReg, table)
-          val (instrs, funcs) = arrayLoadOrStore(STORE_MODE 8)
+          val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 8)
           val branchInstr = List(BL(arrayStore8Label))
           val funcUsed = List((arrayStore8Label, instrs))
           funcMap.addFunctions(funcs ++ funcUsed)
