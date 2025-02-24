@@ -37,7 +37,7 @@ def main(args: Array[String]): Unit = {
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             val (ir, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
-            IRPrettyPrinter.dumpIR(ir)
+            // IRPrettyPrinter.dumpIR(ir)
             println(s"\nIR:\n$ir")
 
             // generate data section
