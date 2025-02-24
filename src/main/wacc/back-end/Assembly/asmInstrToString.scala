@@ -98,6 +98,7 @@ def formatOffsetMode(offset: Option[Imm], mode: Option[OfsMode]): String = {
     case Some(OfsMode.PreIndex)    => s"$offsetStr]!"
     case Some(OfsMode.PostIndex)    => if (offset.isDefined) s"], ${operandToString(offset.get)}" else "]"
     case Some(OfsMode.SignedOffset) => s"$offsetStr]"
+    case None => s"]"
     case _ => ""
   }
 }

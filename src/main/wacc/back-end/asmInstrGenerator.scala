@@ -182,7 +182,7 @@ object AsmGenerator {
         case IRArrayElementToStack(tempVar) =>
           val tempReg = RegX(9)
           List(
-            LDR(tempReg, RegX(7)),
+            LDUR(tempReg, RegX(7), Some(Imm(0)), Some(OfsMode.SignedOffset)),
             STR(tempReg, Imm(table.getOffsetFromTemp(tempVar)))
           )
           

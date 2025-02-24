@@ -346,7 +346,11 @@ object ASTToIRGenerator {
         val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
         instr.foreach(instrBuffer += _) 
         tempVarTable = updatedTable
-        instrBuffer += IRArrLoad8(indexAtom) 
+        if (i != indices.length - 1) {
+          instrBuffer += IRArrLoad8(indexAtom)
+        } else {
+          instrBuffer += IRArrLoad4(indexAtom)
+        }
       }
       val bringElementToStack = List(IRArrayElementToStack(newTemp))
       (exprInstr ++ loadBaseArray ++ instrBuffer.toList ++ bringElementToStack, newTemp , tempVarTable)

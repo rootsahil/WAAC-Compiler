@@ -32,7 +32,7 @@ object ArraysHelper {
             CSEL(outOfBoundsOutputReg, indexReg, outOfBoundsOutputReg, CF.LT),
             BLT(outOfBoundsLabel),
             // load length of array to tempReg2, if index > length, out of bounds error
-            LDUR(tempReg, arrayReg, Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.PreIndex)),
+            LDUR(tempReg, arrayReg, Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.SignedOffset)),
             CMP(indexReg, tempReg),
             CSEL(outOfBoundsOutputReg, indexReg, outOfBoundsOutputReg, CF.GE),
             BGE(outOfBoundsLabel),
@@ -62,8 +62,8 @@ object ArraysHelper {
                 }   
             }
         val instr = loadOrStore match {
-            case STORE_MODE =>  List(STORE(valueReg, indexAddrReg, None, None))
-            case LOAD_MODE => List(LDR_GENERAL(arrayReg, indexAddrReg, None, None))
+            case STORE_MODE =>  List(STORE(valueReg, indexAddrReg, Some(Imm(0)), Some(OfsMode.SignedOffset)))
+            case LOAD_MODE => List(LDUR(arrayReg, indexAddrReg, Some(Imm(0)), Some(OfsMode.SignedOffset)))
         }
         val label = List(
             LabelDef(labelDef)) 
