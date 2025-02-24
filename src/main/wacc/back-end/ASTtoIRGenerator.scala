@@ -326,8 +326,16 @@ object ASTToIRGenerator {
       }
 
     // array indexing on the left side => load from array
-    case ArrayElem(baseExpr, indices) =>
-      val newTemp = tempTable.addAnonymousTemp(?)
+    case ArrayElem(baseExpr@Ident(QualName(qn)), indices) =>
+      val finalType: SemType = SymbolTable.lookUpVar(qn).get match {
+        case KnownType.Array(typ, dim) => 
+          if (dim == indices.length) {
+            typ
+          } else {
+            KnownType.Array(typ, dim - indices.length)
+          }
+      }
+      val newTemp = tempTable.addAnonymousTemp(finalType)
       val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr, tempTable)
       val loadBaseArray = List(IRLoadArray(irAtom, tabL))
       val instrBuffer = ListBuffer[IRInstr]()

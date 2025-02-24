@@ -40,6 +40,9 @@ object IOHelper{
                 case Some(KnownType.String) =>
                     val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
                     (res, prints, funcPrints)
+                case Some(KnownType.Array(_,_)) => 
+                    val res = loadOperand(t, RegX(0), table) ++ List(BL(printp))
+                    (res, printp, funcPrintp)
             }
         case _ =>
         throw new RuntimeException(s"IRPrint expects an atomic operand, got: $op")
@@ -54,6 +57,17 @@ object IOHelper{
         LDP(LR, XZR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
         RET()
     )
+    //printp
+    val printp = Label("_printp")
+    val printpFmtLabel = Label(".L._printp_fmt")
+    val funcPrintp: List[AsmInstr] = 
+        (generateWordsHelper(List((printpFmtLabel, "%p"))) ++
+        List(
+            LabelDef(printp),
+            STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
+            MOV(RegX(1), RegX(0)),
+            ADR(RegX(0), printpFmtLabel))
+        ++ endForPrint(Label("printf")))
 
     // _prints
     val prints = Label("_prints")

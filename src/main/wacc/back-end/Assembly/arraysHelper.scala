@@ -59,7 +59,7 @@ object ArraysHelper {
             }
         val instr = loadOrStore match {
             case STORE_MODE =>  List(STORE(valueReg, indexAddrReg, None, None))
-            case LOAD_MODE => List(LDR_GENERAL(arrayReg, indexAddrReg))
+            case LOAD_MODE => List(LDR_GENERAL(arrayReg, indexAddrReg, None, None))
         }
         val label = List(
             LabelDef(labelDef)) 

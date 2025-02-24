@@ -65,6 +65,7 @@ import LabelGenerator._
   // then store it in the dest IRTemp 
   def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable): List[AsmInstr] = {
     val destReg = RegX(11)
+    val expInstrs = loadOperand(exp, RegX(9), table)  
     val opInstr = op match {
       case IROp.Not  =>
       List(
@@ -75,10 +76,12 @@ import LabelGenerator._
       List(
         NEGS(destReg, RegX(9))
       )
+      case IROp.Len =>
+      List(
+        LDR_GENERAL(destReg, RegX(9), Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.PreIndex))
+      )
       case _ => throw new RuntimeException(s"Unsupported unary operation: $op")
     }
-
-    val expInstrs  = loadOperand(exp, RegX(9), table)  
     val storeInstr = List(STR(destReg, Imm(table.getOffsetFromTemp(dest))))
 
     expInstrs ++ opInstr ++ storeInstr

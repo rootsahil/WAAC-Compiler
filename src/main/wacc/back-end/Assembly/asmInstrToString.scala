@@ -39,8 +39,8 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   // loading and storing 
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [fp, ${operandToString(addr)}]"
-  case LDR_GENERAL(dest, addr) => 
-  s"ldr ${operandToString(dest)}, [${operandToString(addr)}]"
+  case LDR_GENERAL(dest, addr, offset, mode) => 
+  s"ldr ${operandToString(dest)}, [${operandToString(addr)}${formatOffsetMode(offset, mode)}"
 
   case STR(src, ofs) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
