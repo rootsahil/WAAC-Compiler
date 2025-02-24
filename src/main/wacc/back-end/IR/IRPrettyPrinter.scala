@@ -79,28 +79,14 @@ object IRPrettyPrinter {
     case IRArrayAllocMD(dst, size) =>
       s"$dst = alloc_array_MD($size)"
 
-
-    case IRCheckBounds(index: IRAtom) =>
-      s"checking bounds at $index"
-    case IRAccessIndex()    =>
-      s"storing the calculated addr at x8"
-    case IRUpdateArrayReg() =>
-      s"updating x7 to value at addr in x8"
-    case IRStoreArray(tempVar: IRAtom) =>
-      s"storing $tempVar at addr in"
     case IRArrayElementToStack(tempVar: IRAtom) =>
       s"storing element at addr in x8 at $tempVar"
 
     case IRArrayInit1D(arr, index, srcVal) =>
       s"$arr[$index] := $srcVal"
 
-    case IRLoadAndStore(dst, element, index) =>
-      s"$dst = loadAndStore($element, $index)"
-
     case IRLoadArray(irAtom, table) =>
       s"load_array($irAtom, table)"
-
-
 
     case IRLabelDef(lab) =>
       s"$lab:"

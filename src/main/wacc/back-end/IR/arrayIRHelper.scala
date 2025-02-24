@@ -4,18 +4,7 @@ import scala.collection.mutable.ListBuffer
 
 
 object ArrayIRHelper{
-  //   def generateIRArrayElemAsExpr(
-  //     baseExpr: Expr,
-  //     indices: List[Expr],
-  //     table: TempVarTable
-  // ): (List[IRInstr], IRTemp, TempVarTable) = {
-  //   val (arrInstrs, arrOp, tab1) = generateIRExpr(baseExpr, table)
-  //   val (idxInstrs, idxOp, tab2) = generateIRExpr(indices.head, tab1)
 
-  //   val fresh = tab2.addAnonymousTemp(?)
-  //   val load  = IRArrayLoad(fresh, arrOp, idxOp)
-  //   (arrInstrs ++ idxInstrs :+ load, fresh, tab2)
-  // }
     // creation of array 
     def allocate1DArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
     // e.g. allocate array + store each element
@@ -34,7 +23,7 @@ object ArrayIRHelper{
     }
 
    def allocateMDArray(exprs: List[Expr], table: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
-    // e.g.  array + store each element
+    // e.g.  array + store each eleme,nt
       val freshArr = table.addAnonymousTemp(?)
       val allocInstr = List(IRArrayAllocMD(freshArr, exprs.size))
       val elemInstrs = ListBuffer[IRInstr]()
@@ -43,7 +32,7 @@ object ArrayIRHelper{
       exprs.foreach {
         case Ident(QualName(name)) =>
           val tempVar = table.addTemp(name)
-          elemInstrs += IRLoadAndStore(freshArr, tempVar, index)
+          elemInstrs += IRArrayInitMD(freshArr, index, tempVar)
           index += 1
         case _ =>
           throw new RuntimeException(s"Invalid expression in multidimensional array")
@@ -57,18 +46,6 @@ object ArrayIRHelper{
       val allocateEmptyArray = IREmptyArrayAllocation(newTemp)
       (List(allocateEmptyArray), newTemp, table)
     }
-
-    //  def generateIRArrayElemAsLvalue(
-    //   baseExpr: Expr,
-    //   indices: List[Expr],
-    //   table: TempVarTable
-    // ): (List[IRInstr], Operand, TempVarTable) = {
-    //     val (arrInstrs, arrOp, tab1) = generateIRExpr(baseExpr, table)
-    //     val (idxInstrs, idxOp, tab2) = generateIRExpr(indices.head, tab1)
-    //     // Return an IRArrayLocation as the "operand"
-    //     val arrLoc = IRArrayLocation(arrOp, idxOp)
-    //     (arrInstrs ++ idxInstrs, arrLoc, tab2)
-    // }
 
     def arrayAssignment(
       qName: QualifiedName, 
@@ -96,31 +73,29 @@ object ArrayIRHelper{
 
     // load the address of the element to a certain reg
     // return the address of at the index of that array
-    def loadArrayElem(
-      base: Expr, 
-      indices: List[Expr],
-      table: TempVarTable
-    ): (List[IRInstr], TempVarTable) = {
+    // def loadArrayElem(
+    //   base: Expr, 
+    //   indices: List[Expr],
+    //   table: TempVarTable
+    // ): (List[IRInstr], TempVarTable) = {
 
-      // Get base array address
-      val (exprInstr, irAtom, updatedTable) = generateIRExpr(base, table)
-      val baseArrayAddr = IRLoadArray(irAtom, table)
-      val instrBuffer = ListBuffer[IRInstr]()
-      var tempVarTable = table
+    //   // Get base array address
+    //   val (exprInstr, irAtom, updatedTable) = generateIRExpr(base, table)
+    //   val baseArrayAddr = IRLoadArray(irAtom, table)
+    //   val instrBuffer = ListBuffer[IRInstr]()
+    //   var tempVarTable = table
 
-      // Iterate through indices and generate instructions
-      for (i <- 0 until indices.length)  {
-        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
-        instr.foreach(instrBuffer += _) 
-        tempVarTable = updatedTable
-        instrBuffer += IRCheckBounds(indexAtom)
-        instrBuffer += IRAccessIndex()
-        if (i != indices.length - 1) {
-          instrBuffer += IRUpdateArrayReg()
-        } 
-      }
-      // Combine all instructions
-      (exprInstr ++ List(baseArrayAddr) ++ instrBuffer.toList, tempVarTable) 
-    }
+    //   // Iterate through indices and generate instructions
+    //   for (i <- 0 until indices.length)  {
+    //     val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+    //     instr.foreach(instrBuffer += _) 
+    //     tempVarTable = updatedTable
+    //     if (i != indices.length - 1) {
+    //       instrBuffer += IRArrLoad8(indexAtom)
+    //     } 
+    //   }
+    //   // Combine all instructions
+    //   (exprInstr ++ List(baseArrayAddr) ++ instrBuffer.toList, tempVarTable) 
+    // }
 
 }

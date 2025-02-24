@@ -12,7 +12,6 @@ val ERROR_EXIT_CODE = -1
 val outOfBoundsLabel = Label("_errOutOfBounds")
 val outOfMemoryLabel = Label("_errOutOfMemory")
 val mallocLabel = Label("_malloc")
-val arrayStoreLabel = Label("_arrayStore")
 val exitLabel = Label("exit")
 val flushLabel  = Label("fflush")
 
@@ -25,3 +24,11 @@ val restoreLRRet = List(
 // Reg
 val mallocReturnReg = RegX(0)
 val returnRegW = RegW(0)
+val arrayIndexReg = RegW(17)
+val arrayValReg = RegX(8)
+val arrayReg = RegX(7)
+
+enum LoadOrStore{
+    case LOAD_MODE
+    case STORE_MODE
+}

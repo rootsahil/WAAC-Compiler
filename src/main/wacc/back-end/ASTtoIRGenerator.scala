@@ -1,5 +1,7 @@
 package wacc
 
+import scala.collection.mutable.ListBuffer
+
 object ASTToIRGenerator {
 
   import IRHelpers._
@@ -84,25 +86,51 @@ object ASTToIRGenerator {
         case _ => 
           allocateMDArray(exprs, tempTable)
       }
-      val (loadArrayElemInstr, tabL) = loadArrayElem(base, indices, tabR)
-      val storePointer = List(IRStoreArray(tempVar))
-      (allocateInstr ++ loadArrayElemInstr ++ storePointer, tabL)
+      
+      val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
+      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+      val instrBuffer = ListBuffer[IRInstr]()
+      var tempVarTable = tabL
+
+      // Iterate through indices and generate instructions
+      for (i <- 0 until indices.length)  {
+        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+        instr.foreach(instrBuffer += _) 
+        tempVarTable = updatedTable
+        if (i != indices.length - 1) {
+          instrBuffer += IRArrLoad8(indexAtom)
+        } else {
+          instrBuffer += IRArrStore8(indexAtom, tempVar)
+        }
+      }
+      (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tabL)
 
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
       val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
-      val (loadArrayElemInstr, tabL) = loadArrayElem(base, indices, tabR)
-      val storeElement = List(IRStoreArray(rhsOp))
-      (rhsInstrs ++ loadArrayElemInstr ++ storeElement, tabL)
+      val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
+      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+      val instrBuffer = ListBuffer[IRInstr]()
+      var tempVarTable = tabL
+
+      // Iterate through indices and generate instructions
+      for (i <- 0 until indices.length)  {
+        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+        instr.foreach(instrBuffer += _) 
+        tempVarTable = updatedTable
+        if (i != indices.length - 1) {
+          instrBuffer += IRArrLoad8(indexAtom)
+        } else {
+          instrBuffer += IRArrStore4(indexAtom, rhsOp)
+        }
+      }
+      (exprInstr ++ loadBaseArray ++ instrBuffer.toList, tabL)
     
-
-
     // case AssignmentStmt(LvalueArrayElem(base, indices), rhs) =>
     //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
     //   val (lhsInstr, tabL) = loadArrayElem(base, indices, tabR)
     //   val storeElemInstr = List(IRArrayStoreElem(rhsOp))
     //   (rhsInstrs ++ lhsInstr ++ storeElemInstr, tabL)
 
-    
     // added during dinner - when doing ir -> asm we can just look for IRArrayAlloc to do malloc(), IRArrayStore to do the store an element at offset, and IRArrayLoad to load an element from offset : )
     // case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
     //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
@@ -300,9 +328,20 @@ object ASTToIRGenerator {
     // array indexing on the left side => load from array
     case ArrayElem(baseExpr, indices) =>
       val newTemp = tempTable.addAnonymousTemp(?)
-      val (loadElemInstr, finalTable) = loadArrayElem(baseExpr, indices,tempTable)
+      val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr, tempTable)
+      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+      val instrBuffer = ListBuffer[IRInstr]()
+      var tempVarTable = tabL
+
+      // Iterate through indices and generate instructions
+      for (i <- 0 until indices.length)  {
+        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+        instr.foreach(instrBuffer += _) 
+        tempVarTable = updatedTable
+        instrBuffer += IRArrLoad8(indexAtom) 
+      }
       val bringElementToStack = List(IRArrayElementToStack(newTemp))
-      (loadElemInstr ++ bringElementToStack, newTemp, finalTable)
+      (exprInstr ++ loadBaseArray ++ instrBuffer.toList ++ bringElementToStack, newTemp , tempVarTable)
 
     // unary ops
     case Not(e) => genUnaryOp(IROp.Not, e, tempTable)

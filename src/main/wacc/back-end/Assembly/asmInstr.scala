@@ -44,6 +44,7 @@ case class CSEL(reg1: Reg, reg2: Reg, reg3: Reg, compare: CF) extends AsmInstr
 
 // Load and Store
 case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
+case class LDR_GENERAL(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
 case class STR(src: Reg, ofs: Imm) extends AsmInstr  // Store to stack (ofs wrt fp)
 case class STORE(dest: Reg, src: Reg, ofs: Option[Imm], ofsMode: Option[OfsMode]) extends AsmInstr // Store to memory (addr saved in Reg)
 case class STUR(src: Reg, target: Reg, offset: Imm) extends AsmInstr

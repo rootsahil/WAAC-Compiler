@@ -43,22 +43,15 @@ case class IRStoreSnd(pairOp: Operand, value: Operand) extends IRInstr
 case class IREmptyArrayAllocation(temp: IRTemp)      extends IRInstr                
 case class IRArrayAlloc1D(dst: IRTemp, size: Int)    extends IRInstr
 case class IRArrayAllocMD(dst: IRTemp, size: Int)    extends IRInstr
-// load the arr (should return an addr in the heap representing the array
-// calculate the correct index, then store each expr(srcVal) into the correct place
-// dont need to check bounds
 case class IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
+case class IRArrayInitMD(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
+case class IRLoadArray(irAtom: IRAtom, table: TempVarTable)          extends IRInstr
+case class IRArrLoad4(indexAtom: IRAtom)                      extends IRInstr
+case class IRArrLoad8(indexAtom: IRAtom)                      extends IRInstr
+case class IRArrStore4(indexAtom: IRAtom, tempVar: IRAtom)    extends IRInstr
+case class IRArrStore8(indexAtom: IRAtom, tempVar: IRAtom)    extends IRInstr
 
-// first load the element (should be a pointer?), then load the dst which should be an address to the arr
-// calculate the correct place then store it inside the arr
-case class IRLoadAndStore(dst: IRTemp, element: IRTemp, index: Int )      extends IRInstr
 
-//IRLoadArray: load the irAtom which I think should be an IRTemp which stores the addr of an array,
-// maybe store this addr at the RegX(7)
-case class IRLoadArray(irAtom: IRAtom, table: TempVarTable)               extends IRInstr
-case class IRCheckBounds(index: IRAtom) extends IRInstr
-case class IRAccessIndex()    extends IRInstr
-case class IRUpdateArrayReg() extends IRInstr
-case class IRStoreArray(tempVar: IRAtom)          extends IRInstr
 case class IRArrayElementToStack(tempVar: IRTemp) extends IRInstr
 
 // Labels and jumps
