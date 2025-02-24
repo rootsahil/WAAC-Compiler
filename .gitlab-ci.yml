@@ -13,7 +13,7 @@ front-end:
   script:
     - ./test-frontend.sh
 
-# back-end:
-#   stage: back-end
-#   script:
-#     - ./test-backend.sh
+back-end:
+  stage: back-end
+  script:
+    - ./test-backend.sh
