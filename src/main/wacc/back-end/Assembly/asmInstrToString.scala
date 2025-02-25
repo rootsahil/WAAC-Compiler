@@ -2,12 +2,14 @@ package wacc
 
 def asmInstrToString(instr: AsmInstr): String = instr match {
   case MOV(dest, src) => s"mov ${operandToString(dest)}, ${operandToString(src)}"
+  case MOVK(dest, imm, lslImm) => s"movk ${operandToString(dest)}, ${operandToString(imm)}, ${operandToString(lslImm)}"
   // branch
   case BL(label) => s"bl ${operandToString(label)}"
   case BEQ(label) => s"b.eq ${operandToString(label)}"
   case BNE(label) => s"b.ne ${operandToString(label)}"
   case BLT(label) => s"b.lt ${operandToString(label)}"
   case B(label)   => s"b ${operandToString(label)}"
+  case BVS(label) => s"b.vs ${operandToString(label)}"
   case CBZ(reg, label) => s"cbz ${operandToString(reg)}, ${operandToString(label)}"
 
   case LabelDef(label) => s"${{operandToString(label)}}:"
@@ -52,11 +54,17 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
 
   case CMP(src1, src2) =>
     s"cmp ${operandToString(src1)}, ${operandToString(src2)}"
+  case CMPE(src1, src2, extension) =>
+    s"cmp ${operandToString(src1)}, ${operandToString(src2)}, ${operandToString(extension)}"
   case CSET(dest, src2) =>
     s"cset ${operandToString(dest)}, ${operandToString(src2)}"
 
   case CSEL(r1, r2, r3, cf) =>
     s"csel ${operandToString(r1)}, ${operandToString(r2)}, ${operandToString(r3)}, ${operandToString(cf)}"
+
+  case TST(src1, src2) => 
+    s"tst ${operandToString(src1)}, ${operandToString(src2)}"
+
   case LDP(reg1, reg2, base, offset, mode) =>
     s"ldp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
   

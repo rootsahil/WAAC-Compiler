@@ -19,8 +19,8 @@ object AsmGenerator {
       val translatedInstr: List[AsmInstr] = ir.flatMap {
         case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
         // case IRReturn(value) => asmExprGenerator(value) ++ List(MOV(RegW(0), opToAsmOp(value)))
-        case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table)
-        case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table)
+        case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table, funcMap)
+        case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table, funcMap)
         case IRPrint(operand) =>
           val (instr, label, func) = genPrintInstr(operand, table)
           funcMap.addFunction(label, func)
@@ -195,11 +195,11 @@ object AsmGenerator {
       (finalInstr, funcMap)
     }
 
-    private def getExprAsmInstrs(dest: IRTemp, expr: Operand, table: TempVarTable) = {
+    private def getExprAsmInstrs(dest: IRTemp, expr: Operand, table: TempVarTable, funcMap: FunctionMap) = {
       val tempReg = RegX(9)
       expr match {
-      case binOp: IRBinOp => binaryOpAsmGen(dest, binOp.op, binOp.left, binOp.right, table)
-      case unOp : IRUnOp => unaryOpAsmGen(dest, unOp.op, unOp.exp, table)
+      case binOp: IRBinOp => binaryOpAsmGen(dest, binOp.op, binOp.left, binOp.right, table, funcMap)
+      case unOp : IRUnOp => unaryOpAsmGen(dest, unOp.op, unOp.exp, table, funcMap)
       case atom: IRAtom => 
             val loadInstr = loadOperand(atom, tempReg, table) 
             val storeInstr = storeTemp(dest, tempReg, table)
