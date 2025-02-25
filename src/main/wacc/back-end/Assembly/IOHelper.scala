@@ -40,6 +40,9 @@ object IOHelper{
                 case Some(KnownType.String) =>
                     val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
                     (res, prints, funcPrints)
+                case Some(KnownType.Array(KnownType.Char,1)) => 
+                    val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
+                    (res, prints, funcPrints)
                 case Some(KnownType.Array(_,_)) => 
                     val res = loadOperand(t, RegX(0), table) ++ List(BL(printp))
                     (res, printp, funcPrintp)

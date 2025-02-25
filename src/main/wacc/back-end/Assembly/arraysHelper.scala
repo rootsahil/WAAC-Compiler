@@ -11,14 +11,12 @@ object ArraysHelper {
     val arrayLoad4Label = Label("_arrayLoad4")
     val arrayStore8Label = Label("_arrayStore8")
     val arrayLoad8Label = Label("_arrayLoad8")
+    val arrayStore1Label = Label("_arrayStore1")
+    val arrayLoad1Label = Label("_arrayLoad1")
 
     // Special calling convention: array ptr passed in X7, index in X17, 
     // value to store in X8, address at an index in X18
     def arrayAccessIndex(byteSize: Int): (List[AsmInstr]) = {
-        val shiftAmount: Int = byteSize match {
-            case BYTES_PER_ARRAY_ELEMENT => 2
-            case BYTES_PER_POINTER => 3
-        }
         val arrayReg = RegX(7)
         val indexReg = RegW(17)
         val valueReg = RegW(8)
@@ -36,10 +34,6 @@ object ArraysHelper {
             CMP(indexReg, tempReg),
             CSEL(outOfBoundsOutputReg, RegX(17), outOfBoundsOutputReg, CF.GE),
             BGE(outOfBoundsLabel))
-            // calculate address for storing
-            // MOV(indexAddrReg, indexReg),
-            // LSL(indexAddrReg, indexAddrReg, Imm(shiftAmount)),
-            // ADD(indexAddrReg, arrayReg, indexAddrReg))
         }
     
     // load: pass in false for first argument, 
@@ -52,11 +46,13 @@ object ArraysHelper {
         val labelDef = loadOrStore match {
             case STORE_MODE =>
                 byteSize match {
+                case 1 => arrayStore1Label
                 case 4 => arrayStore4Label
                 case 8 => arrayStore8Label
                 } 
             case LOAD_MODE => 
                 byteSize match {
+                case 1 => arrayLoad1Label
                 case 4 => arrayLoad4Label
                 case 8 => arrayLoad8Label
                 }   
@@ -64,10 +60,17 @@ object ArraysHelper {
         val shiftAmount: Int = byteSize match {
             case BYTES_PER_ARRAY_ELEMENT => 2
             case BYTES_PER_POINTER => 3
+            case _ => 0
         }
-        val instr = loadOrStore match {
-            case STORE_MODE =>  List(STR_WITH_SHIFT(RegW(8), arrayReg, RegX(17), Imm(shiftAmount)))
-            case LOAD_MODE => List(LDR_WITH_SHIFT(RegW(7), arrayReg, RegX(17), Imm(shiftAmount)))
+        val instr = byteSize match {
+            case 1 => loadOrStore match {
+                case STORE_MODE => List(STRB_WITH_SHIFT(RegW(8), arrayReg, RegX(17)))
+                case LOAD_MODE => List(LDRB_WITH_SHIFT(RegW(7), arrayReg, RegX(17)))
+            }
+            case _ =>  loadOrStore match {
+                case STORE_MODE =>  List(STR_WITH_SHIFT(RegW(8), arrayReg, RegX(17), Imm(shiftAmount)))
+                case LOAD_MODE => List(LDR_WITH_SHIFT(RegW(7), arrayReg, RegX(17), Imm(shiftAmount)))
+            }
         }
         val label = List(
             LabelDef(labelDef)) 
@@ -135,7 +138,7 @@ object ArraysHelper {
         totalSize: Int,
         table: TempVarTable
         ): (List[AsmInstr], FuncDefs)= {
-            val tempReg1 = RegX(9)
+        val tempReg1 = RegX(9)
         val tempReg2 = RegW(8)
         val allocateInstr = List(
             MOV(mallocReturnReg, Imm(totalSize)),

@@ -78,7 +78,7 @@ import LabelGenerator._
       )
       case IROp.Len =>
       List(
-        LDR_GENERAL(destReg, RegX(9), Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.PreIndex))
+        LDUR(destReg, RegX(9), Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.SignedOffset))
       )
       case _ => throw new RuntimeException(s"Unsupported unary operation: $op")
     }

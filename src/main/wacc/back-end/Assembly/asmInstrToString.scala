@@ -48,8 +48,16 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
   case STORE(dest, src, ofs, mode) => 
     s"str ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
+  case STRB(dest, src, ofs, mode) => 
+    s"strb ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
+  case STRB_STACK(src, ofs) => 
+    s"strb ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
   case STR_WITH_SHIFT(dest, r1, r2, ofs) =>
   s"str ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
+  case STRB_WITH_SHIFT(dest, r1, r2) =>
+  s"strb ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}]"
+  case LDRB_WITH_SHIFT(dest, r1, r2) =>
+  s"str ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}]"
   case STUR(src, target, ofs) =>
     s"stur ${operandToString(src)}, [${operandToString(target)}, ${operandToString(ofs)}]"
 
