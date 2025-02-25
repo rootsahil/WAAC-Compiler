@@ -31,13 +31,13 @@ case class IROrd(dst: Operand, src: Operand) extends IRInstr
 case class IRChr(dst: Operand, src: Operand) extends IRInstr
 
 // Pair creation and access
-case class IRNewPair(dst: Operand, fstOp: Operand, sndOp: Operand) extends IRInstr
-case class IRLoadFst(dst: Operand, pairOp: Operand)                extends IRInstr
-case class IRLoadSnd(dst: Operand, pairOp: Operand)                extends IRInstr
+case class IRNewPair(dst: IRTemp, fstOp: IRAtom, sndOp: IRAtom) extends IRInstr
+case class IRLoadFst(dst: IRTemp, pairOp: IRAtom)                extends IRInstr
+case class IRLoadSnd(dst: IRTemp, pairOp: IRAtom)                extends IRInstr
 
 // For storing into pair’s fst or snd:
-case class IRStoreFst(pairOp: Operand, value: Operand) extends IRInstr
-case class IRStoreSnd(pairOp: Operand, value: Operand) extends IRInstr
+case class IRStoreFst(pairOp: IRAtom, value: IRAtom) extends IRInstr
+case class IRStoreSnd(pairOp: IRAtom, value: IRAtom) extends IRInstr
 
 // For array instructions:
 case class IREmptyArrayAllocation(temp: IRTemp)      extends IRInstr   
