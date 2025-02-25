@@ -7,6 +7,7 @@ import LabelGenerator._
 import AsmHelper._
 import ArraysHelper._
 import LoadOrStore.*
+import ErrorHelper._
 
 object AsmGenerator {
 

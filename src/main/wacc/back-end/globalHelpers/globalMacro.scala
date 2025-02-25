@@ -9,9 +9,6 @@ val STACK_POINTER_ALIGNMENT = 16
 val ERROR_EXIT_CODE = -1
 
 // Labels
-val outOfBoundsLabel = Label("_errOutOfBounds")
-val outOfMemoryLabel = Label("_errOutOfMemory")
-val mallocLabel = Label("_malloc")
 val exitLabel = Label("exit")
 val flushLabel  = Label("fflush")
 

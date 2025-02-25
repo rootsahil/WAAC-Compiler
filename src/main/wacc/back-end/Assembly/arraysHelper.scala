@@ -3,6 +3,7 @@ package wacc
 import SpecialReg.* 
 import IOHelper._
 import LoadOrStore.*
+import ErrorHelper._
 
 
 object ArraysHelper {
@@ -83,55 +84,6 @@ object ArraysHelper {
     (label ++ accessInstr ++ instr ++ restoreLRRet, funcUsed ++ funcs)
     }
 
-    
-    def outOfBoundsInstr(): ((List[AsmInstr], FuncDefs)) = {
-         val errorStringLabel = Label(".L._errOutOfBounds_str0")
-         val errorMessage = s"fatal error: array index %d out of bounds\n"
-         val wordData = generateWordsHelper(List((errorStringLabel, errorMessage)))
-         val instr = List(
-            LabelDef(outOfBoundsLabel),
-            BL(prints),
-            MOV(RegX(0), Imm(0)),
-            BL(flushLabel),
-            MOV(returnRegW, Imm(ERROR_EXIT_CODE)),
-            BL(exitLabel)
-         )
-         (instr, List((prints, funcPrintc)))
-        }
-    def outOfMemoryInstr(): ((List[AsmInstr], FuncDefs) )= {
-        val errorStringLabel = Label(".L._errOutOfMemory_str0")
-        val errorMessage = s"fatal error: out of memory\n"
-        val wordData = generateWordsHelper(List((errorStringLabel, errorMessage)))
-        val instr = List(
-            LabelDef(outOfMemoryLabel),
-            ADR(mallocReturnReg, errorStringLabel),
-            BL(prints),
-            MOV(returnRegW, Imm(ERROR_EXIT_CODE)),
-            BL(exitLabel)
-        )
-        (wordData ++ instr, List((prints, funcPrints)))
-    }
-
-    def mallocInstr(): (List[AsmInstr], FuncDefs) = {
-        val mallocReturnReg = RegX(0)
-        val defineLabel = List(LabelDef(mallocLabel))
-        val instr = List(
-            BL(Label("malloc")),
-            CBZ(mallocReturnReg, outOfMemoryLabel)
-        )
-        val finalInstr = defineLabel ++ storeLR ++ instr ++ restoreLRRet
-        val (outOfMemory, funcs) = outOfMemoryInstr()
-        val funcUsed = List((outOfMemoryLabel, outOfMemory))
-        (finalInstr, funcUsed ++ funcs)
-
-    }
-    // def getFuncsForArrayStore(): (List[AsmInstr], FuncDefs) = {
-    //     val branchInstr = List(BL(arrayStoreLabel))
-    //     val (arrayStoreInstr, funcs) = arrayStore()
-    //     val funcList = List((arrayStoreLabel, arrayStoreInstr))
-    //     (branchInstr, funcList ++ funcs)
-    // }
-
     def arrayAllocHelper(
         dest: IRTemp, 
         size: Int,
@@ -156,5 +108,4 @@ object ArraysHelper {
         val funcUsed = List((mallocLabel, malloc))
         (allocateInstr, funcUsed ++ funcs)
         }
-
 }
