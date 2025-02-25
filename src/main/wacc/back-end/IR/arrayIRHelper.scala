@@ -4,6 +4,21 @@ import scala.collection.mutable.ListBuffer
 
 
 object ArrayIRHelper{
+    // note that the type of the IRAtom returned from these allocated arrays 
+    // don't have correct types yet 
+    def allocateArray(exprs: List[Expr], tempTable: TempVarTable
+    ): (List[IRInstr], IRTemp, TempVarTable) = {
+      val length = exprs.length 
+      length match {
+        case 0 => 
+          allocateEmptyArray(tempTable)
+        case 1 => 
+          allocate1DArray(exprs, tempTable)
+        case _ => 
+          allocateMDArray(exprs, tempTable)
+      }
+    }
+
 
     // creation of array 
     def allocate1DArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {

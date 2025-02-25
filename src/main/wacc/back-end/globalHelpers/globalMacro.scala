@@ -10,6 +10,8 @@ val ERROR_EXIT_CODE = -1
 val CHR_COMPARE = 0xffffff80
 val LARGE_IMM_BOUND = 65536
 val LSL_SHIFT = 16
+val PAIR_ELEMENT_NUM = 2
+val NULL_CODE = 1
 
 // Labels
 val exitLabel = Label("exit")
@@ -21,6 +23,7 @@ val errBadChrStrLabel = Label(".L._errBadChar_str0")
 val printfLabel = Label("printf")
 val errDivZeroLabel = Label("_errDevZero")
 val errDivZeroStrLabel = Label(".L._errDivZero_str0")
+val mallocLabel = Label("_malloc")
 
 // Error messages
 val errOverflowMsg = "fatal error: integer overflow or underflow occurred\\n"
@@ -34,6 +37,7 @@ val restoreLRRet = List(
     RET())
 
 // Reg
+val mallocInputReg = RegW(0)
 val mallocReturnReg = RegX(0)
 val errorReturnReg = RegX(0)
 val returnRegW = RegW(0)
@@ -41,6 +45,7 @@ val returnRegX = RegX(0)
 val arrayIndexReg = RegW(17)
 val arrayValReg = RegX(8)
 val arrayReg = RegX(7)
+val pairAddrReg = RegX(16)
 
 enum LoadOrStore{
     case LOAD_MODE

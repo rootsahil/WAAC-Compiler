@@ -62,4 +62,28 @@ class TempVarTable {
     if (offset % 16  == 0) offset
     else (offset - 8)
   }
+
+  def updateTempType(temp: IRTemp, newType: SemType): Unit = {
+  table.get(temp.id) match {
+    case Some(tempInfo) =>
+      table.update(temp.id, tempInfo.copy(typ = newType))
+    case None =>
+      throw new RuntimeException(s"Temporary variable ${temp.id} not found")
+  }
+  }
+  // if the target temp has ? type, update it with the type of sourceTemp
+  // used in assignments and vardecl while the type might be tied to the lhs 
+  def unifyTempType(sourceTemp: IRTemp, targetTemp: IRTemp): Unit = {
+  (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
+    case (Some(sourceInfo), Some(targetInfo)) =>
+      if (targetInfo.typ == ?) { 
+        table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
+      }
+    case (None, _) =>
+      throw new RuntimeException(s"Source temporary variable ${sourceTemp.id} not found")
+    case (_, None) =>
+      throw new RuntimeException(s"Target temporary variable ${targetTemp.id} not found")
+  }
+  } 
+
 }
