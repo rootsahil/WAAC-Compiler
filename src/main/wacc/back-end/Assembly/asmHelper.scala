@@ -5,7 +5,18 @@ object AsmHelper {
   def loadOperand(atom: IRAtom, dst: Reg, table: TempVarTable): List[AsmInstr] = atom match {
     case IRBool(value) => if(value) List(MOV(dst, Imm(1))) else List(MOV(dst, Imm(0))) 
     case IRChar(value) => List(MOV(dst, Imm(value.toInt)))
-    case IRInt(value) => List(MOV(dst, Imm(value)))
+    case IRInt(value) =>
+      if value < LARGE_IMM_BOUND && value > -LARGE_IMM_BOUND then
+        List(MOV(dst, Imm(value)))
+      else
+        val lower16 = value & 0xFFFF  // Extract lower 16 bits
+        val upper16 = (value >> 16) & 0xFFFF // Extract upper 16 bits
+
+        List(
+          MOV(dst, Imm(lower16)),  // Move lower 16 bits first
+          MOVK(dst, Imm(upper16), LslImm(LSL_SHIFT)) // Insert upper 16 bits at LSL 16
+        )
+
     case IRStringLabel(label) => List(ADRP(dst, Label(label)),
                                       ADDLabelLo(dst, dst, Label(label)))
     case t@IRTemp(_) => loadTemp(t, dst, table)

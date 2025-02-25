@@ -71,7 +71,8 @@ object parser {
         Lte <# lessThanOrEqual
       ),
       Ops(InfixN)(Eq <# equalsOp, Neq <# notEquals),
-      Ops(InfixR)(And <# and, Or <# or)
+      Ops(InfixR)(And <# and),
+      Ops(InfixR)(Or <# or)
     )
 
   // Statement parsing

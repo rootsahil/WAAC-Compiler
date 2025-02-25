@@ -16,6 +16,9 @@ def operandToString(op: AsmOperand): String = op match {
 
   // Immediate values
   case Imm(value) => s"#$value"
+  case LslImm(value) => s"lsl #$value"
+
+  case SXTW => "sxtw"
 
   // addresses 
   case StackAddr(ofs) => s"#${ofs}"
