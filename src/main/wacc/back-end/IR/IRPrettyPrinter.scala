@@ -98,12 +98,12 @@ object IRPrettyPrinter {
     case IRJumpTrue(c, lab) =>
       s"if ($c is true) jump $lab"
 
-    case IRFuncDef(name, params, body) =>
-      val pStr = params.map(ppOperand).mkString(", ")
-      val bodyStr = body.map(ppInstr).mkString("\n    ")
-      s"""func $name($pStr) {
-         |    $bodyStr
-         |}""".stripMargin
+    // case IRFuncDef(name) =>
+    //   val pStr = params.map(ppOperand).mkString(", ")
+    //   val bodyStr = body.map(ppInstr).mkString("\n    ")
+    //   s"""func $name($pStr) {
+    //      |    $bodyStr
+    //      |}""".stripMargin
 
     case IRCall(d, fn, args) =>
       s"$d = call $fn(${args.mkString(", ")})"

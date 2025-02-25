@@ -62,4 +62,14 @@ class TempVarTable {
     if (offset % 16  == 0) offset
     else (offset - 8)
   }
+
+  def printTable() = {
+    println(s"TABLE:")
+    table.foreach {
+      case (tn, TempInfo(Some(qn), off, typ)) =>
+        println(s"entry: temp $tn -> $qn, $off, $typ")
+      case (tn, TempInfo(None, off, typ)) =>
+        println(s"entry: $tn -> anon, $off, $typ")
+    }
+  }
 }

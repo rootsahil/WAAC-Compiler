@@ -4,7 +4,12 @@ object IRHelpers {
 
   def extractName(expr: Expr): String = expr match {
     case Ident(StrName(s))   => s
-    case Ident(QualName(qn)) => s"var$qn"
+    case Ident(QualName(qn)) =>
+      val funcName = SymbolTable.lookUpFuncName(qn) match {
+        case Some(n) => n
+        case None => qn
+      }
+      s"wacc_$funcName"
     // fallback if you want
     case _ => "<anon>"
   }

@@ -1,3 +1,5 @@
-begin
-  int y = 2000000000 * 1000000000
+begin 
+int x(int y, int z) is int a = 4; return a end
+int a = 8;
+println a
 end

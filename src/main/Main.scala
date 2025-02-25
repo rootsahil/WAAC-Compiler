@@ -43,7 +43,7 @@ def main(args: Array[String]): Unit = {
             // generate data section
             val data = generateDataSection()
             // Generate assembly instructions and function map 
-            val (instrs, funcMap) = asmInstrGenerator(ir, tempTable)
+            val (instrs, funcMap) = asmInstrGenerator(ir, tempTable, new FunctionMap())
             
             val functions = funcMap.getAllFunctions()
 

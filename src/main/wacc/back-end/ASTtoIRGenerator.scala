@@ -1,6 +1,7 @@
 package wacc
 
 import scala.collection.mutable.ListBuffer
+import scala.collection.mutable.Map
 
 object ASTToIRGenerator {
 
@@ -9,20 +10,24 @@ object ASTToIRGenerator {
   import LabelGenerator._
   import ArrayIRHelper._
 
+  val funcIRMap: Map[String, (List[IRVar], List[IRInstr], TempVarTable)] = Map()
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
     val tempVarTable = new TempVarTable()
 
     // 1) convert each function
-    val funcIRs = program.functions.flatMap(fn => generateIRFunc(fn))
+    val funcDefs = program.functions.map { fn =>
+      val (fname, paramTemps, instrs, funcTable) = generateIRFunc(fn)
+      funcIRMap += (fname -> (paramTemps, instrs, funcTable))
+      IRFuncDef(fname)
+    }
 
     // 2) Convert the main body statement
     val (mainIR, finalTable) = generateIRStmt(program.stmt, tempVarTable)
-
-    (funcIRs ++ mainIR, finalTable)
+    (funcDefs ++ mainIR, finalTable)
   }
 
-  private def generateIRFunc(func: Func): List[IRInstr] = {
+  private def generateIRFunc(func: Func): (String, List[IRVar], List[IRInstr], TempVarTable) = {
 
     val table = new TempVarTable()
 
@@ -36,8 +41,7 @@ object ASTToIRGenerator {
     }
 
     val (bodyIR, _) = generateIRStmt(func.stmt, table)
-
-    List(IRFuncDef(fnName, paramTemps, bodyIR))
+    (fnName, paramTemps, bodyIR, table)
   }
 
   def generateIRStmt(stmt: Stmt, tempTable: TempVarTable
@@ -301,19 +305,19 @@ object ASTToIRGenerator {
       // reading from fst or snd
       generateIRPairElem(pe, tempTable)
 
-    // case FunctionCall(fnExpr, args) =>
-    //   val (fnInstrs, fnOp, tabFn) = generateIRExpr(fnExpr, tempTable)
-    //   val (paramInstrs, paramOps, tabParams) =
-    //     args.foldLeft((List.empty[IRInstr], List.empty[Operand], tabFn)) {
-    //       case ((accI, accOps, accT), argE) =>
-    //         val (i, op, t) = generateIRExpr(argE, accT)
-    //         (accI ++ i, accOps :+ op, t)
-    //     }
-    //   val freshRet = tabParams.addAnonymousTemp()
-    //   // use our helper to get the call name
-    //   val callName = extractNameOperand(fnOp)
-    //   val callInstr = List(IRCall(freshRet, callName, paramOps), jumpEnd) ++
-    //   (fnInstrs ++ paramInstrs :+ callInstr, freshRet, tabParams)
+    case FunctionCall(fnExpr, args) =>
+      val (fnInstrs, fnOp, tabFn) = generateIRExpr(fnExpr, tempTable)
+      val (paramInstrs, paramOps, tabParams) =
+        args.foldLeft((List.empty[IRInstr], List.empty[Operand], tabFn)) {
+          case ((accI, accOps, accT), argE) =>
+            val (i, op, t) = generateIRExpr(argE, accT)
+            (accI ++ i, accOps :+ op, t)
+        }
+      val freshRet = tabParams.addAnonymousTemp(?)
+      // use our helper to get the call name
+      val callName = extractNameOperand(fnOp)
+      val callInstr = List(IRCall(freshRet, callName, paramOps)) //, jumpEnd) ++
+      (fnInstrs ++ paramInstrs ++ callInstr, freshRet, tabParams)
   }
 
 

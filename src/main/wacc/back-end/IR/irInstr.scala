@@ -64,7 +64,7 @@ case class IRJump(label: IRLabel)       extends IRInstr
 case class IRJumpTrue(cond: Operand, label: IRLabel) extends IRInstr
 
 // Function-related
-case class IRFuncDef(name: String, params: List[IRVar], body: List[IRInstr]) extends IRInstr
+case class IRFuncDef(name: String) extends IRInstr
 case class IRCall(dst: Operand, name: String, args: List[Operand])           extends IRInstr
 case class IRReturn(value: Operand)  extends IRInstr
 

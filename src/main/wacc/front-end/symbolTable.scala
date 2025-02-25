@@ -96,4 +96,10 @@ object SymbolTable {
       case None            => None // Return None if not found
     }
   }
+
+  def lookUpFuncName(qn: QualifiedName): Option[Name] = {
+   funcMap.get(qn).map { case (name, _, _) =>
+      name // Return the name of the function, if found
+    }
+  }
 }

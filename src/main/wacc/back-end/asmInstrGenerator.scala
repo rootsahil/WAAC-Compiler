@@ -8,16 +8,27 @@ import AsmHelper._
 import ArraysHelper._
 import LoadOrStore.*
 import ErrorHelper._
+import wacc.ASTToIRGenerator.funcIRMap
 
 object AsmGenerator {
 
-    def asmInstrGenerator(ir: List[IRInstr], table: TempVarTable): (List[AsmInstr], FunctionMap) = {
+    def asmInstrGenerator(ir: List[IRInstr], table: TempVarTable, funcMap: FunctionMap): (List[AsmInstr], FunctionMap) = {
       val prologue: List[AsmInstr]= commonPrologue()
       val epilogue: List[AsmInstr]= commonEpilogue()
       val setUpStack: List[AsmInstr] = allocateStack(table)
       val restoreStackInstr: List[AsmInstr] = restoreStack(table)
-      val funcMap = new FunctionMap()
       val translatedInstr: List[AsmInstr] = ir.flatMap {
+        case IRFuncDef(name) =>
+          val (_, body, funcTable) = funcIRMap.get(name) match {
+            case Some(n) => n
+            case None => "anon"
+          }
+          // scala.Predef.println(s"$name -> $body")
+          // funcTable.printTable()
+          val (instrs, _) = asmInstrGenerator(body, funcTable, funcMap)
+          // scala.Predef.println(s"Instrs: $instrs")
+          funcMap.addFunction(Label(name), List(LabelDef(Label(name))) ++ instrs)
+          Nil
         case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
         // case IRReturn(value) => asmExprGenerator(value) ++ List(MOV(RegW(0), opToAsmOp(value)))
         case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table, funcMap)
