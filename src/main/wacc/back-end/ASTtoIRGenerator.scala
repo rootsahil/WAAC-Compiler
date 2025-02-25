@@ -103,27 +103,41 @@ object ASTToIRGenerator {
           instrBuffer += IRArrStore8(indexAtom, tempVar)
         }
       }
-      (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tabL)
-
+      (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
+    
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
       val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
       val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
       val loadBaseArray = List(IRLoadArray(irAtom, tabL))
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
-
-      // Iterate through indices and generate instructions
-      for (i <- 0 until indices.length)  {
-        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
-        instr.foreach(instrBuffer += _) 
-        tempVarTable = updatedTable
-        if (i != indices.length - 1) {
-          instrBuffer += IRArrLoad8(indexAtom)
-        } else {
-          instrBuffer += IRArrStore4(indexAtom, rhsOp)
+      rhsOp match {
+        case IRChar(_) => 
+          for (i <- 0 until indices.length)  {
+          val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+          instr.foreach(instrBuffer += _) 
+          tempVarTable = updatedTable
+          if (i != indices.length - 1) {
+            instrBuffer += IRArrLoad8(indexAtom)
+          } else {
+            instrBuffer += IRArrStore1(indexAtom, rhsOp)
+          }
+        }
+        case _ =>
+        // Iterate through indices and generate instructions
+        for (i <- 0 until indices.length)  {
+          val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+          instr.foreach(instrBuffer += _) 
+          tempVarTable = updatedTable
+          if (i != indices.length - 1) {
+            instrBuffer += IRArrLoad8(indexAtom)
+          } else {
+            instrBuffer += IRArrStore4(indexAtom, rhsOp)
+          }
         }
       }
-      (exprInstr ++ loadBaseArray ++ instrBuffer.toList, tabL)
+      
+      (rhsInstrs ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
     
     // case AssignmentStmt(LvalueArrayElem(base, indices), rhs) =>
     //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
@@ -326,22 +340,62 @@ object ASTToIRGenerator {
       }
 
     // array indexing on the left side => load from array
-    case ArrayElem(baseExpr, indices) =>
-      val newTemp = tempTable.addAnonymousTemp(?)
+    case ArrayElem(baseExpr@Ident(QualName(qn)), indices) =>
+      val finalType: SemType = SymbolTable.lookUpVar(qn).get match {
+        case KnownType.Array(typ, dim) => 
+          if (dim == indices.length) {
+            typ
+          } else {
+            KnownType.Array(typ, dim - indices.length)
+          }
+      }
+      val newTemp = tempTable.addAnonymousTemp(finalType)
       val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr, tempTable)
       val loadBaseArray = List(IRLoadArray(irAtom, tabL))
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
-
-      // Iterate through indices and generate instructions
-      for (i <- 0 until indices.length)  {
-        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
-        instr.foreach(instrBuffer += _) 
-        tempVarTable = updatedTable
-        instrBuffer += IRArrLoad8(indexAtom) 
+      val finalLoad = finalType match {
+        case KnownType.Array(_, _) => 
+          for (i <- 0 until indices.length)  {
+          val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+          instr.foreach(instrBuffer += _) 
+          tempVarTable = updatedTable
+          instrBuffer += IRArrLoad8(indexAtom)
+          }
+          val bringElementToStack = List(IRArrayPointerToStack(newTemp))
+          instrBuffer.toList ++ bringElementToStack
+        case KnownType.Char => 
+          // Iterate through indices and generate instructions
+          for (i <- 0 until indices.length)  {
+            val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+            instr.foreach(instrBuffer += _) 
+            tempVarTable = updatedTable
+            if (i != indices.length - 1) {
+              instrBuffer += IRArrLoad8(indexAtom)
+            } else {
+              instrBuffer += IRArrLoad1(indexAtom)
+            }
+          }
+          val bringElementToStack = List(IRCharToStack(newTemp))
+          instrBuffer.toList ++ bringElementToStack
+        case _ => 
+          // Iterate through indices and generate instructions
+          for (i <- 0 until indices.length)  {
+            val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
+            instr.foreach(instrBuffer += _) 
+            tempVarTable = updatedTable
+            if (i != indices.length - 1) {
+              instrBuffer += IRArrLoad8(indexAtom)
+            } else {
+              instrBuffer += IRArrLoad4(indexAtom)
+            }
+          }
+          val bringElementToStack = List(IRArrayElementToStack(newTemp))
+          instrBuffer.toList ++ bringElementToStack
       }
-      val bringElementToStack = List(IRArrayElementToStack(newTemp))
-      (exprInstr ++ loadBaseArray ++ instrBuffer.toList ++ bringElementToStack, newTemp , tempVarTable)
+
+      
+      (exprInstr ++ loadBaseArray ++ finalLoad, newTemp , tempVarTable)
 
     // unary ops
     case Not(e) => genUnaryOp(IROp.Not, e, tempTable)

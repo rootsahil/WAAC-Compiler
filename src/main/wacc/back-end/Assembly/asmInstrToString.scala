@@ -7,6 +7,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case BEQ(label) => s"b.eq ${operandToString(label)}"
   case BNE(label) => s"b.ne ${operandToString(label)}"
   case BLT(label) => s"b.lt ${operandToString(label)}"
+  case BGE(label) => s"b.ge ${operandToString(label)}"
   case B(label)   => s"b ${operandToString(label)}"
   case CBZ(reg, label) => s"cbz ${operandToString(reg)}, ${operandToString(label)}"
 
@@ -39,14 +40,24 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   // loading and storing 
   case LDR(dest, addr) => 
     s"ldr ${operandToString(dest)}, [fp, ${operandToString(addr)}]"
-  case LDR_GENERAL(dest, addr) => 
-  s"ldr ${operandToString(dest)}, [${operandToString(addr)}]"
-
+  case LDR_GENERAL(dest, addr, offset, mode) => 
+  s"ldr ${operandToString(dest)}, [${operandToString(addr)}${formatOffsetMode(offset, mode)}"
+  case LDR_WITH_SHIFT(dest, r1, r2, ofs) =>
+  s"ldr ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
   case STR(src, ofs) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
   case STORE(dest, src, ofs, mode) => 
     s"str ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
-  
+  case STRB(dest, src, ofs, mode) => 
+    s"strb ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
+  case STRB_STACK(src, ofs) => 
+    s"strb ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
+  case STR_WITH_SHIFT(dest, r1, r2, ofs) =>
+  s"str ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
+  case STRB_WITH_SHIFT(dest, r1, r2) =>
+  s"strb ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}]"
+  case LDRB_WITH_SHIFT(dest, r1, r2) =>
+  s"str ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}]"
   case STUR(src, target, ofs) =>
     s"stur ${operandToString(src)}, [${operandToString(target)}, ${operandToString(ofs)}]"
 
@@ -97,6 +108,7 @@ def formatOffsetMode(offset: Option[Imm], mode: Option[OfsMode]): String = {
     case Some(OfsMode.PreIndex)    => s"$offsetStr]!"
     case Some(OfsMode.PostIndex)    => if (offset.isDefined) s"], ${operandToString(offset.get)}" else "]"
     case Some(OfsMode.SignedOffset) => s"$offsetStr]"
+    case None => s"]"
     case _ => ""
   }
 }

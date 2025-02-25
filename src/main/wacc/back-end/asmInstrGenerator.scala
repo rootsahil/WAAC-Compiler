@@ -7,6 +7,7 @@ import LabelGenerator._
 import AsmHelper._
 import ArraysHelper._
 import LoadOrStore.*
+import ErrorHelper._
 
 object AsmGenerator {
 
@@ -61,6 +62,16 @@ object AsmGenerator {
           funcMap.addFunctions(funcs)
           instr
 
+        case  IRArrayAllocString(dst: IRTemp, size: Int) =>
+          val rem = (size % BYTES_PER_ARRAY_ELEMENT) match {
+            case 0 => 0
+            case _ => 1
+          }
+          val totalSize = size + rem +BYTES_PER_ARRAY_ELEMENT
+          val (instr, funcs) = arrayAllocHelper(dst, size, totalSize, table)
+          funcMap.addFunctions(funcs)
+          instr
+
         case  IRArrayAlloc1D(dst: IRTemp, size: Int) =>
           val totalSize = (size + 1) * BYTES_PER_ARRAY_ELEMENT
           val (instr, funcs) = arrayAllocHelper(dst, size, totalSize, table)
@@ -72,6 +83,14 @@ object AsmGenerator {
           val (instr, funcs) = arrayAllocHelper(dst, size, totalSize, table)
           funcMap.addFunctions(funcs)
           instr
+
+        case IRArrayInitString(arr: IRTemp, index: Int, srcVal: IRAtom) =>
+          val tempRegVal = RegW(8)
+          val tempRegArr = RegX(9)
+          val loadArr = loadOperand(arr, tempRegArr, table)
+          val loadValue = loadOperand(srcVal, tempRegVal, table)
+          val instr = List(STRB(tempRegVal, tempRegArr, Some(Imm(index)), Some(OfsMode.SignedOffset)))
+          loadArr ++ loadValue ++ instr
 
         case IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val addressOfs = index * BYTES_PER_ARRAY_ELEMENT
@@ -96,7 +115,23 @@ object AsmGenerator {
         case IRLoadArray(baseAddress, table) =>
           val loadInstrs = loadOperand(baseAddress, RegX(7), table)
           loadInstrs
-        
+        case IRArrLoad1(indexAtom) =>
+          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
+          val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 1)
+          val branchInstr = List(BL(arrayLoad1Label))
+          val funcUsed = List((arrayLoad1Label, instrs))
+          funcMap.addFunctions(funcs ++ funcUsed)
+          loadIndexToIndexReg ++ branchInstr
+          
+        case IRArrStore1(indexAtom, tempVar) =>
+         val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
+         val loadValToValReg = loadOperand(tempVar ,arrayValReg, table)
+         val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 1)
+         val branchInstr = List(BL(arrayStore1Label))
+         val funcUsed = List((arrayStore1Label, instrs))
+         funcMap.addFunctions(funcs ++ funcUsed)
+         loadIndexToIndexReg ++ loadValToValReg ++ branchInstr
+
         case IRArrLoad4(indexAtom) =>
           val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
           val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 4)
@@ -133,61 +168,13 @@ object AsmGenerator {
           funcMap.addFunctions(funcs ++ funcUsed)
           loadIndexToIndexReg ++ loadValToValReg ++ branchInstr
 
-
-        // case IRCheckBounds(index) => 
-
-
-          // val loadIndexInstr = loadOperand(index, RegX(17), table)
-          // val boundsCheckInstr = List (
-
-          //   //check if index is negative <0
-          //   CMP(RegX(17), Imm(0)),
-          //   BLT(outOfBoundsLabel),
-
-          //   // loading length of array and comparing index with it
-
-          //   LDUR(RegW(9), RegX(7), Some(Imm(-BYTES_PER_ARRAY_ELEMENT))),
-          //   CMP(RegW(17), RegW(9)),
-          //   BGE(outOfBoundsLabel)
-
-          // )
-          // val (outOfBounds, funcs) = outOfBoundsInstr()
-          // val funcUsed = List((outOfBoundsLabel, outOfBounds))
-          // funcMap.addFunctions(funcs++funcUsed)
-          
-          // loadIndexInstr ++ boundsCheckInstr
-
-        // put the addr of added ofs from the array in RegX(8)
-        // case IRAccessIndex() =>
-        //   List (
-        //     LSL(RegX(17), RegX(17), Imm(2)),
-        //     ADD(RegX(8), RegX(7), RegX(17))
-        //   )
-        // memory addr of value to be access is stored in RegX(8)
-        // used to update Reg(7)
-        // case IRUpdateArrayReg() =>
-
-        //    List(LDUR(RegX(7), RegX(8), None, None))
-        
-        // case IRStoreArray(tempVar) =>
-
-        //   val tempReg =  RegX(18)
-          
-        //   val loadPointerInstrs = loadOperand(tempVar, tempReg, table)
-
-        //   val storeInstr = List(STORE(tempReg, RegX(8), None, None))
-
-        //   loadPointerInstrs ++ storeInstr
-        
         case IRArrayElementToStack(tempVar) =>
-          val tempReg = RegX(9)
-          List(
-            LDR(tempReg, RegX(7)),
-            STR(tempReg, Imm(table.getOffsetFromTemp(tempVar)))
-          )
-          
-
-
+          List(STR(RegW(7), Imm(table.getOffsetFromTemp(tempVar))))
+        case IRArrayPointerToStack(tempVar) =>
+          List(STR(RegX(7), Imm(table.getOffsetFromTemp(tempVar))))
+        case IRCharToStack(tempVar) =>
+          List(STRB_STACK(RegW(7), Imm(table.getOffsetFromTemp(tempVar))))
+  
         case _ => List.empty[AsmInstr] // works for skip 
       }
 

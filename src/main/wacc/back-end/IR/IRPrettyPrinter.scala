@@ -80,7 +80,10 @@ object IRPrettyPrinter {
       s"$dst = alloc_array_MD($size)"
 
     case IRArrayElementToStack(tempVar: IRAtom) =>
-      s"storing element at addr in x8 at $tempVar"
+      s"storing element at x7 at $tempVar"
+
+    case IRArrayPointerToStack(tempVar: IRAtom) =>
+      s"storing pointer at x7 at $tempVar"
 
     case IRArrayInit1D(arr, index, srcVal) =>
       s"$arr[$index] := $srcVal"

@@ -47,14 +47,35 @@ object ArrayIRHelper{
       (List(allocateEmptyArray), newTemp, table)
     }
 
+    def allocateStringArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
+    // e.g. allocate array + store each element
+      val (elemInstrs, elemOperands, updatedTable) =
+        exprs.foldLeft((List.empty[IRInstr], List.empty[Operand], tempTable)) {
+          case ((accI, accOps, accT), e) =>
+            val (i, op, t) = generateIRExpr(e, accT)
+            (accI ++ i, accOps :+ op, t)
+        }
+      val freshArr = updatedTable.addAnonymousTemp(?)
+      val allocInstr = IRArrayAllocString(freshArr, exprs.size)
+      val storeInstrs = elemOperands.zipWithIndex.map { case (op, i) =>
+        IRArrayInitString(freshArr, i, op.asInstanceOf[IRAtom])
+      }
+      (elemInstrs ++ (allocInstr +: storeInstrs), freshArr, updatedTable)
+    }
+
     def arrayAssignment(
       qName: QualifiedName, 
       exprs: List[Expr], 
       table: TempVarTable
       ): (List[IRInstr], TempVarTable) = {
       val tempVar = table.addTemp(qName) 
-      val KnownType.Array(t, dim) = SymbolTable.lookUpVar(qName).get
-      val (instr, temp, newTable) = dim match {
+      val arrayDim = SymbolTable.lookUpVar(qName).get match {
+        case KnownType.Array(KnownType.Char, dim) => 0
+        case KnownType.String        => 0
+        case KnownType.Array(_, dim) => dim
+      }
+      val (instr, temp, newTable) = arrayDim match {
+        case 0 => allocateStringArray(exprs, table)
         case 1 => allocate1DArray(exprs, table)
         case _ => allocateMDArray(exprs, table) 
       }
