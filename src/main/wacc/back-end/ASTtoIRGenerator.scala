@@ -53,47 +53,37 @@ object ASTToIRGenerator {
     // skip
     case SkipStmt =>
       (Nil, tempTable)
-    
-    case VarDeclStmt(_, Ident(QualName(name)), NewPair(ex1, ex2)) =>
-      val (instrs1, op1, tab1) = generateIRExpr(ex1, tempTable)
-      val (instrs2, op2, tab2) = generateIRExpr(ex2, tab1)
-      val newTemp = tab1.addTemp(name)
-      val newPairInstr = IRNewPair(newTemp, op1, op2)
-      (instrs1 ++ instrs2 :+ newPairInstr, tab2)
 
-    // empty array 
-    case VarDeclStmt(_, Ident(QualName(name)), ArrayLiteral(Nil)) => 
-      emptyArrayAssignment(name, tempTable)
-    // defined array 
     case VarDeclStmt(_, Ident(QualName(name)), ArrayLiteral(exprs)) =>
-      arrayAssignment(name, exprs, tempTable)
+      exprs match {
+          case Nil => emptyArrayAssignment(name, tempTable)
+          case _   => arrayAssignment(name, exprs, tempTable)
+        }
       
-    // var-declaration: e.g. int x = ...
     case VarDeclStmt(_, Ident(QualName(name)), rv) =>
-      val (rvInstrs, rvOp, tab1) = generateIRRvalue(rv, tempTable)
+      val (rvInstrs, rvAtom, tab1) = generateIRRvalue(rv, tempTable)
       // allocate a new temp for this variable
       val newTemp = tab1.addTemp(name)
-      val assignInstr = IRAssign(newTemp, rvOp)
+      // ensure that if the rvAtom is a IRTemp, it has the correct type 
+      if (rvAtom.isInstanceOf[IRTemp]) {
+        tab1.unifyTempType(newTemp, rvAtom.asInstanceOf[IRTemp])
+      }
+      val assignInstr = IRAssign(newTemp, rvAtom)
       (rvInstrs :+ assignInstr, tab1)
 
-    // x = e, or arr[i] = e, or fst p = e, etc.
     case AssignmentStmt(LvalueIdent(Ident(QualName(name))), ArrayLiteral(exprs)) =>
       exprs match {
         case Nil => emptyArrayAssignment(name, tempTable)
         case _   => arrayAssignment(name, exprs, tempTable)
       }
+    
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), ArrayLiteral(exprs)) =>
-      val length = exprs.length 
-      val (allocateInstr, tempVar, tabR) = length match {
-        case 0 => 
-          allocateEmptyArray(tempTable)
-        case 1 => 
-          allocate1DArray(exprs, tempTable)
-        case _ => 
-          allocateMDArray(exprs, tempTable)
-      }
-      
+      val (allocateInstr, tempVar, tabR) = allocateArray(exprs, tempTable)
       val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
+
+      val KnownType.Array(typ, _) = tabL.lookupType(irAtom.asInstanceOf[IRTemp].id).get
+      tabL.updateTempType(tempVar, KnownType.Array(typ, 1))
+
       val loadBaseArray = List(IRLoadArray(irAtom, tabL))
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
@@ -112,12 +102,17 @@ object ASTToIRGenerator {
       (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
     
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
-      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
-      val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
-      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+      val (rhsInstrs, rvAtom, tabR) = generateIRRvalue(rhs, tempTable)
+      val (exprInstr, arrayTemp, tabL) = generateIRExpr(base, tabR)
+
+      // make sure the IRTemp records the correct type, eg newpairs are initialised with type ?
+      val elementType = tabL.lookupType(arrayTemp.asInstanceOf[IRTemp].id).get
+      tabL.updateTempType(rvAtom.asInstanceOf[IRTemp], elementType)
+
+      val loadBaseArray = List(IRLoadArray(arrayTemp, tabL))
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
-      rhsOp match {
+      rvAtom match {
         case IRChar(_) => 
           for (i <- 0 until indices.length)  {
           val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
@@ -126,7 +121,7 @@ object ASTToIRGenerator {
           if (i != indices.length - 1) {
             instrBuffer += IRArrLoad8(indexAtom)
           } else {
-            instrBuffer += IRArrStore1(indexAtom, rhsOp)
+            instrBuffer += IRArrStore1(indexAtom, rvAtom)
           }
         }
         case _ =>
@@ -138,29 +133,29 @@ object ASTToIRGenerator {
           if (i != indices.length - 1) {
             instrBuffer += IRArrLoad8(indexAtom)
           } else {
-            instrBuffer += IRArrStore4(indexAtom, rhsOp)
+            instrBuffer += IRArrStore4(indexAtom, rvAtom)
           }
         }
       }
       
       (rhsInstrs ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
-    case AssignmentStmt(LvaluePairElem(Fst(lv)), rhs) =>
-      val (subInstrs, pairOp, tabL) = generateIRLvalue(lv, tempTable)
-      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tabL)
-      val storeInstr = IRStoreFst(pairOp, rhsOp)
-      (subInstrs ++ rhsInstrs :+ storeInstr, tabL)
 
-    case AssignmentStmt(LvaluePairElem(Snd(lv)), rhs) =>
-      val (subInstrs, pairOp, tabL) = generateIRLvalue(lv, tempTable)
-      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tabL)
-      val storeInstr = IRStoreSnd(pairOp, rhsOp)
-      (subInstrs ++ rhsInstrs :+ storeInstr, tabL)
+    case AssignmentStmt(lv@LvaluePairElem(pe), rhs) => 
+      val (rhsInstrs, rhsAtom, tabR) = generateIRRvalue(rhs, tempTable)
+      val (loadPairElem, peAtom, tabL) = generateIRLvalue(lv, tabR)
+      tabL.unifyTempType(rhsAtom.asInstanceOf[IRTemp], peAtom.asInstanceOf[IRTemp])
+      val storeInstr = pe match {
+        case Fst(subLv)=> IRStoreFst(peAtom, rhsAtom)        
+        case Snd(subLv)=> IRStoreSnd(peAtom, rhsAtom)
+      }
+      (rhsInstrs++ loadPairElem :+ storeInstr, tabL)
 
     case AssignmentStmt(LvalueIdent(idExpr), rhs) =>
-      val (idInstrs, irt@IRTemp(_), tabL) = generateIRExpr(idExpr, tempTable)
+      val (idInstrs, irt, tabL) = generateIRExpr(idExpr, tempTable)
       val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tabL)
-      val assign = IRAssignment(irt, rhsOp)
-      (idInstrs ++ rhsInstrs :+ assign, tabL)
+      tabR.unifyTempType(rhsOp.asInstanceOf[IRTemp], irt.asInstanceOf[IRTemp])
+      val assign = IRAssignment(irt.asInstanceOf[IRTemp], rhsOp)
+      (idInstrs ++ rhsInstrs :+ assign, tabR)
 
     // printing
     case PrintStmt(expr) =>
