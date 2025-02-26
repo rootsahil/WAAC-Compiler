@@ -6,6 +6,7 @@ object AssignmentHelper {
   ): (List[IRInstr], IRAtom, TempVarTable) = lhs match {
       case LvalueIdent(ident) => generateIRExpr(ident, table)
       case LvaluePairElem(pe) => generateIRPairElem(pe, table)
+      case LvalueArrayElem(arrayElem) => generateIRExpr(arrayElem, table)
   }
   def generateIRRvalue(rvalue: Rvalue, table: TempVarTable
   ): (List[IRInstr], IRAtom, TempVarTable) = rvalue match {
@@ -63,7 +64,7 @@ object AssignmentHelper {
   // }
 
   def generateIRPairElem(pairElem: PairElem, table: TempVarTable
-  ): (List[IRInstr], IRAtom, TempVarTable) = pairElem match {
+  ): (List[IRInstr], IRTemp, TempVarTable) = pairElem match {
     case Fst(lv) =>
         val (lvInstrs, pairTemp@IRTemp(pairId), tabL) = generateIRLvalue(lv, table)
         val KnownType.Pair(t1, _) = tabL.lookupType(pairId).get
@@ -74,7 +75,7 @@ object AssignmentHelper {
         val (lvInstrs, pairTemp@IRTemp(pairId), tabL) = generateIRLvalue(lv, table)
         val KnownType.Pair(_, t2) = tabL.lookupType(pairId).get
         val freshTemp = tabL.addAnonymousTemp(t2)
-        val loadInstr: IRInstr = IRLoadFst(freshTemp, pairTemp)
+        val loadInstr: IRInstr = IRLoadSnd(freshTemp, pairTemp)
         (lvInstrs :+ loadInstr, freshTemp, tabL)
   }
 

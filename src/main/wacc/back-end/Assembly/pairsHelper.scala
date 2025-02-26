@@ -9,6 +9,7 @@ enum PairPosition {
 }
 
 object PairsHelper {
+    val freePairLabel = Label("_freepair")
     // convention: move the address of the pair to x16
     def allocateNewPair(): ((List[AsmInstr], FuncDefs)) = {
         val byteSize = PAIR_ELEMENT_NUM * BYTES_PER_POINTER
@@ -53,4 +54,17 @@ object PairsHelper {
             STR(tempReg, Imm(table.getOffsetFromTemp(destTemp)))
             )
     }
+    def freePairInstr(): ((List[AsmInstr], FuncDefs)) = {
+        val label = List(LabelDef(freePairLabel))
+        val freeInstr = List(
+            CBZ(returnRegX, nullErrorLabel),
+            BL(freeLabel),
+        )
+        val res = label ++ storeLR ++ freeInstr ++ restoreLRRet
+        val (nullInstr, funcs) = nullErrInstr()
+        val usedFunc = List((nullErrorLabel, nullInstr)) ++ funcs
+        (res, usedFunc)
+    }
+
+
 }

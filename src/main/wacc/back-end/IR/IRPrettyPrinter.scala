@@ -118,8 +118,10 @@ object IRPrettyPrinter {
       s"println $v"
     case IRRead(dst) =>
       s"read $dst"
-    case IRFree(v) =>
-      s"free $v"
+    case IRFreeArray(v) =>
+      s"free array $v"
+    case IRFreePair(v) =>
+      s"free pair $v"
   }
 
   // Utility to show an operand

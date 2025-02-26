@@ -70,17 +70,19 @@ class TempVarTable {
   }
   // if the target temp has ? type, update it with the type of sourceTemp
   // used in assignments and vardecl while the type might be tied to the lhs 
-  def unifyTempType(sourceTemp: IRTemp, targetTemp: IRTemp): Unit = {
-  (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
-    case (Some(sourceInfo), Some(targetInfo)) =>
-      if (targetInfo.typ == ?) { 
-        table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
+  def unifyTempType(source: IRAtom, target: IRAtom): Unit = (source, target) match {
+    case (sourceTemp: IRTemp, targetTemp: IRTemp) =>
+      (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
+        case (Some(sourceInfo), Some(targetInfo)) =>
+          if (targetInfo.typ == ?) { 
+            table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
+          }
+        case (None, _) =>
+          throw new RuntimeException(s"Source temporary variable ${sourceTemp.id} not found")
+        case (_, None) =>
+          throw new RuntimeException(s"Target temporary variable ${targetTemp.id} not found")
       }
-    case (None, _) =>
-      throw new RuntimeException(s"Source temporary variable ${sourceTemp.id} not found")
-    case (_, None) =>
-      throw new RuntimeException(s"Target temporary variable ${targetTemp.id} not found")
-  }
+    case _ =>
   } 
 
 }

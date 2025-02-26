@@ -212,7 +212,21 @@ object AsmGenerator {
           val storeInstr = storeIntoPair(value, SECOND_ELEMENT, table)
           funcMap.addFunctions(funcs)
           checkNullInstr ++ storeInstr
-
+        
+        // free 
+        case IRFreeArray(arrayTemp) => 
+          val tempReg = RegX(20)
+          val loadArray = loadOperand(arrayTemp, tempReg, table)
+          val revertPointer = SUB(returnRegX, tempReg, Imm(BYTES_PER_ARRAY_ELEMENT))
+          val free = BL(freeLabel)
+          loadArray ++ List(revertPointer, free)
+        
+        case IRFreePair(pair) => 
+          val loadPair = loadOperand(pair, returnRegX, table)
+          val free = List(BL(freePairLabel))
+          val (freePair, funcs) = freePairInstr()
+          funcMap.addFunctions(List((freePairLabel, freePair)) ++ funcs)
+          loadPair ++ free
   
         case _ => List.empty[AsmInstr] // works for skip 
       }
