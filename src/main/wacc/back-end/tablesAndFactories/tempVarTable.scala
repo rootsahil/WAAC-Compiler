@@ -60,13 +60,15 @@ class TempVarTable {
     else (offset - 8)
   }
 
-  def updateTempType(temp: IRTemp, newType: SemType): Unit = {
-  table.get(temp.id) match {
-    case Some(tempInfo) =>
-      table.update(temp.id, tempInfo.copy(typ = newType))
-    case None =>
-      throw new RuntimeException(s"Temporary variable ${temp.id} not found")
-  }
+  def updateTempType(atom: IRAtom, newType: SemType): Unit = atom match {
+    case temp: IRTemp =>
+      table.get(temp.id) match {
+        case Some(tempInfo) =>
+          table.update(temp.id, tempInfo.copy(typ = newType))
+        case None =>
+          throw new RuntimeException(s"Temporary variable ${temp.id} not found")
+      }
+    case _ =>
   }
   // if the target temp has ? type, update it with the type of sourceTemp
   // used in assignments and vardecl while the type might be tied to the lhs 
