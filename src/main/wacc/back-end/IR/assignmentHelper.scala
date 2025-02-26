@@ -66,14 +66,14 @@ object AssignmentHelper {
   def generateIRPairElem(pairElem: PairElem, table: TempVarTable
   ): (List[IRInstr], IRTemp, TempVarTable) = pairElem match {
     case Fst(lv) =>
-        val (lvInstrs, pairTemp@IRTemp(pairId), tabL) = generateIRLvalue(lv, table)
-        val KnownType.Pair(t1, _) = tabL.lookupType(pairId).get
+        val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table)
+        val KnownType.Pair(t1, _) = tabL.lookupType(pairTemp).get
         val freshTemp = tabL.addAnonymousTemp(t1)
         val loadInstr: IRInstr = IRLoadFst(freshTemp, pairTemp)
         (lvInstrs :+ loadInstr, freshTemp, tabL)
     case Snd(lv) => 
-        val (lvInstrs, pairTemp@IRTemp(pairId), tabL) = generateIRLvalue(lv, table)
-        val KnownType.Pair(_, t2) = tabL.lookupType(pairId).get
+        val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table)
+        val KnownType.Pair(_, t2) = tabL.lookupType(pairTemp).get
         val freshTemp = tabL.addAnonymousTemp(t2)
         val loadInstr: IRInstr = IRLoadSnd(freshTemp, pairTemp)
         (lvInstrs :+ loadInstr, freshTemp, tabL)

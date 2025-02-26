@@ -1,6 +1,7 @@
 package wacc
 
 import scala.collection.mutable
+import javax.management.RuntimeErrorException
 
 case class TempInfo(temp: Option[QualifiedName], offset: Int, typ: SemType)
 
@@ -46,8 +47,11 @@ class TempVarTable {
     }
   }
 
-  def lookupType(tempId: Int): Option[SemType] = {
-    table.get(tempId).map(_.typ)
+  def lookupType(tempAtom: IRAtom): Option[SemType] = {
+    tempAtom match {
+      case IRTemp(id) => table.get(id).map(_.typ)
+      case _ => None
+    }
   }
 
   def getOffset(tempId: Int): Int = {

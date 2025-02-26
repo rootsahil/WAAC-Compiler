@@ -30,9 +30,9 @@ object IOHelper{
                 BL(printp))
             (outputZero, printp, funcPrintp)
 
-        case t@IRTemp(id) =>
+        case t@IRTemp(_) =>
             val loadAtom = loadOperand(t, RegW(0), table)
-            val typ = table.lookupType(id)
+            val typ = table.lookupType(t)
             typ match {
                 case Some(KnownType.Int) =>
                     val res = loadAtom ++ List(BL(printi))
@@ -179,9 +179,9 @@ object IOHelper{
     }
 
     def genReadInstr(op: Operand, table: TempVarTable): (List[AsmInstr], Label, List[AsmInstr]) = op match {
-        case t@IRTemp(id) =>
+        case t@IRTemp(_) =>
             val loadAtom = loadOperand(t, RegW(0), table)
-            val typ = table.lookupType(id)
+            val typ = table.lookupType(t)
             typ match {
                 case Some(KnownType.Int) =>
                     val res = loadAtom ++ List(BL(readi))

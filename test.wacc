@@ -1,5 +1,10 @@
 begin 
-int x(int y, int z) is int a = 4; return a end
-int a = 8;
+int x(int y, int z) is int a = y + z; return a end
+int a = call x(2+6, 3*9);
 println a
 end
+
+#List(IRLoadArg(List(2,3)), IRCall(IRTemp(5), wacc_x), IRAssign(IRTemp(6),IRTemp(5)), IRPrintln(IRTemp(6)))
+#foreach irGenExpr
+#bl 
+#w0 -> memory

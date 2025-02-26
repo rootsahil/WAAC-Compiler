@@ -9,39 +9,41 @@ import ArrayIRHelper._
 import AssignmentHelper._
 
 object ASTToIRGenerator {
-  val funcIRMap: Map[String, (List[IRVar], List[IRInstr], TempVarTable)] = Map()
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
 
     val tempVarTable = new TempVarTable()
 
     // 1) convert each function
-    val funcDefs = program.functions.map { fn =>
-      val (fname, paramTemps, instrs, funcTable) = generateIRFunc(fn)
-      funcIRMap += (fname -> (paramTemps, instrs, funcTable))
-      IRFuncDef(fname)
+    program.functions.foreach { fn =>
+      generateIRFunc(fn)
     }
 
     // 2) Convert the main body statement
     val (mainIR, finalTable) = generateIRStmt(program.stmt, tempVarTable)
-    (funcDefs ++ mainIR, finalTable)
+    (mainIR, finalTable)
   }
 
-  private def generateIRFunc(func: Func): (String, List[IRVar], List[IRInstr], TempVarTable) = {
+  private def generateIRFunc(func: Func): Unit = {
 
-    val table = new TempVarTable()
-
+    val bodyTable = new TempVarTable() // function body table
 
     val fnName = extractName(func.ident)
 
-    val paramTemps: List[IRVar] = func.params.map { param =>
+    val paramTable = new TempVarTable()  // arguments passed to function 
+    func.params.map { param =>
       val qn = extractQualifiedNameOrAllocate(param.ident)
-      val t  = table.addTemp(qn)
-      IRVar(qn)
+      val t  = paramTable.addTemp(qn)
     }
 
-    val (bodyIR, _) = generateIRStmt(func.stmt, table)
-    (fnName, paramTemps, bodyIR, table)
+    val (bodyIR, _) = generateIRStmt(func.stmt, bodyTable)
+    val Ident(QualName(qn)) = func.ident
+    val retType = SymbolTable.lookUpFunc(qn) match {
+      case Some(_, typ, _) => typ
+      case None => ?
+    }
+    val newFuncIRInfo = FuncIRInfo(retType, bodyIR, bodyTable, paramTable)
+    FuncIRMap.addFuncToIRMap(IRLabel(fnName), newFuncIRInfo)
   }
 
   def generateIRStmt(stmt: Stmt, tempTable: TempVarTable
@@ -86,7 +88,7 @@ object ASTToIRGenerator {
       val (allocateInstr, tempVar, tabR) = allocateArray(exprs, tempTable)
       val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
 
-      val KnownType.Array(typ, _) = tabL.lookupType(irAtom.asInstanceOf[IRTemp].id).get
+      val KnownType.Array(typ, _) = tabL.lookupType(irAtom).get
       tabL.updateTempType(tempVar, KnownType.Array(typ, 1))
 
       val loadBaseArray = IRLoadArray(irAtom, tabL)
@@ -114,7 +116,7 @@ object ASTToIRGenerator {
       val (exprInstr, arrayTemp, tabL) = generateIRExpr(base, tabR)
 
       // make sure the IRTemp records the correct type, eg newpairs are initialised with type ?
-      val elementType = tabL.lookupType(arrayTemp.asInstanceOf[IRTemp].id).get
+      val elementType = tabL.lookupType(arrayTemp).get
       tabL.updateTempType(rvAtom, elementType)
 
       val loadBaseArray = IRLoadArray(arrayTemp, tabL)
@@ -194,7 +196,7 @@ object ASTToIRGenerator {
       val (exprInstrs, finalOp, updatedTable) = generateIRExpr(expr, tempTable)
       val freeInstr = finalOp match {
         case tempVar: IRTemp =>
-          updatedTable.lookupType(tempVar.id).get match {
+          updatedTable.lookupType(tempVar).get match {
             case KnownType.Array(_, _) => IRFreeArray(tempVar)
             case KnownType.Pair(_, _)  => IRFreePair(tempVar)
             case ? => throw new RuntimeException("Unexpected ? type in tempVar.")
@@ -278,19 +280,27 @@ object ASTToIRGenerator {
       // reading from fst or snd
       generateIRPairElem(pe, tempTable)
 
-    case FunctionCall(fnExpr, args) =>
-      val (fnInstrs, fnOp, tabFn) = generateIRExpr(fnExpr, tempTable)
-      val (paramInstrs, paramOps, tabParams) =
-        args.foldLeft((List.empty[IRInstr], List.empty[Operand], tabFn)) {
+    case FunctionCall(fnExpr@Ident(QualName(qn)), args) =>
+      val (paramInstrs, paramAtoms, tabParams) =
+        args.foldLeft((List.empty[IRInstr], List.empty[IRAtom], tempTable)) {
           case ((accI, accOps, accT), argE) =>
             val (i, op, t) = generateIRExpr(argE, accT)
             (accI ++ i, accOps :+ op, t)
         }
-      val freshRet = tabParams.addAnonymousTemp(?)
+      
+      val loadArgs = List(IRLoadArgs(paramAtoms))
+
+      val returnType = SymbolTable.lookUpFunc(qn) match {
+        case Some(_, typ, _) => typ
+        case _ => ?
+      }
+      // unsure whether return type is useful in the funcIRMap, but keep it until we finish functions
+      val freshRet = tabParams.addAnonymousTemp(returnType)
       // use our helper to get the call name
-      val callName = extractNameOperand(fnOp)
-      val callInstr = List(IRCall(freshRet, callName, paramOps)) //, jumpEnd) ++
-      (fnInstrs ++ paramInstrs ++ callInstr, freshRet, tabParams)
+      val funcNameLabel = IRLabel(extractName(fnExpr)) 
+      val callInstr = List(IRCall(freshRet, funcNameLabel)) 
+
+      (paramInstrs ++ loadArgs ++ callInstr, freshRet, tabParams)
   }
 
 

@@ -8,27 +8,7 @@ case class IRAssign(dst: IRTemp, src: Operand) extends IRInstr
 //temporarily here
 case class IRAssignment(dst: IRTemp, src: Operand) extends IRInstr
 
-// Binary operations
-case class IRMul(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRDiv(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRMod(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRAdd(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRSub(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRGt (dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRGte(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRLt (dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRLte(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IREq (dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRNeq(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IRAnd(dst: Operand, left: Operand, right: Operand) extends IRInstr
-case class IROr (dst: Operand, left: Operand, right: Operand) extends IRInstr
 
-// Unary operations
-case class IRNot(dst: Operand, src: Operand) extends IRInstr
-case class IRNeg(dst: Operand, src: Operand) extends IRInstr
-case class IRLen(dst: Operand, src: Operand) extends IRInstr
-case class IROrd(dst: Operand, src: Operand) extends IRInstr
-case class IRChr(dst: Operand, src: Operand) extends IRInstr
 
 // Pair creation and access
 case class IRNewPair(dst: IRTemp, fstOp: IRAtom, sndOp: IRAtom) extends IRInstr
@@ -64,9 +44,11 @@ case class IRJump(label: IRLabel)       extends IRInstr
 case class IRJumpTrue(cond: Operand, label: IRLabel) extends IRInstr
 
 // Function-related
-case class IRFuncDef(name: String) extends IRInstr
-case class IRCall(dst: Operand, name: String, args: List[Operand])           extends IRInstr
-case class IRReturn(value: Operand)  extends IRInstr
+
+// IRAtom as we are evaluating all parameters
+case class IRLoadArgs(args: List[IRAtom])               extends IRInstr 
+case class IRCall(dst: IRTemp, name: IRLabel)           extends IRInstr
+case class IRReturn(value: IRAtom)                     extends IRInstr
 
 // I/O
 case class IRExit(code: Operand)  extends IRInstr
