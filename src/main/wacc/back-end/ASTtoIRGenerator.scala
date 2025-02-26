@@ -280,7 +280,7 @@ object ASTToIRGenerator {
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
       val finalLoad = finalType match {
-        case KnownType.Array(_, _) => 
+        case KnownType.Array(_, _) |  KnownType.Pair(_, _) => 
           for (i <- 0 until indices.length)  {
           val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
           instr.foreach(instrBuffer += _) 
@@ -289,6 +289,7 @@ object ASTToIRGenerator {
           }
           val bringElementToStack = List(IRArrayPointerToStack(newTemp))
           instrBuffer.toList ++ bringElementToStack
+  
         case KnownType.Char => 
           // Iterate through indices and generate instructions
           for (i <- 0 until indices.length)  {
