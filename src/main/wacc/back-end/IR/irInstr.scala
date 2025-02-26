@@ -75,5 +75,6 @@ case class IRPrintln(value: Operand) extends IRInstr
 case class IRRead(dst: Operand)   extends IRInstr
 
 // Free statement
-case class IRFree(value: Operand) extends IRInstr
+case class IRFreeArray(arrayTemp: IRTemp) extends IRInstr
+case class IRFreePair(pairTemp: IRAtom) extends IRInstr
 

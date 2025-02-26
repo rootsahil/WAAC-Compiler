@@ -24,6 +24,12 @@ object IOHelper{
             val loadAtom = loadOperand(b, RegW(0), table)
             val res = loadAtom ++ List(BL(printb))
             (res, printb, funcPrintb)
+        case IRNull => 
+            val outputZero = List(
+                MOV(returnRegX, Imm(0)),
+                BL(printp))
+            (outputZero, printp, funcPrintp)
+
         case t@IRTemp(id) =>
             val loadAtom = loadOperand(t, RegW(0), table)
             val typ = table.lookupType(id)
@@ -44,6 +50,9 @@ object IOHelper{
                     val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
                     (res, prints, funcPrints)
                 case Some(KnownType.Array(_,_)) => 
+                    val res = loadOperand(t, RegX(0), table) ++ List(BL(printp))
+                    (res, printp, funcPrintp)
+                case Some(KnownType.Pair(_, _)) =>
                     val res = loadOperand(t, RegX(0), table) ++ List(BL(printp))
                     (res, printp, funcPrintp)
             }

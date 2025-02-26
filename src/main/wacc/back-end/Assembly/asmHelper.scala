@@ -20,7 +20,6 @@ object AsmHelper {
     case IRStringLabel(label) => List(ADRP(dst, Label(label)),
                                       ADDLabelLo(dst, dst, Label(label)))
     case IRNull => List(MOV(dst, Imm(NULL_CODE)))
-    case IRPairReg => List(MOV(dst, pairAddrReg))
     case t@IRTemp(_) => loadTemp(t, dst, table)
   }
 
