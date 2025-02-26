@@ -2,17 +2,17 @@ package wacc
 
 import scala.collection.mutable.ListBuffer
 import scala.collection.mutable.Map
+import IRHelpers._
+import stringTable._
+import LabelGenerator._
+import ArrayIRHelper._
+import AssignmentHelper._
 
 object ASTToIRGenerator {
-
-  import IRHelpers._
-  import stringTable._
-  import LabelGenerator._
-  import ArrayIRHelper._
-
   val funcIRMap: Map[String, (List[IRVar], List[IRInstr], TempVarTable)] = Map()
 
   def generateIRProgram(program: Program): (List[IRInstr], TempVarTable) = {
+
     val tempVarTable = new TempVarTable()
 
     // 1) convert each function
@@ -59,40 +59,37 @@ object ASTToIRGenerator {
     case SkipStmt =>
       (Nil, tempTable)
 
-    // empty array 
-    case VarDeclStmt(_, Ident(QualName(name)), ArrayLiteral(Nil)) => 
-      emptyArrayAssignment(name, tempTable)
-    // defined array 
     case VarDeclStmt(_, Ident(QualName(name)), ArrayLiteral(exprs)) =>
-      arrayAssignment(name, exprs, tempTable)
+      exprs match {
+          case Nil => emptyArrayAssignment(name, tempTable)
+          case _   => arrayAssignment(name, exprs, tempTable)
+        }
       
-    // var-declaration: e.g. int x = ...
     case VarDeclStmt(_, Ident(QualName(name)), rv) =>
-      val (rvInstrs, rvOp, tab1) = generateIRRvalue(rv, tempTable)
+      val (rvInstrs, rvAtom, tab1) = generateIRRvalue(rv, tempTable)
       // allocate a new temp for this variable
       val newTemp = tab1.addTemp(name)
-      val assignInstr = IRAssign(newTemp, rvOp)
+      // ensure that if the rvAtom is a IRTemp, it has the correct type 
+      if (rvAtom.isInstanceOf[IRTemp]) {
+        tab1.unifyTempType(newTemp, rvAtom)
+      }
+      val assignInstr = IRAssign(newTemp, rvAtom)
       (rvInstrs :+ assignInstr, tab1)
 
-    // x = e, or arr[i] = e, or fst p = e, etc.
     case AssignmentStmt(LvalueIdent(Ident(QualName(name))), ArrayLiteral(exprs)) =>
       exprs match {
         case Nil => emptyArrayAssignment(name, tempTable)
         case _   => arrayAssignment(name, exprs, tempTable)
       }
+    
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), ArrayLiteral(exprs)) =>
-      val length = exprs.length 
-      val (allocateInstr, tempVar, tabR) = length match {
-        case 0 => 
-          allocateEmptyArray(tempTable)
-        case 1 => 
-          allocate1DArray(exprs, tempTable)
-        case _ => 
-          allocateMDArray(exprs, tempTable)
-      }
-      
+      val (allocateInstr, tempVar, tabR) = allocateArray(exprs, tempTable)
       val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
-      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+
+      val KnownType.Array(typ, _) = tabL.lookupType(irAtom.asInstanceOf[IRTemp].id).get
+      tabL.updateTempType(tempVar, KnownType.Array(typ, 1))
+
+      val loadBaseArray = IRLoadArray(irAtom, tabL)
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
 
@@ -101,30 +98,42 @@ object ASTToIRGenerator {
         val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
         instr.foreach(instrBuffer += _) 
         tempVarTable = updatedTable
+        if (i == 0) {
+              instrBuffer += loadBaseArray
+            }
         if (i != indices.length - 1) {
           instrBuffer += IRArrLoad8(indexAtom)
         } else {
           instrBuffer += IRArrStore8(indexAtom, tempVar)
         }
       }
-      (allocateInstr ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
+      (allocateInstr ++ exprInstr ++ instrBuffer.toList, tempVarTable)
     
     case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
-      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
-      val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR)
-      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+      val (rhsInstrs, rvAtom, tabR) = generateIRRvalue(rhs, tempTable)
+      val (exprInstr, arrayTemp, tabL) = generateIRExpr(base, tabR)
+
+      // make sure the IRTemp records the correct type, eg newpairs are initialised with type ?
+      val elementType = tabL.lookupType(arrayTemp.asInstanceOf[IRTemp].id).get
+      tabL.updateTempType(rvAtom, elementType)
+
+      val loadBaseArray = IRLoadArray(arrayTemp, tabL)
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
-      rhsOp match {
+      rvAtom match {
         case IRChar(_) => 
           for (i <- 0 until indices.length)  {
           val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
           instr.foreach(instrBuffer += _) 
           tempVarTable = updatedTable
+          if (i == 0) {
+              instrBuffer += loadBaseArray
+            }
           if (i != indices.length - 1) {
             instrBuffer += IRArrLoad8(indexAtom)
           } else {
-            instrBuffer += IRArrStore1(indexAtom, rhsOp)
+
+            instrBuffer += IRArrStore1(indexAtom, rvAtom)
           }
         }
         case _ =>
@@ -133,82 +142,35 @@ object ASTToIRGenerator {
           val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
           instr.foreach(instrBuffer += _) 
           tempVarTable = updatedTable
+          if (i == 0) {
+              instrBuffer += loadBaseArray
+            }
           if (i != indices.length - 1) {
             instrBuffer += IRArrLoad8(indexAtom)
           } else {
-            instrBuffer += IRArrStore4(indexAtom, rhsOp)
+            instrBuffer += IRArrStore4(indexAtom, rvAtom)
           }
         }
       }
       
-      (rhsInstrs ++ exprInstr ++ loadBaseArray ++ instrBuffer.toList, tempVarTable)
-    
-    // case AssignmentStmt(LvalueArrayElem(base, indices), rhs) =>
-    //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
-    //   val (lhsInstr, tabL) = loadArrayElem(base, indices, tabR)
-    //   val storeElemInstr = List(IRArrayStoreElem(rhsOp))
-    //   (rhsInstrs ++ lhsInstr ++ storeElemInstr, tabL)
+      (rhsInstrs ++ exprInstr ++ instrBuffer.toList, tempVarTable)
 
-    // added during dinner - when doing ir -> asm we can just look for IRArrayAlloc to do malloc(), IRArrayStore to do the store an element at offset, and IRArrayLoad to load an element from offset : )
-    // case AssignmentStmt(LvalueArrayElem(ArrayElem(base, indices)), rhs) =>
-    //   val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
-    //   val (lhsInstrs, lhsOperand, tabL) = generateIRArrayElemAsLvalue(base, indices, tabR)
-    //   lhsOperand match {
-    //     case IRArrayLocation(arrOp, idxOp) =>
-    //       val storeInstr = IRArrayStore(arrOp, idxOp, rhsOp)
-    //       (rhsInstrs ++ lhsInstrs :+ storeInstr, tabL)
-    //     case _ =>
-    //       throw new RuntimeException("Expected IRArrayLocation for arr[i] LHS")
-    // }  
-    case AssignmentStmt(lhs, rhs) =>
-      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tempTable)
-      // LHS could be LvalueIdent, LvalueArrayElem, or LvaluePairElem
-      lhs match {
+    case AssignmentStmt(lv@LvaluePairElem(pe), rhs) => 
+      val (rhsInstrs, rhsAtom, tabR) = generateIRRvalue(rhs, tempTable)
+      val (loadPairElem, peAtom, tabL) = generateIRLvalue(lv, tabR)
+      tabL.unifyTempType(rhsAtom, peAtom)
+      val storeInstr = pe match {
+        case Fst(subLv)=> IRStoreFst(peAtom, rhsAtom)        
+        case Snd(subLv)=> IRStoreSnd(peAtom, rhsAtom)
+      }
+      (rhsInstrs++ loadPairElem :+ storeInstr, tabL)
 
-        case LvalueIdent(idExpr) =>
-          // LvalueIdent(Ident(QualName(...))) => fetch the IRTemp
-          val (idInstrs, irt@IRTemp(_), tabL) = generateIRLvalue(lhs, tabR)
-          val assign = IRAssignment(irt, rhsOp)
-          (rhsInstrs ++ idInstrs :+ assign, tabL)
-
-        // case LvalueArrayElem(ArrayElem(base, indices)) =>
-        //   val baseArrayAddr = IRLoadArray(base, table)
-        //   val instrBuffer = ListBuffer[IRInstr]()
-        //   var tempVarTable = table
-        //   for (i <- indices) {
-        //     val (instr, irAtom, updatedTable) = generateIRExpr(i)
-        //     instrBuffer +=  instr
-        //     tempVarTable = updatedTable
-        //     val arrayAccessInstr = IRAccessArray(irAtom)
-        //     instrBuffer += arrayAccessInstr
-        //   }
-          
-          // (List(baseArrayAddr) ::: instrBuffer, tempVarTable)
-
-          // // store in arr[idx]
-          // val (lhsInstrs, lhsOp, tabL) =
-          //   generateIRArrayElemAsLvalue(base, indices, tabR)
-          // lhsOp match {
-          //   case IRArrayLocation(arrOp, idxOp) =>
-          //     val storeInstr = IRArrayStore(arrOp, idxOp, rhsOp)
-          //     (rhsInstrs ++ lhsInstrs :+ storeInstr, tabL)
-          //   case _ =>
-          //     // error case if your design differs
-          //     throw new RuntimeException("Expected IRArrayLocation as LHS operand")
-          
-
-        case LvaluePairElem(Fst(subLv)) =>
-          // store into fst p
-          val (subInstrs, pairOp, tabL) = generateIRLvalue(subLv, tabR)
-          val storeInstr = IRStoreFst(pairOp, rhsOp)
-          (rhsInstrs ++ subInstrs :+ storeInstr, tabL)
-
-        case LvaluePairElem(Snd(subLv)) =>
-          // store into snd p
-          val (subInstrs, pairOp, tabL) = generateIRLvalue(subLv, tabR)
-          val storeInstr = IRStoreSnd(pairOp, rhsOp)
-          (rhsInstrs ++ subInstrs :+ storeInstr, tabL)
-        }
+    case AssignmentStmt(LvalueIdent(idExpr), rhs) =>
+      val (idInstrs, irt, tabL) = generateIRExpr(idExpr, tempTable)
+      val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tabL)
+      tabR.unifyTempType(rhsOp, irt)
+      val assign = IRAssignment(irt.asInstanceOf[IRTemp], rhsOp)
+      (idInstrs ++ rhsInstrs :+ assign, tabR)
 
     // printing
     case PrintStmt(expr) =>
@@ -227,10 +189,21 @@ object ASTToIRGenerator {
       val readInstr = IRRead(lvOp)
       (lvInstrs :+ readInstr, tabL)
 
-    // free expr
-    case FreeStmt(expr) =>
+    // free expr, expr must be an array or pair
+    case FreeStmt(expr) => 
       val (exprInstrs, finalOp, updatedTable) = generateIRExpr(expr, tempTable)
-      (exprInstrs :+ IRFree(finalOp), updatedTable)
+      val freeInstr = finalOp match {
+        case tempVar: IRTemp =>
+          updatedTable.lookupType(tempVar.id).get match {
+            case KnownType.Array(_, _) => IRFreeArray(tempVar)
+            case KnownType.Pair(_, _)  => IRFreePair(tempVar)
+            case ? => throw new RuntimeException("Unexpected ? type in tempVar.")
+            case _ => throw new RuntimeException("Unfreeable expression is freed.")
+          }
+        case IRNull => IRFreePair(IRNull)
+        case _ =>throw new RuntimeException("Unfreeable expression is freed.")
+          }
+      (exprInstrs :+ freeInstr, updatedTable)
 
     // return e
     case ReturnStmt(expr) =>
@@ -328,10 +301,7 @@ object ASTToIRGenerator {
     case Bool(value)     => (Nil, IRBool(value), tempTable)
     case Ch(value)       => (Nil, IRChar(value), tempTable)
     case Str(value)      => (Nil, getStringLabel(value) , tempTable)
-
-    case PairLiteral =>
-      // null pair
-      (Nil, IRNull, tempTable)
+    case PairLiteral     => (Nil, IRNull, tempTable)
 
     case Ident(QualName(qn)) =>
       tempTable.lookupQualifiedName(qn) match {
@@ -355,25 +325,32 @@ object ASTToIRGenerator {
       }
       val newTemp = tempTable.addAnonymousTemp(finalType)
       val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr, tempTable)
-      val loadBaseArray = List(IRLoadArray(irAtom, tabL))
+      val loadBaseArray = IRLoadArray(irAtom, tabL)
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
       val finalLoad = finalType match {
-        case KnownType.Array(_, _) => 
+        case KnownType.Array(_, _) |  KnownType.Pair(_, _) => 
           for (i <- 0 until indices.length)  {
           val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
           instr.foreach(instrBuffer += _) 
-          tempVarTable = updatedTable
+          if (i == 0) {
+            instrBuffer += loadBaseArray
+          }
           instrBuffer += IRArrLoad8(indexAtom)
+          tempVarTable = updatedTable
           }
           val bringElementToStack = List(IRArrayPointerToStack(newTemp))
           instrBuffer.toList ++ bringElementToStack
+  
         case KnownType.Char => 
           // Iterate through indices and generate instructions
           for (i <- 0 until indices.length)  {
             val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
             instr.foreach(instrBuffer += _) 
             tempVarTable = updatedTable
+            if (i == 0) {
+              instrBuffer += loadBaseArray
+            }
             if (i != indices.length - 1) {
               instrBuffer += IRArrLoad8(indexAtom)
             } else {
@@ -388,6 +365,9 @@ object ASTToIRGenerator {
             val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable)
             instr.foreach(instrBuffer += _) 
             tempVarTable = updatedTable
+            if (i == 0) {
+              instrBuffer += loadBaseArray
+            }
             if (i != indices.length - 1) {
               instrBuffer += IRArrLoad8(indexAtom)
             } else {
@@ -397,9 +377,7 @@ object ASTToIRGenerator {
           val bringElementToStack = List(IRArrayElementToStack(newTemp))
           instrBuffer.toList ++ bringElementToStack
       }
-
-      
-      (exprInstr ++ loadBaseArray ++ finalLoad, newTemp , tempVarTable)
+      (exprInstr ++ finalLoad, newTemp , tempVarTable)
 
     // unary ops
     case Not(e) => genUnaryOp(IROp.Not, e, tempTable)
@@ -422,38 +400,6 @@ object ASTToIRGenerator {
     case Neq(l, r) => genBinaryOp(IROp.Neq, l, r, tempTable)
     case And(l, r) => genBinaryOp(IROp.And, l, r, tempTable)
     case Or(l, r)  => genBinaryOp(IROp.Or,  l, r, tempTable)
-  }
-
-
-  def generateIRLvalue(lv: Lvalue, tempTable: TempVarTable
-  ): (List[IRInstr], Operand, TempVarTable) = lv match {
-    case LvalueIdent(expr) =>
-      generateIRExpr(expr, tempTable)
-
-    // case LvalueArrayElem(ArrayElem(base, indices)) =>
-    //   generateIRArrayElemAsLvalue(base, indices, tempTable)
-
-    case LvaluePairElem(pe) =>
-      generateIRPairElem(pe, tempTable)
-  }
-
-  // pair elem
-  def generateIRPairElem(pe: PairElem, tempTable: TempVarTable
-  ): (List[IRInstr], IRAtom, TempVarTable) = pe match {
-
-    // fst p
-    case Fst(lv) =>
-      val (lvInstrs, lvOp, tabL) = generateIRLvalue(lv, tempTable)
-      val fresh = tabL.addAnonymousTemp(?)
-      val loadInstr = IRLoadFst(fresh, lvOp)
-      (lvInstrs :+ loadInstr, fresh, tabL)
-
-    // snd p
-    case Snd(lv) =>
-      val (lvInstrs, lvOp, tabL) = generateIRLvalue(lv, tempTable)
-      val fresh = tabL.addAnonymousTemp(?)
-      val loadInstr = IRLoadSnd(fresh, lvOp)
-      (lvInstrs :+ loadInstr, fresh, tabL)
   }
 
   private def genUnaryOp(

@@ -4,6 +4,61 @@ import scala.collection.mutable.ListBuffer
 
 
 object ArrayIRHelper{
+    // note that the type of the IRAtom returned from these allocated arrays 
+    // don't have correct types yet 
+    def arrayAssignment(
+      qName: QualifiedName, 
+      exprs: List[Expr], 
+      table: TempVarTable
+      ): (List[IRInstr], TempVarTable) = {
+      val tempVar = table.addTemp(qName) 
+      val arrayDim = SymbolTable.lookUpVar(qName).get match {
+        case KnownType.Array(KnownType.Pair(_, _), _) => -1
+        case KnownType.Array(KnownType.Char, dim) => 0
+        case KnownType.String        => 0
+        case KnownType.Array(_, dim) => dim
+        }
+      val (instr, temp, newTable) =  arrayDim match {
+          case -1 => allocateMDArray(exprs, table)
+          case 0 => allocateStringArray(exprs, table)
+          case 1 => allocate1DArray(exprs, table)
+          case _ => allocateMDArray(exprs, table) 
+        }
+      val assignInstr = IRAssign(tempVar, temp)
+      (instr :+ assignInstr, newTable)
+    }
+
+    def allocateArray(exprs: List[Expr], tempTable: TempVarTable
+    ): (List[IRInstr], IRTemp, TempVarTable) = {
+      if (checkIfArraysOfPairs(exprs, tempTable)) return allocateMDArray(exprs, tempTable)
+      val length = exprs.length 
+      length match {
+        case 0 => 
+          allocateEmptyArray(tempTable)
+        case 1 => 
+          allocate1DArray(exprs, tempTable)
+        case _ => 
+          allocateMDArray(exprs, tempTable)
+      }
+    }
+
+    private def checkIfArraysOfPairs(exprs: List[Expr], tempTable: TempVarTable
+    ): Boolean = {
+      if (exprs.nonEmpty) {
+        val firstElem = exprs.head
+        if (firstElem == PairLiteral) then return true
+        firstElem match {
+          case Ident(QualName(qn)) => 
+            SymbolTable.lookUpVar(qn).get match {
+              case KnownType.Pair(_, _) => return true
+              case _ => 
+            }
+          case _ => 
+        }
+      }
+      false
+    }
+
 
     // creation of array 
     def allocate1DArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
@@ -34,7 +89,9 @@ object ArrayIRHelper{
           val tempVar = table.addTemp(name)
           elemInstrs += IRArrayInitMD(freshArr, index, tempVar)
           index += 1
-        case _ =>
+        case IRNull =>
+          val allocatePair = IRArrayInitMD(freshArr, index, IRNull)
+        case _ => 
           throw new RuntimeException(s"Invalid expression in multidimensional array")
       }
 
@@ -63,25 +120,6 @@ object ArrayIRHelper{
       (elemInstrs ++ (allocInstr +: storeInstrs), freshArr, updatedTable)
     }
 
-    def arrayAssignment(
-      qName: QualifiedName, 
-      exprs: List[Expr], 
-      table: TempVarTable
-      ): (List[IRInstr], TempVarTable) = {
-      val tempVar = table.addTemp(qName) 
-      val arrayDim = SymbolTable.lookUpVar(qName).get match {
-        case KnownType.Array(KnownType.Char, dim) => 0
-        case KnownType.String        => 0
-        case KnownType.Array(_, dim) => dim
-      }
-      val (instr, temp, newTable) = arrayDim match {
-        case 0 => allocateStringArray(exprs, table)
-        case 1 => allocate1DArray(exprs, table)
-        case _ => allocateMDArray(exprs, table) 
-      }
-      val assignInstr = IRAssign(tempVar, temp)
-      (instr :+ assignInstr, newTable)
-    }
     def emptyArrayAssignment(
       qName: QualifiedName,  
       table: TempVarTable

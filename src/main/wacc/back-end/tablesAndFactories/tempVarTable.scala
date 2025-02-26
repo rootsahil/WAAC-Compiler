@@ -63,6 +63,33 @@ class TempVarTable {
     else (offset - 8)
   }
 
+  def updateTempType(atom: IRAtom, newType: SemType): Unit = atom match {
+    case temp: IRTemp =>
+      table.get(temp.id) match {
+        case Some(tempInfo) =>
+          table.update(temp.id, tempInfo.copy(typ = newType))
+        case None =>
+          throw new RuntimeException(s"Temporary variable ${temp.id} not found")
+      }
+    case _ =>
+  }
+  // if the target temp has ? type, update it with the type of sourceTemp
+  // used in assignments and vardecl while the type might be tied to the lhs 
+  def unifyTempType(source: IRAtom, target: IRAtom): Unit = (source, target) match {
+    case (sourceTemp: IRTemp, targetTemp: IRTemp) =>
+      (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
+        case (Some(sourceInfo), Some(targetInfo)) =>
+          if (targetInfo.typ == ?) { 
+            table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
+          }
+        case (None, _) =>
+          throw new RuntimeException(s"Source temporary variable ${sourceTemp.id} not found")
+        case (_, None) =>
+          throw new RuntimeException(s"Target temporary variable ${targetTemp.id} not found")
+      }
+    case _ =>
+  } 
+
   def printTable() = {
     println(s"TABLE:")
     table.foreach {
@@ -72,4 +99,5 @@ class TempVarTable {
         println(s"entry: $tn -> anon, $off, $typ")
     }
   }
+
 }

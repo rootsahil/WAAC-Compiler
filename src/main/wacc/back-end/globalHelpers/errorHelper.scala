@@ -5,7 +5,7 @@ object ErrorHelper{
     // labels
     val outOfBoundsLabel = Label("_errOutOfBounds")
     val outOfMemoryLabel = Label("_errOutOfMemory")
-    val mallocLabel = Label("_malloc")
+    val nullErrorLabel = Label("_errNull")
 
     // error instructions
     def outOfBoundsInstr(): ((List[AsmInstr], FuncDefs)) = {
@@ -47,5 +47,18 @@ object ErrorHelper{
         val funcUsed = List((outOfMemoryLabel, outOfMemory))
         (finalInstr, funcUsed ++ funcs)
 
+    }
+    def nullErrInstr():(List[AsmInstr], FuncDefs) = {
+        val errorStringLabel = Label(".L._errNull_str0")
+        val errorMessage = s"fatal error: null pair dereferenced or freed\n"
+        val wordData = generateWordsHelper(List((errorStringLabel, errorMessage)))
+        val instr = List(
+            LabelDef(nullErrorLabel),
+            ADR(mallocReturnReg, errorStringLabel),
+            BL(prints),
+            MOV(returnRegW, Imm(ERROR_EXIT_CODE)),
+            BL(exitLabel)
+        )
+        (wordData ++ instr, List((prints, funcPrints)))
     }
 }

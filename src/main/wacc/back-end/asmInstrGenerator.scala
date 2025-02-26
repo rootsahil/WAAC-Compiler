@@ -9,6 +9,8 @@ import ArraysHelper._
 import LoadOrStore.*
 import ErrorHelper._
 import wacc.ASTToIRGenerator.funcIRMap
+import PairsHelper._
+import PairPosition.*
 
 object AsmGenerator {
 
@@ -185,6 +187,57 @@ object AsmGenerator {
           List(STR(RegX(7), Imm(table.getOffsetFromTemp(tempVar))))
         case IRCharToStack(tempVar) =>
           List(STRB_STACK(RegW(7), Imm(table.getOffsetFromTemp(tempVar))))
+        
+        // pairs
+        case IRNewPair(freshPair, left, right) =>
+          val (allocateInstr, funcs) = allocateNewPair()
+          val storeLeft = storeIntoPair(left, FIRST_ELEMENT, table)
+          val storeRight = storeIntoPair(right, SECOND_ELEMENT, table)
+          val storeAddr = storeTemp(freshPair, pairAddrReg, table)
+          funcMap.addFunctions(funcs)
+          allocateInstr ++ storeLeft ++ storeRight ++ storeAddr
+        
+        case IRLoadFst(destTemp, pair) =>
+          val loadPair = loadOperand(pair, pairAddrReg, table)
+          val (checkNullInstr, funcs) = checkNull()
+          val loadInstr = loadPairElem(FIRST_ELEMENT, destTemp, table)
+          funcMap.addFunctions(funcs)
+          loadPair ++ checkNullInstr ++ loadInstr
+        
+        case IRLoadSnd(destTemp, pair) =>
+          val loadPair = loadOperand(pair, pairAddrReg, table)
+          val (checkNullInstr, funcs) = checkNull()
+          val loadInstr = loadPairElem(SECOND_ELEMENT, destTemp, table)
+          funcMap.addFunctions(funcs)
+          loadPair ++ checkNullInstr ++ loadInstr
+
+        case IRStoreFst(pair, value) => 
+          val (checkNullInstr, funcs) = checkNull()
+          val storeInstr = storeIntoPair(value, FIRST_ELEMENT, table)
+          funcMap.addFunctions(funcs)
+          checkNullInstr ++ storeInstr
+
+
+        case IRStoreSnd(pair, value) =>
+          val (checkNullInstr, funcs) = checkNull()
+          val storeInstr = storeIntoPair(value, SECOND_ELEMENT, table)
+          funcMap.addFunctions(funcs)
+          checkNullInstr ++ storeInstr
+        
+        // free 
+        case IRFreeArray(arrayTemp) => 
+          val tempReg = RegX(20)
+          val loadArray = loadOperand(arrayTemp, tempReg, table)
+          val revertPointer = SUB(returnRegX, tempReg, Imm(BYTES_PER_ARRAY_ELEMENT))
+          val free = BL(freeLabel)
+          loadArray ++ List(revertPointer, free)
+        
+        case IRFreePair(pair) => 
+          val loadPair = loadOperand(pair, returnRegX, table)
+          val free = List(BL(freePairLabel))
+          val (freePair, funcs) = freePairInstr()
+          funcMap.addFunctions(List((freePairLabel, freePair)) ++ funcs)
+          loadPair ++ free
   
         case _ => List.empty[AsmInstr] // works for skip 
       }
