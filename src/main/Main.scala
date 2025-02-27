@@ -2,7 +2,7 @@ package wacc
 
 import java.io.{File, PrintWriter}
 import parsley.{Success, Failure}
-import wacc.AsmGenerator.asmInstrGenerator
+import wacc.AsmGenerator._
 import wacc.ASTToIRGenerator.generateIRProgram
 import wacc.stringTable.generateDataSection
 
@@ -42,10 +42,11 @@ def main(args: Array[String]): Unit = {
 
             // generate data section
             val data = generateDataSection()
+
             // Generate assembly instructions and function map 
-            val (instrs, funcMap) = asmInstrGenerator(ir, tempTable, new FunctionMap())
+            val instrs = generateMainProgramAssembly(ir, tempTable)
             
-            val functions = funcMap.getAllFunctions()
+            val functions = FunctionMap.getAllFunctions()
 
             var asmCode = (instrs ++ functions)
               .map(instr => asmInstrToString(instr))

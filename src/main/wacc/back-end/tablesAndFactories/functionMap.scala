@@ -1,8 +1,8 @@
 package wacc
 import scala.collection.mutable
 
-class FunctionMap() {
-  private var functions: mutable.Map[Label, List[AsmInstr]] = mutable.Map()
+object FunctionMap {
+  private val functions: mutable.Map[Label, List[AsmInstr]] = mutable.Map()
 
   def addFunction(label: Label, instrs: List[AsmInstr]): Unit = {
     if (!functions.contains(label)) {

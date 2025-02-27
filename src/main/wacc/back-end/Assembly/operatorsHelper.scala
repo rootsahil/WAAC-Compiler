@@ -5,7 +5,7 @@ import IOHelper.*
 
 // convention: load left expression to RegX(9), right to RegX(10), result to RegX(11) 
 // and then store to the dest TempVar
-def binaryOpAsmGen(dest: IRTemp, op: IROp, left: IRAtom, right: IRAtom, table: TempVarTable, funcMap: FunctionMap): List[AsmInstr] = {
+def binaryOpAsmGen(dest: IRTemp, op: IROp, left: IRAtom, right: IRAtom, table: TempVarTable): List[AsmInstr] = {
   val destReg = RegW(11)
   val destMulReg = RegX(11)
   val leftReg = RegW(9)
@@ -13,20 +13,20 @@ def binaryOpAsmGen(dest: IRTemp, op: IROp, left: IRAtom, right: IRAtom, table: T
   var label = Label("")
   val opInstr = op match {
     case IROp.Add  =>
-      funcMap.addFunctions(errOverflowFuncDefs)
+      FunctionMap.addFunctions(errOverflowFuncDefs)
       List(ADDS(destReg, leftReg, rightReg ), BVS(errOverflowLabel))
     case IROp.Sub  =>
-      funcMap.addFunctions(errOverflowFuncDefs)
+      FunctionMap.addFunctions(errOverflowFuncDefs)
       List(SUBS(destReg, leftReg, rightReg ), BVS(errOverflowLabel))
     case IROp.Mul  =>
-      funcMap.addFunctions(errOverflowFuncDefs)
+      FunctionMap.addFunctions(errOverflowFuncDefs)
       List(
         SMULL(destMulReg, leftReg, rightReg ),
         CMPE(destMulReg, destReg, SXTW),
         BNE(errOverflowLabel))
-    case IROp.Div  => checkAndDivInstr(destReg, leftReg, rightReg, funcMap)
+    case IROp.Div  => checkAndDivInstr(destReg, leftReg, rightReg)
     case IROp.Mod  =>
-      checkAndDivInstr(destReg, leftReg, rightReg, funcMap) ++
+      checkAndDivInstr(destReg, leftReg, rightReg) ++
       List(MSUB(destReg, destReg, rightReg ,leftReg))
     case IROp.And  =>
       label = genGenericLabel()
@@ -77,7 +77,7 @@ def binaryOpAsmGen(dest: IRTemp, op: IROp, left: IRAtom, right: IRAtom, table: T
 
 // load the expr to RegX(9), then save the result in RegX(11)
 // then store it in the dest IRTemp 
-def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable, funcMap: FunctionMap): List[AsmInstr] = {
+def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable): List[AsmInstr] = {
   val destReg = RegW(11)
   val destChrReg = RegX(11)
   val expReg = RegW(9)
@@ -89,7 +89,7 @@ def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable, func
       CSET(destReg, CF.NE)
     )
   case IROp.Neg  =>
-    funcMap.addFunctions(errOverflowFuncDefs)
+    FunctionMap.addFunctions(errOverflowFuncDefs)
     List(
       NEGS(destReg, expReg),
       BVS(errOverflowLabel)
@@ -97,7 +97,7 @@ def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable, func
   case IROp.Ord =>
     List()
   case IROp.Chr =>
-    funcMap.addFunctions(errBadChrFuncDefs)
+    FunctionMap.addFunctions(errBadChrFuncDefs)
     List(
       TST(destReg, Imm(CHR_COMPARE)),
       CSEL(expChrReg, destChrReg, expChrReg, CF.NE),
@@ -139,8 +139,8 @@ val errOverflowFunc: List[AsmInstr] =
 
 val errOverflowFuncDefs: FuncDefs = List((prints, funcPrints), (errOverflowLabel, errOverflowFunc))
 
-def checkAndDivInstr(destReg: RegW, leftReg: RegW, rightReg: RegW, funcMap: FunctionMap): List[AsmInstr] =
-  funcMap.addFunctions(errDivZeroFuncDefs)
+def checkAndDivInstr(destReg: RegW, leftReg: RegW, rightReg: RegW): List[AsmInstr] =
+  FunctionMap.addFunctions(errDivZeroFuncDefs)
   List(
     CMP(rightReg, Imm(0)),
     BEQ(errDivZeroLabel),

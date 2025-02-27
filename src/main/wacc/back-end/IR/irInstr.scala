@@ -46,7 +46,7 @@ case class IRJumpTrue(cond: Operand, label: IRLabel) extends IRInstr
 // Function-related
 
 // IRAtom as we are evaluating all parameters
-case class IRLoadArgs(args: List[IRAtom])               extends IRInstr 
+case class IRLoadArgs(funcName: IRLabel, args: List[IRAtom])               extends IRInstr 
 case class IRCall(dst: IRTemp, name: IRLabel)           extends IRInstr
 case class IRReturn(value: IRAtom)                     extends IRInstr
 

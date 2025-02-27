@@ -23,22 +23,6 @@ object AsmHelper {
     case t@IRTemp(_) => loadTemp(t, dst, table)
   }
 
-  // Save FP and LR, adjust SP, then Set up new FP
-  def commonPrologue(): List[AsmInstr] = {
-    List(
-    STP(FP, LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),  
-    MOV(FP, SP)                                      
-  )
-  }
-
-  // Restore FP and LR, adjust SP, Return 
-  def commonEpilogue(): List[AsmInstr] = {
-    List(
-    MOV(RegX(0), Imm(0)),            // i suspect should take away later on
-    LDP(SpecialReg.FP, SpecialReg.LR, SpecialReg.SP, Some(Imm(16)), Some(OfsMode.PostIndex)),  
-    RET()                     
-  )}
-
   def allocateStack(table: TempVarTable): List[AsmInstr] = {
     val ofs = table.getStackSize()
     List(ADD(SP, SP, Imm(ofs)))

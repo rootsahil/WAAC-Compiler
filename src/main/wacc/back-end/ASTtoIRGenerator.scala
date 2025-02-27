@@ -287,8 +287,8 @@ object ASTToIRGenerator {
             val (i, op, t) = generateIRExpr(argE, accT)
             (accI ++ i, accOps :+ op, t)
         }
-      
-      val loadArgs = List(IRLoadArgs(paramAtoms))
+      val funcNameLabel = IRLabel(extractName(fnExpr)) 
+      val loadArgs = List(IRLoadArgs(funcNameLabel, paramAtoms))
 
       val returnType = SymbolTable.lookUpFunc(qn) match {
         case Some(_, typ, _) => typ
@@ -297,7 +297,6 @@ object ASTToIRGenerator {
       // unsure whether return type is useful in the funcIRMap, but keep it until we finish functions
       val freshRet = tabParams.addAnonymousTemp(returnType)
       // use our helper to get the call name
-      val funcNameLabel = IRLabel(extractName(fnExpr)) 
       val callInstr = List(IRCall(freshRet, funcNameLabel)) 
 
       (paramInstrs ++ loadArgs ++ callInstr, freshRet, tabParams)

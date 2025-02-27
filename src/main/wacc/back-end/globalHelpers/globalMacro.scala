@@ -36,17 +36,37 @@ val storeLR = List(STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
 val restoreLRRet = List(
     LDP(LR, XZR, SP, Some(Imm(STACK_POINTER_ALIGNMENT)), Some(OfsMode.PostIndex)),
     RET())
+    // Save FP and LR, adjust SP, then Set up new FP
+val pushFPandLR: List[AsmInstr] = List(
+    STP(FP, LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),  
+    MOV(FP, SP)                                      
+  )
+
+val returnSuccess: List[AsmInstr] = List(MOV(RegX(0), Imm(0)))
+
+  // Restore FP and LR, adjust SP, Return 
+val restoreFPandLR: List[AsmInstr] = List(  
+    LDP(SpecialReg.FP, SpecialReg.LR, SpecialReg.SP, Some(Imm(16)), Some(OfsMode.PostIndex)),  
+    RET()                     
+  )
 
 // Reg
-val mallocInputReg = RegW(0)
-val mallocReturnReg = RegX(0)
+
+// return 
 val errorReturnReg = RegX(0)
 val returnRegX = RegX(0)
 val returnRegW = RegW(0)
+// malloc
+val mallocInputReg = RegW(0)
+val mallocReturnReg = RegX(0)
+// array
 val arrayIndexReg = RegW(17)
 val arrayValReg = RegX(8)
 val arrayReg = RegX(7)
+// pair
 val pairAddrReg = RegX(16)
+// function
+val paramAddrReg = RegX(1)
 
 enum LoadOrStore{
     case LOAD_MODE
