@@ -11,6 +11,7 @@ import ErrorHelper._
 import PairsHelper._
 import PairPosition.*
 import FunctionHelper._
+import scala.collection.mutable.ListBuffer
 
 object AsmGenerator {
     def generateFuncAssembly(
@@ -284,16 +285,26 @@ object AsmGenerator {
           loadPair ++ free
 
         // functions 
-        // i will start with spending a bit of time with the reference compiler see what I can extract from it
         case IRLoadArgs(fName, args) => List()
-          // val ptab = FuncIRMap.lookUpParamTable(fName)
-          // args.flatMap { arg =>
-          //   getExprAsmInstrs(IRTemp(1), arg, table, Some(ptab))
-          // }
+          val ptab = FuncIRMap.lookUpParamTable(fName)
+          val instrBuffer = ListBuffer[AsmInstr]()
+          instrBuffer += MOV(paramAddrReg, SP)
+          val tempReg = RegX(10)
+          var ofs = 0
+          args.flatMap { arg =>
+            instrBuffer ++= loadOperand(arg, tempReg, table, paramTable)
+            instrBuffer += STORE(tempReg, SP, Some(Imm(-BYTES_PER_POINTER)), Some(OfsMode.PreIndex))
+          }
+          instrBuffer.toList
+
         case IRCall(dst: IRTemp, nameLab@IRLabel(funcName)) =>
-          val funcInfo@FuncIRInfo(_, _, bodyTable, _) = FuncIRMap.lookUp(nameLab)
+          val funcInfo@FuncIRInfo(_, _, bodyTable, paramTable) = FuncIRMap.lookUp(nameLab)
           FunctionMap.addFunction(Label(funcName), generateFuncAssembly(nameLab, funcInfo, bodyTable))
-          List(BL(Label(funcName))) ++ storeTemp(dst, returnRegW, table)
+          val finalInstr = 
+            List(BL(Label(funcName))) ++
+            storeTemp(dst, returnRegW, table) ++ 
+            incrementSP(paramTable.getParamListLength())
+          finalInstr
     
         case IRReturn(temp: IRTemp) => loadOperand(temp, RegW(0), table, paramTable)   
   

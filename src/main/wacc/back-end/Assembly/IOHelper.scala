@@ -32,35 +32,54 @@ object IOHelper{
             (outputZero, printp, funcPrintp)
 
         case t@IRTemp(_) =>
-            val loadAtom = loadOperand(t, RegW(0), table, paramTable)
             val typ = table.lookupType(t)
-            typ match {
-                case Some(KnownType.Int) =>
-                    val res = loadAtom ++ List(BL(printi))
-                    (res, printi, funcPrinti)
-                case Some(KnownType.Bool) =>
-                    val res = loadAtom ++ List(BL(printb))
-                    (res, printb, funcPrintb)
-                case Some(KnownType.Char) =>
-                    val res = loadAtom ++ List(BL(printc))
-                    (res, printc, funcPrintc)
-                case Some(KnownType.String) =>
-                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(prints))
-                    (res, prints, funcPrints)
-                case Some(KnownType.Array(KnownType.Char,1)) => 
-                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(prints))
-                    (res, prints, funcPrints)
-                case Some(KnownType.Array(_,_)) => 
-                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(printp))
-                    (res, printp, funcPrintp)
-                case Some(KnownType.Pair(_, _)) =>
-                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(printp))
-                    (res, printp, funcPrintp)
+            matchKnownTypeToPrint(typ, t, table, paramTable)
+        case param@IRParam(_) =>
+            paramTable match {
+                case Some(pTable) => 
+                    val typ = pTable.lookupType(param)
+                    return matchKnownTypeToPrint(typ, param, table, paramTable)
+                case None => throw new RuntimeException("Invalid IRParam")
             }
+            
         case _ =>
         throw new RuntimeException(s"IRPrint expects an atomic operand, got: $op")
     }
+    def matchKnownTypeToPrint(
+        typ: Option[SemType], 
+        atom: IRAtom, 
+        table: TempVarTable, 
+        paramTable: Option[IRParamTable]
+        ):(List[AsmInstr], Label, List[AsmInstr]) = {
+        typ match {
+            case Some(KnownType.Int) =>
+                val loadAtom = loadOperand(atom, RegW(0), table, paramTable)
+                val res = loadAtom ++ List(BL(printi))
+                (res, printi, funcPrinti)
+            case Some(KnownType.Bool) =>
+                val loadAtom = loadOperand(atom, RegW(0), table, paramTable)
+                val res = loadAtom ++ List(BL(printb))
+                (res, printb, funcPrintb)
+            case Some(KnownType.Char) =>
+                val loadAtom = loadOperand(atom, RegW(0), table, paramTable)
+                val res = loadAtom ++ List(BL(printc))
+                (res, printc, funcPrintc)
+            case Some(KnownType.String) =>
+                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(prints))
+                (res, prints, funcPrints)
+            case Some(KnownType.Array(KnownType.Char,1)) => 
+                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(prints))
+                (res, prints, funcPrints)
+            case Some(KnownType.Array(_,_)) => 
+                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(printp))
+                (res, printp, funcPrintp)
+            case Some(KnownType.Pair(_, _)) =>
+                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(printp))
+                (res, printp, funcPrintp)
+            }
+    }
 
+    // this can be refactored out i think
     val pushlrForPrint: List[AsmInstr] = List(STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
 
     def endForPrint(lab: Label): List[AsmInstr] = List(

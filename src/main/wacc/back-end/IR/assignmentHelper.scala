@@ -1,6 +1,8 @@
 package wacc
 import ASTToIRGenerator._
 import ArrayIRHelper._
+import IRHelpers.extractName
+
 object AssignmentHelper {
   def generateIRLvalue(lhs: Lvalue, table: TempVarTable, paramTable: Option[IRParamTable]
   ): (List[IRInstr], IRAtom, TempVarTable) = lhs match {
@@ -26,6 +28,27 @@ object AssignmentHelper {
   case PairElement(pe) => generateIRPairElem(pe, table, paramTable)
   
   case ArrayLiteral(exprs) => allocateArray(exprs, table, paramTable)
+
+  case FunctionCall(fnExpr@Ident(QualName(qn)), args) =>
+      val (paramInstrs, paramAtoms, tabParams) =
+        args.foldLeft((List.empty[IRInstr], List.empty[IRAtom], table)) {
+          case ((accI, accOps, accT), argE) =>
+            val (i, op, t) = generateIRExpr(argE, accT, paramTable)
+            (accI ++ i, accOps :+ op, t)
+        }
+      val funcNameLabel = IRLabel(extractName(fnExpr)) 
+      val loadArgs = List(IRLoadArgs(funcNameLabel, paramAtoms))
+
+      val returnType = SymbolTable.lookUpFunc(qn) match {
+        case Some(_, typ, _) => typ
+        case _ => ?
+      }
+      // unsure whether return type is useful in the funcIRMap, but keep it until we finish functions
+      val freshRet = tabParams.addAnonymousTemp(returnType)
+      // use our helper to get the call name
+      val callInstr = List(IRCall(freshRet, funcNameLabel)) 
+
+      (paramInstrs ++ loadArgs ++ callInstr, freshRet, tabParams)
 
   case _ => throw new RuntimeException(s"unexpected match of RValue")
 

@@ -30,9 +30,19 @@ object AsmHelper {
     List(ADD(SP, SP, Imm(ofs)))
   }
 
+  def decrementSP(elementNum: Int): List[AsmInstr] = {
+    val ofs = elementNum * BYTES_PER_POINTER
+    List(SUB(SP, SP, Imm(ofs)))
+  }
+
   def restoreStack(table: TempVarTable): List[AsmInstr] = {
     val ofs = table.getStackSize()
     List(SUB(SP, SP, Imm(ofs)))
+  }
+
+  def incrementSP(elementNum: Int): List[AsmInstr] = {
+    val ofs = elementNum * BYTES_PER_POINTER
+    List(ADD(SP, SP, Imm(ofs)))
   }
 
   def loadTemp(tempVar: IRTemp, dest: Reg, table: TempVarTable) = {

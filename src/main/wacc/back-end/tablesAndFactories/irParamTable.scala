@@ -52,12 +52,9 @@ class IRParamTable {
     }
   }
 
-//   def lookupType(tempAtom: IRAtom): Option[SemType] = {
-//     tempAtom match {
-//       case IRTemp(id) => table.get(id).map(_.typ)
-//       case _ => None
-//     }
-//   }
+  def lookupType(param: IRParam): Option[SemType] = {
+    table.get(param.id).map(_.typ)
+  }
 
   def getOffset(paramId: Int): Int = {
     table.get(paramId).map(_.offset)
@@ -67,37 +64,7 @@ class IRParamTable {
   def getOffsetFromIRParam(param: IRParam): Int = {
     getOffset(param.id)
   }
-//   def getStackSize(): Int = {
-//     if (offset % 16  == 0) offset
-//     else (offset - 8)
-//   }
-
-//   def updateTempType(atom: IRAtom, newType: SemType): Unit = atom match {
-//     case temp: IRTemp =>
-//       table.get(temp.id) match {
-//         case Some(tempInfo) =>
-//           table.update(temp.id, tempInfo.copy(typ = newType))
-//         case None =>
-//           throw new RuntimeException(s"Temporary variable ${temp.id} not found")
-//       }
-//     case _ =>
-//   }
-  // if the target temp has ? type, update it with the type of sourceTemp
-  // used in assignments and vardecl while the type might be tied to the lhs 
-//   def unifyTempType(source: IRAtom, target: IRAtom): Unit = (source, target) match {
-//     case (sourceTemp: IRTemp, targetTemp: IRTemp) =>
-//       (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
-//         case (Some(sourceInfo), Some(targetInfo)) =>
-//           if (targetInfo.typ == ?) { 
-//             table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
-//           }
-//         case (None, _) =>
-//           throw new RuntimeException(s"Source temporary variable ${sourceTemp.id} not found")
-//         case (_, None) =>
-//           throw new RuntimeException(s"Target temporary variable ${targetTemp.id} not found")
-//       }
-//     case _ =>
-//   } 
+  def getParamListLength(): Int = table.size
 
   def printTable() = {
     println(s"PARAM TABLE:")
