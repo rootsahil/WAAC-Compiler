@@ -309,7 +309,7 @@ object ASTToIRGenerator {
     case IntExpr(value)  => (Nil, IRInt(value), tempTable)
     case Bool(value)     => (Nil, IRBool(value), tempTable)
     case Ch(value)       => (Nil, IRChar(value), tempTable)
-    case Str(value)      => (Nil, getStringLabel(value) , tempTable)
+    case Str(value)      => (Nil, getStringLabel(value.replace(DOUBLE_QUOTE_STRING, SLASH_DOUBLE_QUOTE_STRING)) , tempTable)
     case PairLiteral     => (Nil, IRNull, tempTable)
 
     case Ident(QualName(qn)) =>

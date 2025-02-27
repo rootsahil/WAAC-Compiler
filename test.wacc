@@ -1,17 +1,23 @@
 begin
-bool printLine(int n) is
-    int i = 0 ;
-    while i < n do
-      print "-" ;
-      i = i + 1
-    done ;
-    println "" ;
-    return true
+  int r1(int x) is
+    if x == 0
+    then
+      skip
+    else
+      print "r1: sending " ;
+      println x ;
+      int y = call r2(x)
+    fi ;
+    return 42
   end
-  int i = 0;
-  read i;
-  println i;
-  int r = 9+0-534;
-  println r;
-  bool x = call printLine(20)
+
+  int r2(int y) is
+    print "r2: received " ;
+    println y ;
+    int z = call r1(y - 1) ;
+    return 44
+  end
+
+  int x = 0 ;
+  x = call r1(8)
 end

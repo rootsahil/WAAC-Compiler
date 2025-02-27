@@ -46,6 +46,14 @@ object AsmHelper {
     val ofs = elementNum * BYTES_PER_POINTER
     List(ADD(SP, SP, Imm(ofs)))
   }
+  
+  def allocateStackByBytes(size: Int): List[AsmInstr] = {
+    List(SUB(SP, SP, Imm(size)))
+  }
+
+  def restoreStackByBytes(size: Int): List[AsmInstr] = {
+    List(ADD(SP, SP, Imm(size)))
+  }
 
   def loadTemp(tempVar: IRTemp, dest: Reg, table: TempVarTable) = {
     val ofs = table.getOffsetFromTemp(tempVar)

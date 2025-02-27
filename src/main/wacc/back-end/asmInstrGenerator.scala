@@ -13,6 +13,8 @@ import PairPosition.*
 import FunctionHelper._
 import scala.collection.mutable.ListBuffer
 import wacc.AsmHelper.decrementSP
+import wacc.AsmHelper.allocateStackByBytes
+import wacc.AsmHelper.restoreStackByBytes
 
 object AsmGenerator {
     def generateFuncAssembly(
@@ -293,23 +295,27 @@ object AsmGenerator {
           val instrBuffer = ListBuffer[AsmInstr]()
           instrBuffer += MOV(paramAddrReg, SP)
           val tempReg = RegX(10)
-          var ofs = 0
+          val origOfs = args.length * BYTES_PER_POINTER
+          val rem = origOfs % 16
+          var ofs = origOfs + rem
+          instrBuffer ++= allocateStackByBytes(ofs)
           args.foreach { arg =>
             instrBuffer ++= loadOperand(arg, tempReg, table, paramTable)
             instrBuffer ++= List(
-              SUB(SP, SP, Imm(8)),
-              STORE(tempReg, SP, Some(Imm(BYTES_PER_POINTER)), Some(OfsMode.SignedOffset)))
-            //instrBuffer ++= decrementSP()
-            // ofs += 8
+              STORE(tempReg, SP, Some(Imm(ofs)), Some(OfsMode.SignedOffset)))
+            ofs -= 8
           }
           instrBuffer.toList
 
         case IRCall(dst: IRTemp, nameLab@IRLabel(funcName)) =>
           val funcInfo@FuncIRInfo(_, _, bodyTable, paramTable) = FuncIRMap.lookUp(nameLab)
+          val origOfs = paramTable.size() * BYTES_PER_POINTER
+          val rem = origOfs % 16
+          var ofs = origOfs + rem
           val finalInstr = 
             List(BL(Label(funcName))) ++
             storeTemp(dst, returnRegW, table) ++ 
-            incrementSP(paramTable.getParamListLength())
+            restoreStackByBytes(ofs)
           finalInstr
     
         case IRReturn(expr) =>

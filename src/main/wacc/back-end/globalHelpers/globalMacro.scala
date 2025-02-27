@@ -30,6 +30,8 @@ val freeLabel = Label("free")
 val errOverflowMsg = "fatal error: integer overflow or underflow occurred\\n"
 val errBadCharMsg = "fatal error: int %d is not ascii character 0-127 \\n"
 val errDivZeroMsg = "fatal error: division or modulo by zero\n"
+val DOUBLE_QUOTE_STRING: String = "\""
+val SLASH_DOUBLE_QUOTE_STRING: String = "\\\""
 
 // Assembly code
 val storeLR = List(STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
