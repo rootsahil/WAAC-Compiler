@@ -53,7 +53,7 @@ object AsmHelper {
   def loadParam(param: IRParam, dest: Reg, table: IRParamTable) = {
     val ofs = table.getOffsetFromIRParam(param)
     val tempReg = RegX(16)
-    List(LDR(tempReg, Imm(-16)), LDR_GENERAL(dest, tempReg, Some(Imm(ofs)), Some(OfsMode.SignedOffset)))
+    List(LDR(tempReg, Imm(-16)), LDR_GENERAL(dest, tempReg, Some(Imm(ofs-8)), Some(OfsMode.SignedOffset)))
   }
 
 

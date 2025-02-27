@@ -34,9 +34,9 @@ object AsmGenerator {
       val finalInstr = 
         labelDef   ++ pushFPandLR ++ 
         allocateStack(table) ++ saveParamAddrInStack ++
-        bodyInstr  ++
-        storeRes   ++
-        restoreStack(table) ++ restoreFPandLR
+        bodyInstr // ++
+        //storeRes   ++
+        //restoreStack(table) ++ restoreFPandLR
 
       finalInstr
 
@@ -291,9 +291,10 @@ object AsmGenerator {
           instrBuffer += MOV(paramAddrReg, SP)
           val tempReg = RegX(10)
           var ofs = 0
-          args.flatMap { arg =>
+          args.foreach { arg =>
             instrBuffer ++= loadOperand(arg, tempReg, table, paramTable)
-            instrBuffer += STORE(tempReg, SP, Some(Imm(-BYTES_PER_POINTER)), Some(OfsMode.PreIndex))
+            instrBuffer += STORE(tempReg, SP, Some(Imm(ofs)), Some(OfsMode.SignedOffset))
+            ofs += 8
           }
           instrBuffer.toList
 
@@ -302,11 +303,14 @@ object AsmGenerator {
           FunctionMap.addFunction(Label(funcName), generateFuncAssembly(nameLab, funcInfo, bodyTable))
           val finalInstr = 
             List(BL(Label(funcName))) ++
-            storeTemp(dst, returnRegW, table) ++ 
-            incrementSP(paramTable.getParamListLength())
+            storeTemp(dst, returnRegW, table) //++ 
+            //incrementSP(paramTable.getParamListLength())
           finalInstr
     
-        case IRReturn(temp: IRTemp) => loadOperand(temp, RegW(0), table, paramTable)   
+        case IRReturn(expr) =>
+          loadOperand(expr, RegW(0), table, paramTable) ++
+          restoreStack(table) ++
+          restoreFPandLR
   
         case _ => List.empty[AsmInstr] // works for skip 
       }
