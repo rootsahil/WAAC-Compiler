@@ -76,4 +76,6 @@ class IRParamTable {
     }
   }
 
+  def size() = table.size
+
 }
