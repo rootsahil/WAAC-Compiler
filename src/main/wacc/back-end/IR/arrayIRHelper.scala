@@ -9,7 +9,8 @@ object ArrayIRHelper{
     def arrayAssignment(
       qName: QualifiedName, 
       exprs: List[Expr], 
-      table: TempVarTable
+      table: TempVarTable,
+      paramTable: Option[IRParamTable]
       ): (List[IRInstr], TempVarTable) = {
       val tempVar = table.addTemp(qName) 
       val arrayDim = SymbolTable.lookUpVar(qName).get match {
@@ -20,15 +21,15 @@ object ArrayIRHelper{
         }
       val (instr, temp, newTable) =  arrayDim match {
           case -1 => allocateMDArray(exprs, table)
-          case 0 => allocateStringArray(exprs, table)
-          case 1 => allocate1DArray(exprs, table)
+          case 0 => allocateStringArray(exprs, table, paramTable)
+          case 1 => allocate1DArray(exprs, table, paramTable)
           case _ => allocateMDArray(exprs, table) 
         }
       val assignInstr = IRAssign(tempVar, temp)
       (instr :+ assignInstr, newTable)
     }
 
-    def allocateArray(exprs: List[Expr], tempTable: TempVarTable
+    def allocateArray(exprs: List[Expr], tempTable: TempVarTable, paramTable: Option[IRParamTable]
     ): (List[IRInstr], IRTemp, TempVarTable) = {
       if (checkIfArraysOfPairs(exprs, tempTable)) return allocateMDArray(exprs, tempTable)
       val length = exprs.length 
@@ -36,7 +37,7 @@ object ArrayIRHelper{
         case 0 => 
           allocateEmptyArray(tempTable)
         case 1 => 
-          allocate1DArray(exprs, tempTable)
+          allocate1DArray(exprs, tempTable, paramTable)
         case _ => 
           allocateMDArray(exprs, tempTable)
       }
@@ -61,12 +62,15 @@ object ArrayIRHelper{
 
 
     // creation of array 
-    def allocate1DArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
+    def allocate1DArray(
+      exprs: List[Expr], 
+      tempTable: TempVarTable, 
+      paramTable: Option[IRParamTable]): (List[IRInstr], IRTemp, TempVarTable) = {
     // e.g. allocate array + store each element
       val (elemInstrs, elemOperands, updatedTable) =
         exprs.foldLeft((List.empty[IRInstr], List.empty[Operand], tempTable)) {
           case ((accI, accOps, accT), e) =>
-            val (i, op, t) = generateIRExpr(e, accT)
+            val (i, op, t) = generateIRExpr(e, accT, paramTable)
             (accI ++ i, accOps :+ op, t)
         }
       val freshArr = updatedTable.addAnonymousTemp(?)
@@ -104,12 +108,15 @@ object ArrayIRHelper{
       (List(allocateEmptyArray), newTemp, table)
     }
 
-    def allocateStringArray(exprs: List[Expr], tempTable: TempVarTable): (List[IRInstr], IRTemp, TempVarTable) = {
+    def allocateStringArray(
+      exprs: List[Expr], 
+    tempTable: TempVarTable, 
+    paramTable: Option[IRParamTable]): (List[IRInstr], IRTemp, TempVarTable) = {
     // e.g. allocate array + store each element
       val (elemInstrs, elemOperands, updatedTable) =
         exprs.foldLeft((List.empty[IRInstr], List.empty[Operand], tempTable)) {
           case ((accI, accOps, accT), e) =>
-            val (i, op, t) = generateIRExpr(e, accT)
+            val (i, op, t) = generateIRExpr(e, accT, paramTable)
             (accI ++ i, accOps :+ op, t)
         }
       val freshArr = updatedTable.addAnonymousTemp(?)

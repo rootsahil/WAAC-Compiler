@@ -6,7 +6,7 @@ case class FuncIRInfo(
      retType: SemType, 
      bodyInstr: List[IRInstr], 
      bodyTable: TempVarTable, 
-     paramTable: TempVarTable
+     paramTable: IRParamTable
 )
      
 object FuncIRMap {
@@ -15,6 +15,8 @@ object FuncIRMap {
      def addFuncToIRMap(label: IRLabel, funcIRInfo: FuncIRInfo): Unit = {
           funcIRMap += (label -> funcIRInfo)
      }
+
+     def lookUp(nameLab: IRLabel): FuncIRInfo = funcIRMap(nameLab)
 
      def lookUpRetType(nameLab: IRLabel): SemType = {
          val FuncIRInfo(retType, _, _, _) = funcIRMap(nameLab)
@@ -31,7 +33,7 @@ object FuncIRMap {
          bodyTable
      }
 
-     def lookUpParamTable(nameLab: IRLabel): TempVarTable = {
+     def lookUpParamTable(nameLab: IRLabel): IRParamTable = {
          val FuncIRInfo(_, _, _, paramTable) = funcIRMap(nameLab)
          paramTable
      }

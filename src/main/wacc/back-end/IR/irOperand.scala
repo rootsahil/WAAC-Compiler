@@ -9,12 +9,12 @@ sealed trait IRExpr extends Operand
 case class IRInt(value: BigInt)   extends IRAtom
 case class IRBool(value: Boolean) extends IRAtom
 case class IRChar(value: Char)    extends IRAtom
-case object IRNull extends IRAtom
-
+case object IRNull                extends IRAtom
+case class IRParam(id: Int)       extends IRAtom
 case class IRVar(qn: QualifiedName) extends Operand
 case class IRTemp(id: Int)          extends IRAtom
 
-case class IRArrayLocation(base: IRAtom, index: Operand) extends Operand
+// case class IRArrayLocation(base: IRAtom, index: Operand) extends Operand
 
 enum IROp {
   case Add, Sub, Mul, Div, Mod

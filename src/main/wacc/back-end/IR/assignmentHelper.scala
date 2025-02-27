@@ -2,30 +2,30 @@ package wacc
 import ASTToIRGenerator._
 import ArrayIRHelper._
 object AssignmentHelper {
-  def generateIRLvalue(lhs: Lvalue, table: TempVarTable
+  def generateIRLvalue(lhs: Lvalue, table: TempVarTable, paramTable: Option[IRParamTable]
   ): (List[IRInstr], IRAtom, TempVarTable) = lhs match {
-      case LvalueIdent(ident) => generateIRExpr(ident, table)
-      case LvaluePairElem(pe) => generateIRPairElem(pe, table)
-      case LvalueArrayElem(arrayElem) => generateIRExpr(arrayElem, table)
+      case LvalueIdent(ident) => generateIRExpr(ident, table, paramTable)
+      case LvaluePairElem(pe) => generateIRPairElem(pe, table, paramTable)
+      case LvalueArrayElem(arrayElem) => generateIRExpr(arrayElem, table, paramTable)
   }
-  def generateIRRvalue(rvalue: Rvalue, table: TempVarTable
+  def generateIRRvalue(rvalue: Rvalue, table: TempVarTable, paramTable: Option[IRParamTable]
   ): (List[IRInstr], IRAtom, TempVarTable) = rvalue match {
 
   case RvalueExpr(expr) =>
-    generateIRExpr(expr, table)
+    generateIRExpr(expr, table, paramTable)
 
   case NewPair(ex1, ex2) =>
     // allocate pair and store ex1->fst, ex2->snd
-    val (instrs1, atom1, tab1) = generateIRExpr(ex1, table)
-    val (instrs2, atom2, tab2) = generateIRExpr(ex2, tab1)
+    val (instrs1, atom1, tab1) = generateIRExpr(ex1, table, paramTable)
+    val (instrs2, atom2, tab2) = generateIRExpr(ex2, tab1, paramTable)
     // will update the type during assignment
     val freshPair = tab2.addAnonymousTemp(?)
     val newPairInstr = IRNewPair(freshPair, atom1, atom2)
     (instrs1 ++ instrs2 :+ newPairInstr, freshPair, tab2)
 
-  case PairElement(pe) => generateIRPairElem(pe, table)
+  case PairElement(pe) => generateIRPairElem(pe, table, paramTable)
   
-  case ArrayLiteral(exprs) => allocateArray(exprs, table)
+  case ArrayLiteral(exprs) => allocateArray(exprs, table, paramTable)
 
   case _ => throw new RuntimeException(s"unexpected match of RValue")
 
@@ -63,16 +63,16 @@ object AssignmentHelper {
   //   case IRTemp(id) => table.lookupType(id).get
   // }
 
-  def generateIRPairElem(pairElem: PairElem, table: TempVarTable
+  def generateIRPairElem(pairElem: PairElem, table: TempVarTable, paramTable: Option[IRParamTable]
   ): (List[IRInstr], IRTemp, TempVarTable) = pairElem match {
     case Fst(lv) =>
-        val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table)
+        val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table, paramTable)
         val KnownType.Pair(t1, _) = tabL.lookupType(pairTemp).get
         val freshTemp = tabL.addAnonymousTemp(t1)
         val loadInstr: IRInstr = IRLoadFst(freshTemp, pairTemp)
         (lvInstrs :+ loadInstr, freshTemp, tabL)
     case Snd(lv) => 
-        val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table)
+        val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table, paramTable)
         val KnownType.Pair(_, t2) = tabL.lookupType(pairTemp).get
         val freshTemp = tabL.addAnonymousTemp(t2)
         val loadInstr: IRInstr = IRLoadSnd(freshTemp, pairTemp)

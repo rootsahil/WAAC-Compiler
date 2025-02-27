@@ -2,7 +2,8 @@ package wacc
 import SpecialReg.*
 
 object AsmHelper {
-  def loadOperand(atom: IRAtom, dst: Reg, table: TempVarTable): List[AsmInstr] = atom match {
+  def loadOperand(atom: IRAtom, dst: Reg, table: TempVarTable, paramTable: Option[IRParamTable]
+  ): List[AsmInstr] = atom match {
     case IRBool(value) => if(value) List(MOV(dst, Imm(1))) else List(MOV(dst, Imm(0))) 
     case IRChar(value) => List(MOV(dst, Imm(value.toInt)))
     case IRInt(value) =>
@@ -21,6 +22,7 @@ object AsmHelper {
                                       ADDLabelLo(dst, dst, Label(label)))
     case IRNull => List(MOV(dst, Imm(NULL_CODE)))
     case t@IRTemp(_) => loadTemp(t, dst, table)
+    case IRParam => List()
   }
 
   def allocateStack(table: TempVarTable): List[AsmInstr] = {

@@ -24,13 +24,13 @@ object PairsHelper {
         (instr, usedFunc ++ func)
     }
     // convention: assume address of pair is in x16
-    def storeIntoPair(value: IRAtom, ppos: PairPosition, table: TempVarTable): List[AsmInstr] ={
+    def storeIntoPair(value: IRAtom, ppos: PairPosition, table: TempVarTable, paramTable: Option[IRParamTable]): List[AsmInstr] ={
         val byteOffset = ppos match {
             case PairPosition.FIRST_ELEMENT => 0
             case PairPosition.SECOND_ELEMENT => BYTES_PER_POINTER
         }
         val tempReg= RegX(8)
-        val loadLeft = loadOperand(value, tempReg, table) 
+        val loadLeft = loadOperand(value, tempReg, table, paramTable) 
         val storeInstr = List(STORE(tempReg, pairAddrReg, Some(Imm(byteOffset)), Some(OfsMode.SignedOffset)))
         loadLeft ++ storeInstr
     }

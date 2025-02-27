@@ -71,28 +71,29 @@ object AsmGenerator {
     def asmInstrGenerator(
       ir: List[IRInstr], 
       table: TempVarTable,
-      paramTable: Option[TempVarTable]
+      paramTable: Option[IRParamTable]
       ): List[AsmInstr] = {
       val translatedInstr: List[AsmInstr] = ir.flatMap {
        
-        case IRExit(atom : IRAtom) => loadOperand(atom, RegW(0), table) ++ List(BL(Label("exit")))
-        case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table)
-        case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table)
+        case IRExit(atom : IRAtom) => 
+          loadOperand(atom, RegW(0), table, paramTable) ++ List(BL(Label("exit")))
+        case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table, paramTable)
+        case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table, paramTable)
         case IRPrint(operand) =>
-          val (instr, label, func) = genPrintInstr(operand, table)
+          val (instr, label, func) = genPrintInstr(operand, table, paramTable)
           FunctionMap.addFunction(label, func)
           instr
 
         // needs to add the newline 
         case IRPrintln(operand) => 
-          val (instr, label, func) = genPrintInstr(operand, table)
+          val (instr, label, func) = genPrintInstr(operand, table, paramTable)
           FunctionMap.addFunction(label, func)
           val (printlnLabel, printlnFunc) = genPrintlnConst()
           FunctionMap.addFunction(printlnLabel, printlnFunc)
           instr ++ List(BL(printlnLabel))
         
         case IRRead(operand: IRTemp) =>
-          val (instr, label, func) = genReadInstr(operand, table)
+          val (instr, label, func) = genReadInstr(operand, table, paramTable)
           FunctionMap.addFunction(label, func)
           instr ++ List(STR(RegW(0), Imm(table.getOffsetFromTemp(operand))))
 
@@ -100,7 +101,7 @@ object AsmGenerator {
         // IfStmts convention: load the condition to RegX(9) and jump 
         case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
           val tempReg = RegX(9)
-          val loadInstr = loadOperand(cond, tempReg, table)
+          val loadInstr = loadOperand(cond, tempReg, table, paramTable)
           val cmpJump = List(CMP(tempReg, Imm(1)), BEQ(convertLabel(thenLabel)))
           loadInstr ++ cmpJump 
         
@@ -143,8 +144,8 @@ object AsmGenerator {
         case IRArrayInitString(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val tempRegVal = RegW(8)
           val tempRegArr = RegX(9)
-          val loadArr = loadOperand(arr, tempRegArr, table)
-          val loadValue = loadOperand(srcVal, tempRegVal, table)
+          val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
+          val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STRB(tempRegVal, tempRegArr, Some(Imm(index)), Some(OfsMode.SignedOffset)))
           loadArr ++ loadValue ++ instr
 
@@ -152,8 +153,8 @@ object AsmGenerator {
           val addressOfs = index * BYTES_PER_ARRAY_ELEMENT
           val tempRegVal = RegW(8)
           val tempRegArr = RegX(9)
-          val loadArr = loadOperand(arr, tempRegArr, table)
-          val loadValue = loadOperand(srcVal, tempRegVal, table)
+          val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
+          val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STORE(tempRegVal, tempRegArr, Some(Imm(addressOfs)), Some(OfsMode.SignedOffset)))
           loadArr ++ loadValue ++ instr
         
@@ -161,18 +162,18 @@ object AsmGenerator {
           val addressOfs = index * BYTES_PER_POINTER
           val tempRegVal = RegX(8)
           val tempRegArr = RegX(7)
-          val loadArr = loadOperand(arr, tempRegArr, table)
-          val loadValue = loadOperand(srcVal, tempRegVal, table)
+          val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
+          val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STORE(tempRegVal, tempRegArr, Some(Imm(addressOfs)), Some(OfsMode.SignedOffset)))
           loadArr ++ loadValue ++ instr
 
         //baseAddress points to the first element of an array
         // we load the base address into x7
         case IRLoadArray(baseAddress, table) =>
-          val loadInstrs = loadOperand(baseAddress, RegX(7), table)
+          val loadInstrs = loadOperand(baseAddress, RegX(7), table, paramTable)
           loadInstrs
         case IRArrLoad1(indexAtom) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
+          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 1)
           val branchInstr = List(BL(arrayLoad1Label))
           val funcUsed = List((arrayLoad1Label, instrs))
@@ -180,8 +181,8 @@ object AsmGenerator {
           loadIndexToIndexReg ++ branchInstr
           
         case IRArrStore1(indexAtom, tempVar) =>
-         val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
-         val loadValToValReg = loadOperand(tempVar ,arrayValReg, table)
+         val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+         val loadValToValReg = loadOperand(tempVar ,arrayValReg, table, paramTable)
          val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 1)
          val branchInstr = List(BL(arrayStore1Label))
          val funcUsed = List((arrayStore1Label, instrs))
@@ -189,7 +190,7 @@ object AsmGenerator {
          loadIndexToIndexReg ++ loadValToValReg ++ branchInstr
 
         case IRArrLoad4(indexAtom) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
+          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 4)
           val branchInstr = List(BL(arrayLoad4Label))
           val funcUsed = List((arrayLoad4Label, instrs))
@@ -197,8 +198,8 @@ object AsmGenerator {
           loadIndexToIndexReg ++ branchInstr
           
         case IRArrStore4(indexAtom, tempVar) =>
-         val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
-         val loadValToValReg = loadOperand(tempVar ,arrayValReg, table)
+         val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+         val loadValToValReg = loadOperand(tempVar ,arrayValReg, table, paramTable)
          val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 4)
          val branchInstr = List(BL(arrayStore4Label))
          val funcUsed = List((arrayStore4Label, instrs))
@@ -207,7 +208,7 @@ object AsmGenerator {
 
 
         case IRArrLoad8(indexAtom) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
+          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 8)
           val branchInstr = List(BL(arrayLoad8Label))
           val funcUsed = List((arrayLoad8Label, instrs))
@@ -216,8 +217,8 @@ object AsmGenerator {
 
         
         case IRArrStore8(indexAtom, tempVar) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table)
-          val loadValToValReg = loadOperand(tempVar ,arrayValReg, table)
+          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+          val loadValToValReg = loadOperand(tempVar ,arrayValReg, table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 8)
           val branchInstr = List(BL(arrayStore8Label))
           val funcUsed = List((arrayStore8Label, instrs))
@@ -234,21 +235,21 @@ object AsmGenerator {
         // pairs
         case IRNewPair(freshPair, left, right) =>
           val (allocateInstr, funcs) = allocateNewPair()
-          val storeLeft = storeIntoPair(left, FIRST_ELEMENT, table)
-          val storeRight = storeIntoPair(right, SECOND_ELEMENT, table)
+          val storeLeft = storeIntoPair(left, FIRST_ELEMENT, table, paramTable)
+          val storeRight = storeIntoPair(right, SECOND_ELEMENT, table, paramTable)
           val storeAddr = storeTemp(freshPair, pairAddrReg, table)
           FunctionMap.addFunctions(funcs)
           allocateInstr ++ storeLeft ++ storeRight ++ storeAddr
         
         case IRLoadFst(destTemp, pair) =>
-          val loadPair = loadOperand(pair, pairAddrReg, table)
+          val loadPair = loadOperand(pair, pairAddrReg, table, paramTable)
           val (checkNullInstr, funcs) = checkNull()
           val loadInstr = loadPairElem(FIRST_ELEMENT, destTemp, table)
           FunctionMap.addFunctions(funcs)
           loadPair ++ checkNullInstr ++ loadInstr
         
         case IRLoadSnd(destTemp, pair) =>
-          val loadPair = loadOperand(pair, pairAddrReg, table)
+          val loadPair = loadOperand(pair, pairAddrReg, table, paramTable)
           val (checkNullInstr, funcs) = checkNull()
           val loadInstr = loadPairElem(SECOND_ELEMENT, destTemp, table)
           FunctionMap.addFunctions(funcs)
@@ -256,27 +257,27 @@ object AsmGenerator {
 
         case IRStoreFst(pair, value) => 
           val (checkNullInstr, funcs) = checkNull()
-          val storeInstr = storeIntoPair(value, FIRST_ELEMENT, table)
+          val storeInstr = storeIntoPair(value, FIRST_ELEMENT, table, paramTable)
           FunctionMap.addFunctions(funcs)
           checkNullInstr ++ storeInstr
 
 
         case IRStoreSnd(pair, value) =>
           val (checkNullInstr, funcs) = checkNull()
-          val storeInstr = storeIntoPair(value, SECOND_ELEMENT, table)
+          val storeInstr = storeIntoPair(value, SECOND_ELEMENT, table, paramTable)
           FunctionMap.addFunctions(funcs)
           checkNullInstr ++ storeInstr
         
         // free 
         case IRFreeArray(arrayTemp) => 
           val tempReg = RegX(20)
-          val loadArray = loadOperand(arrayTemp, tempReg, table)
+          val loadArray = loadOperand(arrayTemp, tempReg, table, paramTable)
           val revertPointer = SUB(returnRegX, tempReg, Imm(BYTES_PER_ARRAY_ELEMENT))
           val free = BL(freeLabel)
           loadArray ++ List(revertPointer, free)
         
         case IRFreePair(pair) => 
-          val loadPair = loadOperand(pair, returnRegX, table)
+          val loadPair = loadOperand(pair, returnRegX, table, paramTable)
           val free = List(BL(freePairLabel))
           val (freePair, funcs) = freePairInstr()
           FunctionMap.addFunctions(List((freePairLabel, freePair)) ++ funcs)
@@ -289,14 +290,12 @@ object AsmGenerator {
           // args.flatMap { arg =>
           //   getExprAsmInstrs(, arg,ptab)
           // }
-        case IRCall(dst: IRTemp, name: IRLabel) => List()
-      //     generateFuncAssembly(
-      // name
-      // funcIRInfo: FuncIRInfo, 
-      // table: TempVarTable
-      // )
+        case IRCall(dst: IRTemp, nameLab@IRLabel(funcName)) =>
+          val funcInfo@FuncIRInfo(_, _, bodyTable, _) = FuncIRMap.lookUp(nameLab)
+          FunctionMap.addFunction(Label(funcName), generateFuncAssembly(nameLab, funcInfo, bodyTable))
+          List(BL(Label(funcName))) ++ storeTemp(dst, returnRegW, table)
 
-        case IRReturn(temp: IRTemp) => loadOperand(temp, RegW(0), table)   
+        case IRReturn(temp: IRTemp) => loadOperand(temp, RegW(0), table, paramTable)   
   
         case _ => List.empty[AsmInstr] // works for skip 
       }
@@ -304,13 +303,17 @@ object AsmGenerator {
       translatedInstr
     }
 
-    private def getExprAsmInstrs(dest: IRTemp, expr: Operand, table: TempVarTable) = {
+    private def getExprAsmInstrs(
+      dest: IRTemp, 
+      expr: Operand, 
+      table: TempVarTable, 
+      paramTable: Option[IRParamTable]) = {
       val tempReg = RegX(9)
       expr match {
-      case binOp: IRBinOp => binaryOpAsmGen(dest, binOp.op, binOp.left, binOp.right, table)
-      case unOp : IRUnOp => unaryOpAsmGen(dest, unOp.op, unOp.exp, table)
+      case binOp: IRBinOp => binaryOpAsmGen(dest, binOp.op, binOp.left, binOp.right, table, paramTable)
+      case unOp : IRUnOp => unaryOpAsmGen(dest, unOp.op, unOp.exp, table, paramTable)
       case atom: IRAtom => 
-            val loadInstr = loadOperand(atom, tempReg, table) 
+            val loadInstr = loadOperand(atom, tempReg, table, paramTable) 
             val storeInstr = storeTemp(dest, tempReg, table)
             loadInstr ++ storeInstr
       case _ =>

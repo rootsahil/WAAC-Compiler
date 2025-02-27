@@ -4,24 +4,25 @@ import AsmHelper._
 
 object IOHelper{
 
-    def genPrintInstr(op: Operand, table: TempVarTable): (List[AsmInstr], Label, List[AsmInstr]) = op match {
+    def genPrintInstr(op: Operand, table: TempVarTable, paramTable: Option[IRParamTable]
+    ): (List[AsmInstr], Label, List[AsmInstr]) = op match {
         case c@IRChar(_) =>
-            val loadAtom = loadOperand(c, RegW(0), table)
+            val loadAtom = loadOperand(c, RegW(0), table, paramTable)
             val res = loadAtom ++ List(BL(printc))
             (res, printc, funcPrintc) 
 
         case s@IRStringLabel(_) =>
-            val loadAtom = loadOperand(s, RegX(0), table)
+            val loadAtom = loadOperand(s, RegX(0), table, paramTable)
             val res = loadAtom ++ List(BL(prints))
             (res, prints, funcPrints)
 
         case i@IRInt(_) =>
-            val loadAtom = loadOperand(i, RegW(0), table)
+            val loadAtom = loadOperand(i, RegW(0), table, paramTable)
             val res = loadAtom ++ List(BL(printi))
             (res, printi, funcPrinti)
 
         case b@IRBool(_) =>
-            val loadAtom = loadOperand(b, RegW(0), table)
+            val loadAtom = loadOperand(b, RegW(0), table, paramTable)
             val res = loadAtom ++ List(BL(printb))
             (res, printb, funcPrintb)
         case IRNull => 
@@ -31,7 +32,7 @@ object IOHelper{
             (outputZero, printp, funcPrintp)
 
         case t@IRTemp(_) =>
-            val loadAtom = loadOperand(t, RegW(0), table)
+            val loadAtom = loadOperand(t, RegW(0), table, paramTable)
             val typ = table.lookupType(t)
             typ match {
                 case Some(KnownType.Int) =>
@@ -44,16 +45,16 @@ object IOHelper{
                     val res = loadAtom ++ List(BL(printc))
                     (res, printc, funcPrintc)
                 case Some(KnownType.String) =>
-                    val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
+                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(prints))
                     (res, prints, funcPrints)
                 case Some(KnownType.Array(KnownType.Char,1)) => 
-                    val res = loadOperand(t, RegX(0), table) ++ List(BL(prints))
+                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(prints))
                     (res, prints, funcPrints)
                 case Some(KnownType.Array(_,_)) => 
-                    val res = loadOperand(t, RegX(0), table) ++ List(BL(printp))
+                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(printp))
                     (res, printp, funcPrintp)
                 case Some(KnownType.Pair(_, _)) =>
-                    val res = loadOperand(t, RegX(0), table) ++ List(BL(printp))
+                    val res = loadOperand(t, RegX(0), table, paramTable) ++ List(BL(printp))
                     (res, printp, funcPrintp)
             }
         case _ =>
@@ -178,9 +179,10 @@ object IOHelper{
         (println, printlnFunc)
     }
 
-    def genReadInstr(op: Operand, table: TempVarTable): (List[AsmInstr], Label, List[AsmInstr]) = op match {
+    def genReadInstr(op: Operand, table: TempVarTable, paramTable: Option[IRParamTable]
+    ): (List[AsmInstr], Label, List[AsmInstr]) = op match {
         case t@IRTemp(_) =>
-            val loadAtom = loadOperand(t, RegW(0), table)
+            val loadAtom = loadOperand(t, RegW(0), table, paramTable)
             val typ = table.lookupType(t)
             typ match {
                 case Some(KnownType.Int) =>
