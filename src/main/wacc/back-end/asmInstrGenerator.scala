@@ -12,6 +12,7 @@ import PairsHelper._
 import PairPosition.*
 import FunctionHelper._
 import scala.collection.mutable.ListBuffer
+import wacc.AsmHelper.decrementSP
 
 object AsmGenerator {
     def generateFuncAssembly(
@@ -28,12 +29,14 @@ object AsmGenerator {
       // translate function body 
       val bodyInstr = asmInstrGenerator(funcIRInfo.bodyInstr, funcIRInfo.bodyTable, Some(funcIRInfo.paramTable))
       
+      //val loadTempReg = List(LDR(RegX(16), Imm(-16)))
       // store result to x0
       val storeRes = List()
       
       val finalInstr = 
         labelDef   ++ pushFPandLR ++ 
         allocateStack(table) ++ saveParamAddrInStack ++
+        //loadTempReg ++
         bodyInstr // ++
         //storeRes   ++
         //restoreStack(table) ++ restoreFPandLR
@@ -293,18 +296,20 @@ object AsmGenerator {
           var ofs = 0
           args.foreach { arg =>
             instrBuffer ++= loadOperand(arg, tempReg, table, paramTable)
-            instrBuffer += STORE(tempReg, SP, Some(Imm(ofs)), Some(OfsMode.SignedOffset))
-            ofs += 8
+            instrBuffer ++= List(
+              SUB(SP, SP, Imm(8)),
+              STORE(tempReg, SP, Some(Imm(BYTES_PER_POINTER)), Some(OfsMode.SignedOffset)))
+            //instrBuffer ++= decrementSP()
+            // ofs += 8
           }
           instrBuffer.toList
 
         case IRCall(dst: IRTemp, nameLab@IRLabel(funcName)) =>
           val funcInfo@FuncIRInfo(_, _, bodyTable, paramTable) = FuncIRMap.lookUp(nameLab)
-          FunctionMap.addFunction(Label(funcName), generateFuncAssembly(nameLab, funcInfo, bodyTable))
           val finalInstr = 
             List(BL(Label(funcName))) ++
-            storeTemp(dst, returnRegW, table) //++ 
-            //incrementSP(paramTable.getParamListLength())
+            storeTemp(dst, returnRegW, table) ++ 
+            incrementSP(paramTable.getParamListLength())
           finalInstr
     
         case IRReturn(expr) =>
@@ -319,7 +324,7 @@ object AsmGenerator {
     }
 
     private def getExprAsmInstrs(
-      dest: IRTemp, 
+      dest: IRAtom, 
       expr: Operand, 
       table: TempVarTable, 
       paramTable: Option[IRParamTable]) = {
@@ -329,7 +334,10 @@ object AsmGenerator {
       case unOp : IRUnOp => unaryOpAsmGen(dest, unOp.op, unOp.exp, table, paramTable)
       case atom: IRAtom => 
             val loadInstr = loadOperand(atom, tempReg, table, paramTable) 
-            val storeInstr = storeTemp(dest, tempReg, table)
+            val storeInstr = dest match {
+              case t: IRTemp => storeTemp(t, tempReg, table)
+              case p: IRParam => storeParam(p, tempReg, paramTable.get)
+              }
             loadInstr ++ storeInstr
       case _ =>
             throw new RuntimeException(s"Unsupported assignment expression: $expr")

@@ -36,7 +36,11 @@ process_valid_tests() {
     expected_output=$(awk '/# Output/{flag=1; next} /^#/ && flag{print substr($0, 3); next} !/^#/{flag=0}' "$file")
 
     # Run the compiler to generate the assembly file
-    ./compile "$file"
+    if ! ./compile "$file"; then
+      echo "❌ Compilation failed for $file"
+      failure_count=$((failure_count + 1))
+      test_failed=1
+    fi
 
     # Ensure the assembly file was actually created
     if [ ! -f "$asm_file" ]; then

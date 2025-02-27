@@ -6,7 +6,7 @@ import IOHelper.*
 // convention: load left expression to RegX(9), right to RegX(10), result to RegX(11) 
 // and then store to the dest TempVar
 def binaryOpAsmGen(
-  dest: IRTemp, 
+  dest: IRAtom, 
   op: IROp, left: IRAtom,
    right: IRAtom, 
    table: TempVarTable, 
@@ -65,14 +65,16 @@ def binaryOpAsmGen(
   val leftInstrs  = loadOperand(left, leftReg, table, paramTable)  
   val rightInstrs = loadOperand(right, rightReg, table, paramTable) 
 
-  val storeInstr = List(STR(destReg, Imm(table.getOffsetFromTemp(dest))))
+  val storeInstr = dest match {
+      case t: IRTemp => storeTemp(t, destReg, table)
+      case p: IRParam => storeParam(p, destReg, paramTable.get)
+  }
 
   val andOrStore = List(
     CMP(rightReg, Imm(1)),
     LabelDef(label),
-    CSET(destReg, CF.EQ),
-    STR(destReg, Imm(table.getOffsetFromTemp(dest)))
-  )
+    CSET(destReg, CF.EQ)
+  ) ++ storeInstr
 
   if (isAndorOr(op)) then
     leftInstrs ++ opInstr ++ rightInstrs ++ andOrStore
@@ -82,7 +84,7 @@ def binaryOpAsmGen(
 
 // load the expr to RegX(9), then save the result in RegX(11)
 // then store it in the dest IRTemp 
-def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable, paramTable: Option[IRParamTable]): List[AsmInstr] = {
+def unaryOpAsmGen(dest: IRAtom, op: IROp, exp: IRAtom, table: TempVarTable, paramTable: Option[IRParamTable]): List[AsmInstr] = {
   val destReg = RegW(11)
   val destChrReg = RegX(11)
   val expReg = RegW(9)
@@ -116,7 +118,10 @@ def unaryOpAsmGen(dest: IRTemp, op: IROp, exp: IRAtom, table: TempVarTable, para
 }
 
   val expInstrs  = loadOperand(exp, if op != IROp.Ord && op != IROp.Chr then RegX(9) else destReg, table, paramTable)  
-  val storeInstr = List(STR(destReg, Imm(table.getOffsetFromTemp(dest))))
+  val storeInstr = dest match {
+    case t: IRTemp => storeTemp(t, destReg, table)
+    case p: IRParam => storeParam(p, destReg, paramTable.get)
+  }
 
   expInstrs ++ opInstr ++ storeInstr
 }

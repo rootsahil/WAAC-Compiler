@@ -22,7 +22,9 @@ object AsmHelper {
                                       ADDLabelLo(dst, dst, Label(label)))
     case IRNull => List(MOV(dst, Imm(NULL_CODE)))
     case t@IRTemp(_) => loadTemp(t, dst, table)
-    case p@IRParam(_) => loadParam(p, dst, paramTable.get)
+    case p@IRParam(_) =>
+      val tempReg = RegX(16)
+      loadParam(p, dst, tempReg, paramTable.get)
   }
 
   def allocateStack(table: TempVarTable): List[AsmInstr] = {
@@ -50,10 +52,9 @@ object AsmHelper {
     List(LDR(dest, StackAddr(ofs)))
   }
 
-  def loadParam(param: IRParam, dest: Reg, table: IRParamTable) = {
+  def loadParam(param: IRParam, dest: Reg, tempReg: Reg, table: IRParamTable) = {
     val ofs = table.getOffsetFromIRParam(param)
-    val tempReg = RegX(16)
-    List(LDR(tempReg, Imm(-16)), LDR_GENERAL(dest, tempReg, Some(Imm(ofs-8)), Some(OfsMode.SignedOffset)))
+    List(LDR(tempReg, Imm(-16)), LDR_GENERAL(dest, tempReg, Some(Imm(-ofs)), Some(OfsMode.SignedOffset)))
   }
 
 
@@ -62,6 +63,13 @@ object AsmHelper {
     List(STR(src, Imm(ofs))) 
   }
 
+  def storeParam(param: IRParam, src: Reg, paramTable: IRParamTable) = {
+    val ofs = paramTable.getOffsetFromIRParam(param)
+    val tempReg = RegX(17)
+    List(LDR(tempReg, Imm(-16)), STORE(src, tempReg, Some(Imm(-ofs)), Some(OfsMode.SignedOffset)))
+  }
+    
+    
 }
 
 

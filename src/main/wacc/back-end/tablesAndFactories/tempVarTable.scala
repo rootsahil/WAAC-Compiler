@@ -14,9 +14,12 @@ object TempVarGenerator {
   }
 }
 
-class TempVarTable {
+class TempVarTable(startOffset: Option[Int] = None) {
   private val table: mutable.Map[Int, TempInfo] = mutable.Map()
-  private var offset = -8
+  private var offset = startOffset match {
+    case Some(n) => n
+    case None => -8
+  }
 
   def addTemp(varName: QualifiedName): IRTemp = {
     lookupQualifiedName(varName) match {
@@ -24,7 +27,16 @@ class TempVarTable {
       case None => 
         val tempVar = TempVarGenerator.newTemp()
         offset -= 8 
-        val tempInfo = TempInfo(Some(varName), offset, SymbolTable.lookUpVar(varName).get)
+        val tempInfo = TempInfo(
+          Some(varName),
+          offset,
+          SymbolTable.lookUpVar(varName) match {
+            case Some(typ) => typ
+            case None =>
+              val (_, tp, _) = SymbolTable.lookUpFunc(varName).get
+              tp
+          }
+        )
         table(tempVar) = tempInfo
         IRTemp(tempVar)      
     }

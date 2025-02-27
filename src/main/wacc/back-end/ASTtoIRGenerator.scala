@@ -26,7 +26,7 @@ object ASTToIRGenerator {
 
   private def generateIRFunc(func: Func): Unit = {
 
-    val bodyTable = new TempVarTable() // function body table
+    val bodyTable = new TempVarTable(Some(-24)) // function body table
 
     val fnName = extractName(func.ident)
 
@@ -171,7 +171,7 @@ object ASTToIRGenerator {
       val (idInstrs, irt, tabL) = generateIRExpr(idExpr, tempTable, paramTable)
       val (rhsInstrs, rhsOp, tabR) = generateIRRvalue(rhs, tabL, paramTable)
       tabR.unifyTempType(rhsOp, irt)
-      val assign = IRAssignment(irt.asInstanceOf[IRTemp], rhsOp)
+      val assign = IRAssignment(irt, rhsOp)
       (idInstrs ++ rhsInstrs :+ assign, tabR)
 
     // printing
@@ -314,21 +314,31 @@ object ASTToIRGenerator {
 
     case Ident(QualName(qn)) =>
     // if there is a paramTable passed in, first check if the ident is a param 
-      paramTable match {
-        case Some(paramTable) => 
-          paramTable.lookupQualifiedName(qn) match {
-            case Some(irParam) => return (Nil, irParam, tempTable)
+      // paramTable match {
+      //   case Some(paramTable) => 
+      //     paramTable.lookupQualifiedName(qn) match {
+      //       case Some(irParam) => return (Nil, irParam, tempTable)
+      //       case None =>
+      //     }
+      //   case None =>
+      // }
+      // tempTable.lookupQualifiedName(qn) match {
+      //   case Some(temp) => (Nil, temp, tempTable)
+      //   case None =>
+      //     // optionally throw an error or create a new one
+      //     // I think it should get the defined tempVar if exist, or create new one if not 
+      //     val newTemp = tempTable.addTemp(qn)
+      //     (Nil, newTemp, tempTable)
+      // }
+      paramTable.flatMap(_.lookupQualifiedName(qn)) match {
+        case Some(irParam) => (Nil, irParam, tempTable)
+        case None =>
+          tempTable.lookupQualifiedName(qn) match {
+            case Some(temp) => (Nil, temp, tempTable)
             case None =>
+              val newTemp = tempTable.addTemp(qn)
+              (Nil, newTemp, tempTable)
           }
-        case None =>
-      }
-      tempTable.lookupQualifiedName(qn) match {
-        case Some(temp) => (Nil, temp, tempTable)
-        case None =>
-          // optionally throw an error or create a new one
-          // I think it should get the defined tempVar if exist, or create new one if not 
-          val newTemp = tempTable.addTemp(qn)
-          (Nil, newTemp, tempTable)
       }
 
     // array indexing on the left side => load from array

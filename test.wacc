@@ -1,17 +1,17 @@
-begin 
-int x(int y, int z) is
-  if false then
-  int a = y + z;
-  return a
-  else
-  return 45
-  fi
+begin
+bool printLine(int n) is
+    int i = 0 ;
+    while i < n do
+      print "-" ;
+      i = i + 1
+    done ;
+    println "" ;
+    return true
+  end
+  int i = 0;
+  read i;
+  println i;
+  int r = 9+0-534;
+  println r;
+  bool x = call printLine(20)
 end
-int a = call x(2,3);
-println a
-end
-
-#List(IRLoadArg(List(2,3)), IRCall(IRTemp(5), wacc_x), IRAssign(IRTemp(6),IRTemp(5)), IRPrintln(IRTemp(6)))
-#foreach irGenExpr
-#bl 
-#w0 -> memory

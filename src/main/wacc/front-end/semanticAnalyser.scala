@@ -41,7 +41,7 @@ object SemanticAnalyser {
         param match {
           case p @ Param(paramType, pid @ Ident(StrName(paramName))) =>
             // Check for double declarations of parameters
-            if (funcParent.lookupVar(paramName).isDefined) {
+            if (funcParent.lookupVar(s"v$paramName").isDefined) {
               val iqn =
                 SymbolTable.addInvalidVar(paramName, mapToSem(Some(paramType)))
               ErrorHandler.reportSemantic(
@@ -51,7 +51,7 @@ object SemanticAnalyser {
             } else {
               // Add parameter to the symbol table and current function's scope
               val qn = SymbolTable.addVar(paramName, mapToSem(Some(paramType)))
-              funcParent.insertVar(paramName, qn)
+              funcParent.insertVar(s"v$paramName", qn)
               Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
             }
 
@@ -87,7 +87,7 @@ object SemanticAnalyser {
 
     case v @ VarDeclStmt(varType, vid @ Ident(StrName(name)), value) =>
       // Check for variable declaration conflicts
-      if (currScopeMap.lookupVarInCurrScope(name).isDefined) {
+      if (currScopeMap.lookupVarInCurrScope(s"v$name").isDefined) {
         val iqn = SymbolTable.addInvalidVar(name, mapToSem(Some(varType)))
         ErrorHandler.reportSemantic(
           DoubleDeclarationError(name, IdentType.VAR, vid.pos)
@@ -100,7 +100,7 @@ object SemanticAnalyser {
       } else {
         // Add variable to the symbol table and current scope
         val qn = SymbolTable.addVar(name, mapToSem(Some(varType)))
-        currScopeMap.insertVar(name, qn)
+        currScopeMap.insertVar(s"v$name", qn)
         VarDeclStmt(
           varType,
           Ident(QualName(qn))(vid.pos),
@@ -175,7 +175,7 @@ object SemanticAnalyser {
     case i @ Ident(StrName(name)) =>
       // Check for undeclared variables or functions
       if (
-        currScopeMap.lookupVar(name).isEmpty && currScopeMap
+        currScopeMap.lookupVar(s"v$name").isEmpty && currScopeMap
           .lookupFunc(name)
           .isEmpty
       ) {
@@ -184,7 +184,7 @@ object SemanticAnalyser {
         Ident(QualName(-1))(i.pos)
       } else {
         // Retrieve the qualified name of the variable or function
-        val qn = currScopeMap.lookupVar(name) match {
+        val qn = currScopeMap.lookupVar(s"v$name") match {
           case Some(n) => n
           case None =>
             currScopeMap.lookupFunc(name) match {
@@ -263,7 +263,7 @@ object SemanticAnalyser {
   def analyseLvalue(lv: Lvalue, currScopeMap: ScopeMap): Lvalue = lv match {
     case l @ LvalueIdent(i @ Ident(StrName(name))) =>
       // Look up the variable in the current scope
-      val qn = currScopeMap.lookupVar(name) match {
+      val qn = currScopeMap.lookupVar(s"v$name") match {
         case Some(n) => n
         case None => {
           ErrorHandler.reportSemantic(

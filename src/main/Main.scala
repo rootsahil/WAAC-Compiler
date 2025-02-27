@@ -46,6 +46,12 @@ def main(args: Array[String]): Unit = {
             // generate data section
             val data = generateDataSection()
 
+            FuncIRMap.funcIRMap.foreach { 
+              case (irNameLab@IRLabel(funcName), funcInfo@FuncIRInfo(_, _, bodyTable, _)) =>
+                val nameLab = Label(funcName)
+                FunctionMap.addFunction(nameLab, generateFuncAssembly(irNameLab, funcInfo, bodyTable))
+            }
+
             // Generate assembly instructions and function map 
             val instrs = generateMainProgramAssembly(ir, tempTable)
             

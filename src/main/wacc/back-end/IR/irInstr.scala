@@ -6,7 +6,7 @@ sealed trait IRInstr
 // Generic assignment (like t1 := t2)
 case class IRAssign(dst: IRTemp, src: Operand) extends IRInstr
 //temporarily here
-case class IRAssignment(dst: IRTemp, src: Operand) extends IRInstr
+case class IRAssignment(dst: IRAtom, src: Operand) extends IRInstr
 
 
 

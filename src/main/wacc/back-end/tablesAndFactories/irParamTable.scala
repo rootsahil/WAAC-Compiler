@@ -20,8 +20,8 @@ class IRParamTable {
 
   def addParam(paramName: QualifiedName): IRParam = {
     val paramAtom = ParamGenerator.newParam()
-    offset += 8
     val paramInfo = ParamInfo(Some(paramName), offset, SymbolTable.lookUpVar(paramName).get)
+    offset += 8
     table(paramAtom) = paramInfo
     IRParam(paramAtom)      
     // lookupQualifiedName(varName) match {
