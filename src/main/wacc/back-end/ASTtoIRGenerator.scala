@@ -320,6 +320,7 @@ object ASTToIRGenerator {
             case Some(irParam) => return (Nil, irParam, tempTable)
             case None =>
           }
+        case None =>
       }
       tempTable.lookupQualifiedName(qn) match {
         case Some(temp) => (Nil, temp, tempTable)

@@ -39,6 +39,9 @@ def main(args: Array[String]): Unit = {
             val (ir, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
             // IRPrettyPrinter.dumpIR(ir)
             println(s"\nIR:\n$ir")
+            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
+              println(s"$k: $fir")
+            }
 
             // generate data section
             val data = generateDataSection()

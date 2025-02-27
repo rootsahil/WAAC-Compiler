@@ -16,11 +16,11 @@ object ParamGenerator {
 
 class IRParamTable {
   private val table: mutable.Map[Int, ParamInfo] = mutable.Map()
-  private var offset = -8
+  private var offset = 0
 
   def addParam(paramName: QualifiedName): IRParam = {
     val paramAtom = ParamGenerator.newParam()
-    offset -= 8 
+    offset += 8
     val paramInfo = ParamInfo(Some(paramName), offset, SymbolTable.lookUpVar(paramName).get)
     table(paramAtom) = paramInfo
     IRParam(paramAtom)      

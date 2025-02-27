@@ -67,7 +67,7 @@ object AsmGenerator {
       
       finalInstr
     }
-  // TODO: different loading for having a param table (in functions) vs not having it (in main)
+
     def asmInstrGenerator(
       ir: List[IRInstr], 
       table: TempVarTable,
@@ -288,13 +288,13 @@ object AsmGenerator {
         case IRLoadArgs(fName, args) => List()
           // val ptab = FuncIRMap.lookUpParamTable(fName)
           // args.flatMap { arg =>
-          //   getExprAsmInstrs(, arg,ptab)
+          //   getExprAsmInstrs(IRTemp(1), arg, table, Some(ptab))
           // }
         case IRCall(dst: IRTemp, nameLab@IRLabel(funcName)) =>
           val funcInfo@FuncIRInfo(_, _, bodyTable, _) = FuncIRMap.lookUp(nameLab)
           FunctionMap.addFunction(Label(funcName), generateFuncAssembly(nameLab, funcInfo, bodyTable))
           List(BL(Label(funcName))) ++ storeTemp(dst, returnRegW, table)
-
+    
         case IRReturn(temp: IRTemp) => loadOperand(temp, RegW(0), table, paramTable)   
   
         case _ => List.empty[AsmInstr] // works for skip 

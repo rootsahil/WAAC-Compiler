@@ -1,6 +1,6 @@
 begin 
 int x(int y, int z) is int a = y + z; return a end
-int a = 8;
+int a = call x(2,3);
 println a
 end
 
