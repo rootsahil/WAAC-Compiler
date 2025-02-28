@@ -11,10 +11,10 @@ def binaryOpAsmGen(
    right: IRAtom, 
    table: TempVarTable, 
    paramTable: Option[IRParamTable]): List[AsmInstr] = {
-  val destReg = RegW(11)
-  val destMulReg = RegX(11)
+  val destReg = tempDestRegW
+  val destMulReg = tempDestRegX
   val leftReg = tempRegExprW
-  val rightReg = RegW(10)
+  val rightReg = rightOpTempRegW
   var label = Label("")
   val opInstr = op match {
     case IROp.Add  =>
@@ -87,8 +87,8 @@ def binaryOpAsmGen(
 // load the expr to tempRegExprX, then save the result in RegX(11)
 // then store it in the dest IRTemp 
 def unaryOpAsmGen(dest: IRAtom, op: IROp, exp: IRAtom, table: TempVarTable, paramTable: Option[IRParamTable]): List[AsmInstr] = {
-  val destReg = RegW(11)
-  val destChrReg = RegX(11)
+  val destReg = tempDestRegW
+  val destChrReg = tempDestRegX
   val expReg = tempRegExprW
   val expChrReg = tempRegExprX
   val opInstr = op match {
@@ -156,7 +156,7 @@ val errOverflowFuncDefs: FuncDefs = List((prints, funcPrints), (errOverflowLabel
 def checkAndDivInstr(destReg: RegW, leftReg: RegW, rightReg: RegW): List[AsmInstr] =
   FunctionMap.addFunctions(errDivZeroFuncDefs)
   List(
-    CMP(rightReg, Imm(0)),
+    CMP(rightReg, ZERO_IMMEDIATE),
     BEQ(errDivZeroLabel),
     SDIV(destReg, leftReg, rightReg)
   )

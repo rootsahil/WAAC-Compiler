@@ -1,8 +1,6 @@
 begin
- string[] x = ["array", "of", "strings"];
- println x[0];
- println x[1];
- x[0] = "hi";
-println x[0]
+ char [] arr = ['a', 'b', 'c'];
+  char c = arr[0];
+println c
 
 end

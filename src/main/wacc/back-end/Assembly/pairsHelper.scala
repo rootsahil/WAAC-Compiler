@@ -26,7 +26,7 @@ object PairsHelper {
     // convention: assume address of pair is in x16
     def storeIntoPair(value: IRAtom, ppos: PairPosition, table: TempVarTable, paramTable: Option[IRParamTable]): List[AsmInstr] ={
         val byteOffset = ppos match {
-            case PairPosition.FIRST_ELEMENT => 0
+            case PairPosition.FIRST_ELEMENT => ZERO_OFFSET
             case PairPosition.SECOND_ELEMENT => BYTES_PER_POINTER
         }
         val tempReg= arrayValReg
@@ -45,7 +45,7 @@ object PairsHelper {
     // convention: assume pair addr at x16
     def loadPairElem(ppos: PairPosition, destTemp: IRTemp, table: TempVarTable): List[AsmInstr] = {
         val byteOffset = ppos match {
-            case PairPosition.FIRST_ELEMENT => 0
+            case PairPosition.FIRST_ELEMENT => ZERO_OFFSET
             case PairPosition.SECOND_ELEMENT => BYTES_PER_POINTER
         }
         val tempReg = tempRegPtr

@@ -5,10 +5,10 @@ sealed trait AsmOperand
 sealed trait Reg extends AsmOperand
 
 case class RegX(num: BigInt) extends Reg {
-  require(num >= 0 && num <= 30, "XReg must be between X0 and X30")
+  require(num >= MIN_REG && num <= MAX_REG, "XReg must be between X0 and X30")
 }
 case class RegW(num: BigInt) extends Reg {
-  require(num >= 0 && num <= 30, "WReg must be between W0 and W30")
+  require(num >= MIN_REG && num <= MAX_REG, "WReg must be between W0 and W30")
 }
 
 enum SpecialReg extends Reg {

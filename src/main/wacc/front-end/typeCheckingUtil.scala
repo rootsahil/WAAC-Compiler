@@ -17,13 +17,13 @@ object Constraint {
     val UnconstrainedReturn = Is(NoReturnValue)
 }
 
-val ONE_DIM: Int = 1
+val ONE_D: Int = 1
 
 // Extension method for type unification
 extension (ty: SemType) def ~(refTy: SemType): Option[SemType] = (ty, refTy) match
     case (?, refTy)                 => Some(refTy) 
     case (ty, ?)                    => Some(ty) 
-    case (KnownType.Array(KnownType.Char, ONE_DIM), KnownType.String) => Some(KnownType.String) 
+    case (KnownType.Array(KnownType.Char, ONE_D), KnownType.String) => Some(KnownType.String) 
     case (KnownType.Array(ty, dim), KnownType.Array(refTy, _))  => (ty ~ refTy).map(r => KnownType.Array(r, dim)) 
     case (KnownType.Pair(a1, b1), KnownType.Pair(a2, b2)) =>
       for {

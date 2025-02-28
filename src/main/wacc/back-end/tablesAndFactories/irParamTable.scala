@@ -15,22 +15,23 @@ object ParamGenerator {
 
 class IRParamTable {
   private val table: mutable.Map[Int, ParamInfo] = mutable.Map()
-  private var offset = 0
+  private var offset = ZERO_OFFSET
 
   def addParam(paramName: QualifiedName): IRParam = {
     val paramAtom = ParamGenerator.newParam()
-    val paramInfo = ParamInfo(Some(paramName), offset, SymbolTable.lookUpVar(paramName).get)
+    val paramInfo =
+      ParamInfo(Some(paramName), offset, SymbolTable.lookUpVar(paramName).get)
     offset += 8
     table(paramAtom) = paramInfo
-    IRParam(paramAtom)      
+    IRParam(paramAtom)
     // lookupQualifiedName(varName) match {
     //   case Some(irParam) => irParam
-    //   case None => 
+    //   case None =>
     //     val tempVar = TempVarGenerator.newTemp()
-    //     offset -= 8 
+    //     offset -= 8
     //     val tempInfo = TempInfo(Some(varName), offset, SymbolTable.lookUpVar(varName).get)
     //     table(tempVar) = tempInfo
-    //     IRParam(tempVar)      
+    //     IRParam(tempVar)
     // }
   }
 
@@ -47,7 +48,8 @@ class IRParamTable {
 
   def lookupQualifiedName(varName: QualifiedName): Option[IRParam] = {
     table.collectFirst {
-      case (paramId, ParamInfo(Some(name), _, _)) if name == varName => IRParam(paramId)
+      case (paramId, ParamInfo(Some(name), _, _)) if name == varName =>
+        IRParam(paramId)
     }
   }
 
@@ -56,7 +58,9 @@ class IRParamTable {
   }
 
   def getOffset(paramId: Int): Int = {
-    table.get(paramId).map(_.offset)
+    table
+      .get(paramId)
+      .map(_.offset)
       .getOrElse(throw new RuntimeException(s"IRParam $paramId not found"))
   }
 

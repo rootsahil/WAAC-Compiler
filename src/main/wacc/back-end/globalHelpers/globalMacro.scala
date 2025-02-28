@@ -12,6 +12,24 @@ val LARGE_IMM_BOUND = 65536
 val LSL_SHIFT = 16
 val PAIR_ELEMENT_NUM = 2
 val NULL_CODE = 0
+val EVEN_BYTES = 0
+val SHIFT_ZERO = 0
+val SHIFT_TWO = 2
+val SHIFT_THREE = 3
+val MIN_REG = 0
+val MAX_REG = 30
+val NULL_IMM = Imm(0)
+val ZERO_IMMEDIATE = Imm(0)
+val TRUE_IMM = Imm(1)
+val LOAD_ONE = 1
+val STACK_SIXTEEN_IMMEDIATE = Imm(-16)
+val ZERO_OFFSET = 0
+val ZERO_DIM = 0
+val ONE_DIM = 1
+val COUNT_INIT = 0
+val SIXTEEN_BYTES = 16
+val EIGHT_BYTES = 8
+val INIT_FUNC_OFFSET = -24
 
 // Labels
 val exitLabel = Label("exit")
@@ -34,13 +52,13 @@ val DOUBLE_QUOTE_STRING: String = "\""
 val SLASH_DOUBLE_QUOTE_STRING: String = "\\\""
 
 // Assembly code
-val storeLR = List(STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
+val storeLR = List(STP(LR, XZR, SP, Some(STACK_SIXTEEN_IMMEDIATE), Some(OfsMode.PreIndex)))
 val restoreLRRet = List(
     LDP(LR, XZR, SP, Some(Imm(STACK_POINTER_ALIGNMENT)), Some(OfsMode.PostIndex)),
     RET())
     // Save FP and LR, adjust SP, then Set up new FP
 val pushFPandLR: List[AsmInstr] = List(
-    STP(FP, LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),  
+    STP(FP, LR, SP, Some(STACK_SIXTEEN_IMMEDIATE), Some(OfsMode.PreIndex)),  
     MOV(FP, SP)                                      
   )
 
@@ -66,10 +84,14 @@ val returnRegW = RegW(0)
 val mallocInputReg = RegW(0)
 val mallocReturnReg = RegX(0)
 // array
-val arrayIndexReg = RegW(17)
 val arrayValReg = RegX(8)
+val arrayValRegW = RegW(8)
 val arrayReg = RegX(7)
+val arrayRegW = RegW(7)
 val outOfBoundsOutputReg = RegX(1)
+val arrayIndexRegW = RegW(17)
+val arrayIndexRegX = RegX(17)
+val freeArrayTempReg = RegX(20)
 // pair
 val pairAddrReg = RegX(19)
 // function
@@ -83,32 +105,45 @@ val printArgTempRegX = RegX(1)
 val printArgTempRegW = RegW(1)
 val printReadTempRegX = RegX(1)
 val printReadTempRegW = RegW(1)
+val IOTempTwo = RegX(2)
 // temp
 val tempRegExprW = RegW(9)
 val tempRegExprX = RegX(9)
 val tempRegPtr = RegX(9)
+val rightOpTempRegX = RegX(10)
+val rightOpTempRegW = RegW(10)
+val tempDestRegW = RegW(11)
+val tempDestRegX = RegX(11)
+val calleeReg = RegX(19)
 
 enum LoadOrStore{
     case LOAD_MODE
     case STORE_MODE
 }
 
+enum ArrayDimensionType{
+    case ONE_DIMENSION
+    case EMPTY_ARRAY
+    case MULTI_DIMENSION
+    case STRING_TYPE_ARRAY
+}
+
 // offset 
 def storeHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
-    List(MOV(RegX(17), Imm(ofs)), STR_REG_OFFSET(src, RegX(17)))
+    List(MOV(arrayIndexRegX, Imm(ofs)), STR_REG_OFFSET(src, arrayIndexRegX))
   else
     List(ASM_STR(src, Imm(ofs))) 
 }
 def strbHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
-    List(MOV(RegX(17), Imm(ofs)), STRB_REG_STACK(src, RegX(17)))
+    List(MOV(arrayIndexRegX, Imm(ofs)), STRB_REG_STACK(src, arrayIndexRegX))
   else
     List(STRB_STACK(src, Imm(ofs))) 
 }
 def loadHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
-    List(MOV(RegX(17), StackAddr(ofs)), LDR(src, RegX(17)))
+    List(MOV(arrayIndexRegX, StackAddr(ofs)), LDR(src, arrayIndexRegX))
   else
     List(LDR(src, StackAddr(ofs))) 
 }
