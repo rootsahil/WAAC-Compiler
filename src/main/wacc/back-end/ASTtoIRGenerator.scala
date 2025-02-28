@@ -126,7 +126,7 @@ object ASTToIRGenerator {
       }
 
       val storeInstr = finalType match {
-        case KnownType.Array(_, _) |  KnownType.Pair(_, _) => 
+        case KnownType.Array(_, _) |  KnownType.Pair(_, _) | KnownType.String => 
           IRArrStore8(indexAtom, rvAtom)
         case KnownType.Char =>
           IRArrStore1(indexAtom, rvAtom)
@@ -339,7 +339,7 @@ object ASTToIRGenerator {
       val instrBuffer = ListBuffer[IRInstr]()
       var tempVarTable = tabL
       val finalLoad = finalType match {
-        case KnownType.Array(_, _) |  KnownType.Pair(_, _) => 
+        case KnownType.Array(_, _) |  KnownType.Pair(_, _) | KnownType.String=> 
           for (i <- 0 until indices.length)  {
           val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable, paramTable)
           instr.foreach(instrBuffer += _) 

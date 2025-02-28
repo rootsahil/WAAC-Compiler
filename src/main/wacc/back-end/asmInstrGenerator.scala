@@ -143,14 +143,18 @@ object AsmGenerator {
           FunctionMap.addFunctions(funcs)
           instr
 
-        case IRArrayInitString(arr: IRTemp, index: Int, srcVal: IRAtom) =>
+        case IRArrayInitChar(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val tempRegVal = RegW(8)
           val tempRegArr = RegX(9)
           val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
           val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STRB(tempRegVal, tempRegArr, Some(Imm(index)), Some(OfsMode.SignedOffset)))
           loadArr ++ loadValue ++ instr
+        
+        // case IRArrayInitString(arr: IRTemp, index: Int, srcVal: IRAtom) => 
 
+          
+         
         case IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val addressOfs = index * BYTES_PER_ARRAY_ELEMENT
           val tempRegVal = RegW(8)

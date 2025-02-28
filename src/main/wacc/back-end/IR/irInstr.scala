@@ -26,7 +26,7 @@ case class IRArrayAlloc1D(dst: IRTemp, size: Int)    extends IRInstr
 case class IRArrayAllocMD(dst: IRTemp, size: Int)    extends IRInstr
 case class IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
 case class IRArrayInitMD(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
-case class IRArrayInitString(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
+case class IRArrayInitChar(arr: IRTemp, index: Int, srcVal: IRAtom)    extends IRInstr
 case class IRLoadArray(irAtom: IRAtom, table: TempVarTable)          extends IRInstr
 case class IRArrLoad1(indexAtom: IRAtom)                      extends IRInstr
 case class IRArrLoad4(indexAtom: IRAtom)                      extends IRInstr
