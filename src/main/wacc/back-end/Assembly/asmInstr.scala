@@ -20,12 +20,12 @@ case class SDIV(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr // dest = src1
 case class MSUB(dest: Reg, src1: Reg, src2: Reg, src3: Reg) extends AsmInstr // dest = src3 - (src1 * src2)
 
 // Binary Arithmetic Instructions
-case class ADD(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 + src2
-case class SUB(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 - src2
+case class ASM_ADD(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 + src2
+case class ASM_SUB(dest: Reg, src1: Reg, src2: AsmOperand) extends AsmInstr  // dest = src1 - src2
 case class LSL(dest: Reg, src: Reg, scale: Imm) extends AsmInstr
 
 // Logical Operations
-case class AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
+case class ASM_AND(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 & src2
 case class ORR(dest: Reg, src1: Reg, src2: Reg) extends AsmInstr  // dest = src1 | src2
 
 case class NEGS(dest: Reg, src: Reg) extends AsmInstr
@@ -51,7 +51,7 @@ case class TST(src1: AsmOperand, src2: AsmOperand) extends AsmInstr
 case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr  // Load from memory
 case class LDR_GENERAL(dest: Reg, addr: AsmOperand, ofs: Option[Imm], ofsMods: Option[OfsMode]) extends AsmInstr  // Load from memory
 case class LDR_WITH_SHIFT(dest: Reg, reg1: Reg, reg2: Reg, ofs: Imm) extends AsmInstr 
-case class STR(src: Reg, ofs: Imm) extends AsmInstr  // Store to stack (ofs wrt fp)
+case class ASM_STR(src: Reg, ofs: Imm) extends AsmInstr  // Store to stack (ofs wrt fp)
 case class STR_REG_OFFSET(src: Reg, reg: Reg) extends AsmInstr
 case class STORE(dest: Reg, src: Reg, ofs: Option[Imm], ofsMode: Option[OfsMode]) extends AsmInstr // Store to memory (addr saved in Reg)
 case class STRB(dest: Reg, src: Reg, ofs: Option[Imm], ofsMode: Option[OfsMode]) extends AsmInstr

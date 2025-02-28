@@ -1,7 +1,5 @@
 package wacc
 
-import scala.collection.mutable
-
 sealed trait Operand
 sealed trait IRAtom extends Operand
 sealed trait IRExpr extends Operand

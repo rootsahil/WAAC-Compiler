@@ -1,7 +1,6 @@
 package wacc
 
 import SpecialReg.* 
-import IOHelper._
 import LoadOrStore.*
 import ErrorHelper._
 
@@ -20,8 +19,6 @@ object ArraysHelper {
     def arrayAccessIndex(byteSize: Int): (List[AsmInstr]) = {
         val arrayReg = RegX(7)
         val indexReg = RegW(17)
-        val valueReg = RegW(8)
-        val indexAddrReg = RegX(18)
         val outOfBoundsOutputReg = RegX(1)
         val tempReg = RegW(9)
         List(
@@ -42,8 +39,6 @@ object ArraysHelper {
     // byteSize: either 4 or 8 
     def arrayLoadOrStore(loadOrStore: LoadOrStore, byteSize: Int): (List[AsmInstr], FuncDefs) = {
         val arrayReg = RegX(7)
-        val valueReg = RegW(8)
-        val indexAddrReg = RegX(18)
         val labelDef = loadOrStore match {
             case STORE_MODE =>
                 byteSize match {
@@ -85,7 +80,7 @@ object ArraysHelper {
         val (outOfBounds, funcs) = outOfBoundsInstr()
         val funcUsed = List((outOfBoundsLabel, outOfBounds))
 
-    (label ++ accessInstr ++ instr ++ restoreLRRet, funcUsed ++ funcs)
+        (label ++ accessInstr ++ instr ++ restoreLRRet, funcUsed ++ funcs)
     }
 
     def arrayAllocHelper(
@@ -101,7 +96,7 @@ object ArraysHelper {
             BL(mallocLabel),
             MOV(tempReg1, mallocReturnReg),
             // adjust the pointer
-            ADD(tempReg1, tempReg1, Imm(BYTES_PER_ARRAY_ELEMENT)),
+            ASM_ADD(tempReg1, tempReg1, Imm(BYTES_PER_ARRAY_ELEMENT)),
             // Store size = 0 at offset -4
             MOV(tempReg2, Imm(size)),
             STUR(tempReg2, tempReg1, Imm(-BYTES_PER_ARRAY_ELEMENT))

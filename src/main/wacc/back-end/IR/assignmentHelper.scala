@@ -91,13 +91,13 @@ object AssignmentHelper {
   ): (List[IRInstr], IRTemp, TempVarTable) = pairElem match {
     case Fst(lv) =>
         val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table, paramTable)
-        val KnownType.Pair(t1, _) = tabL.lookupType(pairTemp).get
+        val KnownType.Pair(t1, _) = tabL.lookupType(pairTemp).get: @unchecked 
         val freshTemp = tabL.addAnonymousTemp(t1)
         val loadInstr: IRInstr = IRLoadFst(freshTemp, pairTemp)
         (lvInstrs :+ loadInstr, freshTemp, tabL)
     case Snd(lv) => 
         val (lvInstrs, pairTemp, tabL) = generateIRLvalue(lv, table, paramTable)
-        val KnownType.Pair(_, t2) = tabL.lookupType(pairTemp).get
+        val KnownType.Pair(_, t2) = tabL.lookupType(pairTemp).get: @unchecked
         val freshTemp = tabL.addAnonymousTemp(t2)
         val loadInstr: IRInstr = IRLoadSnd(freshTemp, pairTemp)
         (lvInstrs :+ loadInstr, freshTemp, tabL)

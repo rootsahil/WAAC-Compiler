@@ -84,7 +84,7 @@ def storeHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
     List(MOV(RegX(17), Imm(ofs)), STR_REG_OFFSET(src, RegX(17)))
   else
-    List(STR(src, Imm(ofs))) 
+    List(ASM_STR(src, Imm(ofs))) 
 }
 def strbHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
