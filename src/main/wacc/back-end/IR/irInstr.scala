@@ -21,7 +21,7 @@ case class IRStoreSnd(pairOp: IRAtom, value: IRAtom) extends IRInstr
 case class IRArrayAlloc(temp: IRTemp, size: Int, Mode: ArrayDimensionType) extends IRInstr
 case class IRArrayInit(arr: IRTemp, index:  Int, srcVal: IRAtom, mode: ArrayDimensionType) extends IRInstr
 case class IRLoadArray(irAtom: IRAtom, table: TempVarTable) extends IRInstr
-case class IRArrLoad(indexAtom: IRAtom, ofs: Int)
+case class IRArrLoad(indexAtom: IRAtom, ofs: Int) extends IRInstr
 case class IRArrLoad1(indexAtom: IRAtom) extends IRInstr
 case class IRArrLoad4(indexAtom: IRAtom) extends IRInstr
 case class IRArrLoad8(indexAtom: IRAtom) extends IRInstr

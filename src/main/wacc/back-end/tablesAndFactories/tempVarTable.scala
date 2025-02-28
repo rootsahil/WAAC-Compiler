@@ -17,7 +17,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
   private val table: mutable.Map[Int, TempInfo] = mutable.Map()
   private var offset = startOffset match {
     case Some(n) => n
-    case None    => -8
+    case None    => EIGHT_BYTES_OFFSET
   }
 
   def addTemp(varName: QualifiedName): IRTemp = {

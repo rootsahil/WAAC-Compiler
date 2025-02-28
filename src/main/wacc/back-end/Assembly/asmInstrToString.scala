@@ -98,7 +98,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case ADR(reg, label) =>
     s"adr ${operandToString(reg)}, ${operandToString(label)}"
 
-  // words
+  // words 
   case DataWord(v) =>
     s".word $v"
   case Asciz(str) =>

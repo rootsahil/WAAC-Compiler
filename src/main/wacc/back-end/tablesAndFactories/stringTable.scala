@@ -24,7 +24,8 @@ object stringTable {
         s"""
             | .word $length
             | $label:
-            | .asciz "$value"""".stripMargin
+            | .asciz "$value"
+            """.stripMargin
       }
       .mkString("\n")
     val res = ".data\n" + mapped
