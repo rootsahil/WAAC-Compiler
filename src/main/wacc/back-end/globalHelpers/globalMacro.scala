@@ -53,6 +53,10 @@ val restoreFPandLR: List[AsmInstr] = List(
   )
 
 // Reg
+def regWToRegX(reg: Reg) = reg match {
+  case RegW(r) => RegX(r)
+  case rx@RegX(_) => rx
+}
 
 // return 
 val errorReturnReg = RegX(0)
@@ -73,4 +77,24 @@ val paramAddrReg = RegX(1)
 enum LoadOrStore{
     case LOAD_MODE
     case STORE_MODE
+}
+
+// offset 
+def storeHelper(src: Reg, ofs: Int) = {
+  if ofs < -256 then
+    List(MOV(RegX(17), Imm(ofs)), STR_REG_OFFSET(src, RegX(17)))
+  else
+    List(STR(src, Imm(ofs))) 
+}
+def strbHelper(src: Reg, ofs: Int) = {
+  if ofs < -256 then
+    List(MOV(RegX(17), Imm(ofs)), STRB_REG_STACK(src, RegX(17)))
+  else
+    List(STRB_STACK(src, Imm(ofs))) 
+}
+def loadHelper(src: Reg, ofs: Int) = {
+  if ofs < -256 then
+    List(MOV(RegX(17), StackAddr(ofs)), LDR(src, RegX(17)))
+  else
+    List(LDR(src, StackAddr(ofs))) 
 }

@@ -57,7 +57,7 @@ object AsmHelper {
 
   def loadTemp(tempVar: IRTemp, dest: Reg, table: TempVarTable) = {
     val ofs = table.getOffsetFromTemp(tempVar)
-    List(LDR(dest, StackAddr(ofs)))
+    loadHelper(dest, ofs)
   }
 
   def loadParam(param: IRParam, dest: Reg, tempReg: Reg, table: IRParamTable) = {
@@ -68,7 +68,7 @@ object AsmHelper {
 
   def storeTemp(tempVar: IRTemp, src: Reg, table: TempVarTable) = {
     val ofs = table.getOffsetFromTemp(tempVar)
-    List(STR(src, Imm(ofs))) 
+    storeHelper(src, ofs)
   }
 
   def storeParam(param: IRParam, src: Reg, paramTable: IRParamTable) = {

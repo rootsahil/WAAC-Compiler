@@ -49,10 +49,8 @@ object PairsHelper {
             case PairPosition.SECOND_ELEMENT => BYTES_PER_POINTER
         }
         val tempReg = RegX(9)
-        List(
-            LDR_GENERAL(tempReg, pairAddrReg, Some(Imm(byteOffset)), Some(OfsMode.SignedOffset)),
-            STR(tempReg, Imm(table.getOffsetFromTemp(destTemp)))
-            )
+        List(LDR_GENERAL(tempReg, pairAddrReg, Some(Imm(byteOffset)), Some(OfsMode.SignedOffset)))
+        ++ storeHelper(tempReg, table.getOffsetFromTemp(destTemp))
     }
     def freePairInstr(): ((List[AsmInstr], FuncDefs)) = {
         val label = List(LabelDef(freePairLabel))
