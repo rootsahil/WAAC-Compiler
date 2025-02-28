@@ -23,7 +23,7 @@ object AsmHelper {
     case IRNull => List(MOV(dst, Imm(NULL_CODE)))
     case t@IRTemp(_) => loadTemp(t, dst, table)
     case p@IRParam(_) =>
-      val tempReg = RegX(16)
+      val tempReg = RegX(19)
       loadParam(p, dst, tempReg, paramTable.get)
   }
 

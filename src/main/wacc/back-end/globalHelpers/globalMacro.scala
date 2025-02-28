@@ -70,7 +70,7 @@ val arrayIndexReg = RegW(17)
 val arrayValReg = RegX(8)
 val arrayReg = RegX(7)
 // pair
-val pairAddrReg = RegX(16)
+val pairAddrReg = RegX(19)
 // function
 val paramAddrReg = RegX(1)
 

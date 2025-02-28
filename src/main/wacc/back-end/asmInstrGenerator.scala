@@ -106,7 +106,7 @@ object AsmGenerator {
 
         // IfStmts convention: load the condition to RegX(9) and jump 
         case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
-          val tempReg = RegX(9)
+          val tempReg = RegW(9)
           val loadInstr = loadOperand(cond, tempReg, table, paramTable)
           val cmpJump = List(CMP(tempReg, Imm(1)), BEQ(convertLabel(thenLabel)))
           loadInstr ++ cmpJump 
