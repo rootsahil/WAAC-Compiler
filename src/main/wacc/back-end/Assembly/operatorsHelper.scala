@@ -5,7 +5,7 @@ import IOHelper.*
 
 // convention: load left expression to tempRegPtr, right to RegX(10), result to RegX(11) 
 // and then store to the dest TempVar
-def binaryOpAsmGen(
+  def binaryOpAsmGen(
   dest: IRAtom, 
   op: IROp, left: IRAtom,
    right: IRAtom, 

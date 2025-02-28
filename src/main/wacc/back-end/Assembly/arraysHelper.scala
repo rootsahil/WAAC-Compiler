@@ -13,56 +13,61 @@ object ArraysHelper {
   val arrayStore1Label = Label("_arrayStore1")
   val arrayLoad1Label = Label("_arrayLoad1")
 
-  // Special calling convention: array ptr passed in X7, index in X17,
-  // value to store in X8, address at an index in X18
+  // Array ptr in X7, index in X17, value in X8, address in X18
   def arrayAccessIndex(byteSize: Int): (List[AsmInstr]) = {
     val indexReg = arrayIndexRegW
     val tempReg = tempRegExprW
     List(
+      // Save LR and XZR on stack
       STP(LR, XZR, SP, Some(STACK_SIXTEEN_IMMEDIATE), Some(OfsMode.PreIndex)),
-      // out of bounds error if index < 0
+      // Check index < 0
       CMP(indexReg, Imm(LOWER_BOUND_FOR_ARRAY_INDEX)),
       CSEL(outOfBoundsOutputReg, arrayIndexRegX, outOfBoundsOutputReg, CF.LT),
       BLT(outOfBoundsLabel),
-      // load length of array to tempReg2, if index > length, out of bounds error
+      // Load array length to tempReg, if index > length then out of bounds error
       LDUR(
         tempReg,
         arrayReg,
         Some(Imm(-BYTES_PER_ARRAY_ELEMENT)),
         Some(OfsMode.SignedOffset)
       ),
+      // Check index >= length
       CMP(indexReg, tempReg),
       CSEL(outOfBoundsOutputReg, arrayIndexRegX, outOfBoundsOutputReg, CF.GE),
       BGE(outOfBoundsLabel)
     )
   }
 
-  // load: pass in false for first argument,
-  // store: pass in true
-  // byteSize: either 4 or 8
+  // load: pass false, store: pass true; byteSize: 1, 4, or 8
   def arrayLoadOrStore(
       loadOrStore: LoadOrStore,
       byteSize: Int
   ): (List[AsmInstr], FuncDefs) = {
+
+    // Determine label for load/store based on mode and byte size
     val labelDef = loadOrStore match {
       case STORE_MODE =>
         byteSize match {
-          case 1 => arrayStore1Label
-          case 4 => arrayStore4Label
-          case 8 => arrayStore8Label
+          case ONE_BYTE => arrayStore1Label
+          case FOUR_BYTES => arrayStore4Label
+          case EIGHT_BYTES => arrayStore8Label
         }
       case LOAD_MODE =>
         byteSize match {
-          case 1 => arrayLoad1Label
-          case 4 => arrayLoad4Label
-          case 8 => arrayLoad8Label
+          case ONE_BYTE => arrayLoad1Label
+          case FOUR_BYTES => arrayLoad4Label
+          case EIGHT_BYTES => arrayLoad8Label
         }
     }
+
+    // Shift amount based on byte size
     val shiftAmount: Int = byteSize match {
       case BYTES_PER_ARRAY_ELEMENT => SHIFT_TWO
       case BYTES_PER_POINTER       => SHIFT_THREE
       case _                       => SHIFT_ZERO
     }
+
+    // Instructions for load or store
     val instr = byteSize match {
       case 1 =>
         loadOrStore match {
@@ -87,9 +92,9 @@ object ArraysHelper {
         }
     }
     val label = List(LabelDef(labelDef))
-
     val accessInstr = arrayAccessIndex(byteSize)
 
+    // Handle out of bounds checks
     val (outOfBounds, funcs) = outOfBoundsInstr()
     val funcUsed = List((outOfBoundsLabel, outOfBounds))
 
@@ -108,9 +113,9 @@ object ArraysHelper {
       MOV(mallocReturnReg, Imm(totalSize)),
       BL(mallocLabel),
       MOV(tempReg1, mallocReturnReg),
-      // adjust the pointer
+      // Adjust pointer to first array elemen
       ASM_ADD(tempReg1, tempReg1, Imm(BYTES_PER_ARRAY_ELEMENT)),
-      // Store size = 0 at offset -4
+      // Store array size = 0 at offset -4
       MOV(tempReg2, Imm(size)),
       STUR(tempReg2, tempReg1, Imm(-BYTES_PER_ARRAY_ELEMENT))
     )

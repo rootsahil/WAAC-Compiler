@@ -23,6 +23,7 @@ val NULL_IMM = Imm(0)
 val ZERO_IMMEDIATE = Imm(0)
 val TRUE_IMM = Imm(1)
 val LOAD_ONE = 1
+val STORE_ONE = 1
 val STACK_SIXTEEN_IMMEDIATE = Imm(-16)
 val ZERO_OFFSET = 0
 val EIGHT_BYTES_OFFSET = -8
@@ -30,6 +31,8 @@ val ZERO_DIM = 0
 val ONE_DIM = 1
 val COUNT_INIT = 0
 val SIXTEEN_BYTES = 16
+val ONE_BYTE = 1
+val FOUR_BYTES = 4
 val EIGHT_BYTES = 8
 val INIT_FUNC_OFFSET = -24
 
@@ -123,13 +126,6 @@ val calleeReg = RegX(19)
 enum LoadOrStore{
     case LOAD_MODE
     case STORE_MODE
-}
-
-enum ArrayDimensionType{
-    case ONE_DIMENSION
-    case EMPTY_ARRAY
-    case MULTI_DIMENSION
-    case STRING_TYPE_ARRAY
 }
 
 // offset 

@@ -69,13 +69,14 @@ case class CSEL(reg1: Reg, reg2: Reg, reg3: Reg, compare: CF) extends AsmInstr
 case class TST(src1: AsmOperand, src2: AsmOperand) extends AsmInstr
 
 // Load and Store
-case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr // Load from memory
+case class LDR(dest: Reg, addr: AsmOperand) extends AsmInstr 
+// Load from memory
 case class LDR_GENERAL(
     dest: Reg,
     addr: AsmOperand,
     ofs: Option[Imm],
     ofsMods: Option[OfsMode]
-) extends AsmInstr // Load from memory
+) extends AsmInstr 
 case class LDR_WITH_SHIFT(dest: Reg, reg1: Reg, reg2: Reg, ofs: Imm)
     extends AsmInstr
 case class ASM_STR(src: Reg, ofs: Imm)
@@ -115,15 +116,15 @@ case class LDUR(
 case class ADRP(reg: Reg, label: Label) extends AsmInstr
 case class ADR(reg: Reg, label: Label) extends AsmInstr
 
-// compare and branch on zero
+// Compare and branch on zero
 case class CBZ(reg: Reg, label: Label) extends AsmInstr
-// return
+// Return
 case class RET() extends AsmInstr
 
-// label definition
+// Label definition
 case class LabelDef(label: Label) extends AsmInstr
 
-// word
+// Word
 case class DataWord(value: Int) extends AsmInstr
 case class Asciz(str: String) extends AsmInstr
 case class Align(alignValue: Int) extends AsmInstr

@@ -63,6 +63,4 @@ object PairsHelper {
         val usedFunc = List((nullErrorLabel, nullInstr)) ++ funcs
         (res, usedFunc)
     }
-
-
 }
