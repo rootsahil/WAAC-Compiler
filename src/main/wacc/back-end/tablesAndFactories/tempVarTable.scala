@@ -44,10 +44,11 @@ class TempVarTable(startOffset: Option[Int] = None) {
 
   def addAnonymousTemp(typ: SemType): IRTemp = {
     val tempVar = TempVarGenerator.newTemp()
-    if typ == KnownType.Int then
-      offset -= 4
-    else
-      offset -= 8
+    offset -= 8
+    // if typ == KnownType.Int then
+    //   offset -= 4
+    // else
+    //   offset -= 8
     val info = TempInfo(None, offset, typ)
     table(tempVar) = info
     IRTemp(tempVar)
