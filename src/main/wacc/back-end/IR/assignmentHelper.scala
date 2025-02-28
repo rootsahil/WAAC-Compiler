@@ -2,6 +2,7 @@ package wacc
 import ASTToIRGenerator._
 import ArrayIRHelper._
 import IRHelpers.extractName
+import scala.collection.mutable.ListBuffer
 
 object AssignmentHelper {
   def generateIRLvalue(lhs: Lvalue, table: TempVarTable, paramTable: Option[IRParamTable]
@@ -102,4 +103,41 @@ object AssignmentHelper {
         (lvInstrs :+ loadInstr, freshTemp, tabL)
   }
 
-}
+  // load the correct address to x7 
+  // do not access the element yet 
+  def loadArrayElemAddr(baseExpr: Expr, indices: List[Expr], table: TempVarTable, paramTable: Option[IRParamTable]):(
+    (List[IRInstr], SemType, TempVarTable)
+  ) = {
+    val Ident(QualName(qn)) = baseExpr
+    val finalType: SemType = SymbolTable.lookUpVar(qn).get match {
+        case KnownType.Array(typ, dim) => 
+          if (dim == indices.length) {
+            typ match {
+              case KnownType.Array(t, _) => t
+              case t => t
+            }
+          } else {
+            KnownType.Array(typ, dim - indices.length)
+          }
+      }
+    val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr,table, paramTable)
+    val loadBaseArray = IRLoadArray(irAtom, tabL)
+    val instrBuffer = ListBuffer[IRInstr]()
+    var tempVarTable = tabL
+    if (indices.length == 1 ){
+      (exprInstr ++ List(loadBaseArray), finalType, tabL)
+    }
+    else {
+      for (i <- 0 until indices.length-1)  {
+        val (instr, indexAtom, updatedTable) = generateIRExpr(indices(i), tempVarTable, paramTable)
+        instr.foreach(instrBuffer += _) 
+        if (i == 0) {
+          instrBuffer += loadBaseArray
+        }
+        instrBuffer += IRArrLoad8(indexAtom)
+        tempVarTable = updatedTable
+      }
+      (exprInstr ++ instrBuffer.toList, finalType, tempVarTable)
+    }
+  }
+} 
