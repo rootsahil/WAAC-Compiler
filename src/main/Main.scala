@@ -64,7 +64,7 @@ def main(args: Array[String]): Unit = {
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 
-            asmCode = data + prologueToFile + asmCode + "\n"
+            asmCode = data + prologueToFile + asmCode + NEW_LINE
 
             println(s"\nAssembly:\n$asmCode")
 

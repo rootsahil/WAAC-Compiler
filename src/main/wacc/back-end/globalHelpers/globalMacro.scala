@@ -4,6 +4,7 @@ import SpecialReg.*
 // Numbers
 val BYTES_PER_ARRAY_ELEMENT = 4
 val BYTES_PER_POINTER = 8
+val BYTE_PER_CHAR = 1
 val LOWER_BOUND_FOR_ARRAY_INDEX = 0 
 val STACK_POINTER_ALIGNMENT = 16
 val ERROR_EXIT_CODE = -1
@@ -24,6 +25,7 @@ val TRUE_IMM = Imm(1)
 val LOAD_ONE = 1
 val STACK_SIXTEEN_IMMEDIATE = Imm(-16)
 val ZERO_OFFSET = 0
+val EIGHT_BYTES_OFFSET = -8
 val ZERO_DIM = 0
 val ONE_DIM = 1
 val COUNT_INIT = 0
@@ -50,6 +52,7 @@ val errBadCharMsg = "fatal error: int %d is not ascii character 0-127 \\n"
 val errDivZeroMsg = "fatal error: division or modulo by zero\\n"
 val DOUBLE_QUOTE_STRING: String = "\""
 val SLASH_DOUBLE_QUOTE_STRING: String = "\\\""
+val NEW_LINE = "\n"
 
 // Assembly code
 val storeLR = List(STP(LR, XZR, SP, Some(STACK_SIXTEEN_IMMEDIATE), Some(OfsMode.PreIndex)))

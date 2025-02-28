@@ -139,10 +139,8 @@ object AsmGenerator {
             srcVal: IRAtom,
             mode: ArrayDimensionType
           ) =>
-        val tempRegVal = arrayValRegW
-        val tempRegArr = tempRegPtr
-        val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
-        val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
+        val loadArr = loadOperand(arr, arrayReg, table, paramTable)
+        val loadValue = loadOperand(srcVal, arrayValRegW, table, paramTable)
         val addressOfs = mode match {
           case ONE_DIMENSION   => index * BYTES_PER_ARRAY_ELEMENT
           case MULTI_DIMENSION => index * BYTES_PER_POINTER
@@ -153,8 +151,8 @@ object AsmGenerator {
           case STRING_TYPE_ARRAY =>
             List(
               STRB(
-                tempRegVal,
-                tempRegArr,
+                arrayValRegW,
+                arrayReg,
                 Some(Imm(index)),
                 Some(OfsMode.SignedOffset)
               )
@@ -162,8 +160,8 @@ object AsmGenerator {
           case ONE_DIMENSION =>
             List(
               STORE(
-                tempRegVal,
-                tempRegArr,
+                arrayValRegW,
+                arrayReg,
                 Some(Imm(addressOfs)),
                 Some(OfsMode.SignedOffset)
               )
@@ -171,8 +169,8 @@ object AsmGenerator {
           case MULTI_DIMENSION =>
             List(
               STORE(
-                tempRegVal,
-                tempRegArr,
+                arrayValRegW,
+                arrayReg,
                 Some(Imm(addressOfs)),
                 Some(OfsMode.SignedOffset)
               )
@@ -186,6 +184,22 @@ object AsmGenerator {
       case IRLoadArray(baseAddress, table) =>
         val loadInstrs = loadOperand(baseAddress, arrayReg, table, paramTable)
         loadInstrs
+      case IRArrLoad(indexAtom, ofs) => 
+        val loadIndexToIndexReg =
+          loadOperand(indexAtom, arrayIndexRegW, table, paramTable)
+        val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, ofs)
+        val branchLabel = ofs match {
+          case BYTE_PER_CHAR => arrayLoad1Label
+          case BYTES_PER_ARRAY_ELEMENT => arrayLoad4Label
+          case BYTES_PER_POINTER => arrayLoad8Label
+        }
+        val branchInstr = List(BL(branchLabel))
+        val funcUsed = List((branchLabel, instrs))
+        FunctionMap.addFunctions(funcs ++ funcUsed)
+        loadIndexToIndexReg ++ branchInstr
+
+
+
       case IRArrLoad1(indexAtom) =>
         val loadIndexToIndexReg =
           loadOperand(indexAtom, arrayIndexRegW, table, paramTable)

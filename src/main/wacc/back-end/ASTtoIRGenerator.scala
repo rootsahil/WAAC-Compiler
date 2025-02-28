@@ -114,7 +114,7 @@ object ASTToIRGenerator {
           instrBuffer += loadBaseArray
         }
         if (i != indices.length - 1) {
-          instrBuffer += IRArrLoad8(indexAtom)
+          instrBuffer += IRArrLoad(indexAtom, BYTES_PER_POINTER)
         } else {
           instrBuffer += IRArrStore8(indexAtom, tempVar)
         }
@@ -267,46 +267,6 @@ object ASTToIRGenerator {
       throw new RuntimeException(s"Unsupported stmt : $stmt")
   }
 
-  // def generateIRRvalue(rvalue: Rvalue, tempTable: TempVarTable, paramTable: Option[IRParamTable]
-  // ): (List[IRInstr], IRAtom, TempVarTable) = rvalue match {
-
-  //   case RvalueExpr(expr) =>
-  //     generateIRExpr(expr, tempTable, paramTable)
-
-  //   case NewPair(ex1, ex2) =>
-  //     // allocate pair and store ex1->fst, ex2->snd
-  //     val (instrs1, op1, tab1) = generateIRExpr(ex1, tempTable, paramTable)
-  //     val (instrs2, op2, tab2) = generateIRExpr(ex2, tab1, paramTable)
-  //     val freshPair = tab2.addAnonymousTemp(?)
-  //     val newPairInstr = IRNewPair(freshPair, op1, op2)
-  //     (instrs1 ++ instrs2 :+ newPairInstr, freshPair, tab2)
-
-  //   case PairElement(pe) =>
-  //     // reading from fst or snd
-  //     generateIRPairElem(pe, tempTable, paramTable)
-
-  //   case FunctionCall(fnExpr@Ident(QualName(qn)), args) =>
-  //     val (paramInstrs, paramAtoms, tabParams) =
-  //       args.foldLeft((List.empty[IRInstr], List.empty[IRAtom], tempTable)) {
-  //         case ((accI, accOps, accT), argE) =>
-  //           val (i, op, t) = generateIRExpr(argE, accT, paramTable)
-  //           (accI ++ i, accOps :+ op, t)
-  //       }
-  //     val funcNameLabel = IRLabel(extractName(fnExpr))
-  //     val loadArgs = List(IRLoadArgs(funcNameLabel, paramAtoms))
-
-  //     val returnType = SymbolTable.lookUpFunc(qn) match {
-  //       case Some(_, typ, _) => typ
-  //       case _ => ?
-  //     }
-  //     // unsure whether return type is useful in the funcIRMap, but keep it until we finish functions
-  //     val freshRet = tabParams.addAnonymousTemp(returnType)
-  //     // use our helper to get the call name
-  //     val callInstr = List(IRCall(freshRet, funcNameLabel))
-
-  //     (paramInstrs ++ loadArgs ++ callInstr, freshRet, tabParams)
-  // }
-
   def generateIRExpr(
       expr: Expr,
       tempTable: TempVarTable,
@@ -384,7 +344,7 @@ object ASTToIRGenerator {
             if (i == 0) {
               instrBuffer += loadBaseArray
             }
-            instrBuffer += IRArrLoad8(indexAtom)
+            instrBuffer += IRArrLoad(indexAtom, BYTES_PER_POINTER)
             tempVarTable = updatedTable
           }
           val bringElementToStack = List(IRArrayPointerToStack(newTemp))
@@ -401,9 +361,9 @@ object ASTToIRGenerator {
               instrBuffer += loadBaseArray
             }
             if (i != indices.length - 1) {
-              instrBuffer += IRArrLoad8(indexAtom)
+              instrBuffer += IRArrLoad(indexAtom, BYTES_PER_POINTER)
             } else {
-              instrBuffer += IRArrLoad1(indexAtom)
+              instrBuffer += IRArrLoad(indexAtom, BYTE_PER_CHAR)
             }
           }
           val bringElementToStack = List(IRCharToStack(newTemp))
@@ -419,9 +379,9 @@ object ASTToIRGenerator {
               instrBuffer += loadBaseArray
             }
             if (i != indices.length - 1) {
-              instrBuffer += IRArrLoad8(indexAtom)
+              instrBuffer += IRArrLoad(indexAtom, BYTES_PER_POINTER)
             } else {
-              instrBuffer += IRArrLoad4(indexAtom)
+              instrBuffer += IRArrLoad(indexAtom, BYTES_PER_ARRAY_ELEMENT)
             }
           }
           val bringElementToStack = List(IRArrayElementToStack(newTemp))
