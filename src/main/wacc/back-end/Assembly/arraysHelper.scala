@@ -68,9 +68,13 @@ object ArraysHelper {
                 case STORE_MODE => List(STRB_WITH_SHIFT(RegW(8), arrayReg, RegX(17)))
                 case LOAD_MODE => List(LDRB_WITH_SHIFT(RegW(7), arrayReg, RegX(17)))
             }
-            case _ =>  loadOrStore match {
+             case 4 =>  loadOrStore match {
                 case STORE_MODE =>  List(STR_WITH_SHIFT(RegW(8), arrayReg, RegX(17), Imm(shiftAmount)))
                 case LOAD_MODE => List(LDR_WITH_SHIFT(RegW(7), arrayReg, RegX(17), Imm(shiftAmount)))
+            }
+            case 8 =>  loadOrStore match {
+                case STORE_MODE =>  List(STR_WITH_SHIFT(RegX(8), arrayReg, RegX(17), Imm(shiftAmount)))
+                case LOAD_MODE => List(LDR_WITH_SHIFT(RegX(7), arrayReg, RegX(17), Imm(shiftAmount)))
             }
         }
         val label = List(

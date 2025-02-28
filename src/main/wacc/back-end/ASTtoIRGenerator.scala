@@ -346,7 +346,10 @@ object ASTToIRGenerator {
       val finalType: SemType = SymbolTable.lookUpVar(qn).get match {
         case KnownType.Array(typ, dim) => 
           if (dim == indices.length) {
-            typ
+            typ match {
+              case KnownType.Array(t, _) => t
+              case t => t
+            }
           } else {
             KnownType.Array(typ, dim - indices.length)
           }
