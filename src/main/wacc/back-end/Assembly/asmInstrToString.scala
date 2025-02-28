@@ -19,9 +19,9 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case STP(reg1, reg2, base, offset, mode) =>
     s"stp ${operandToString(reg1)}, ${operandToString(reg2)}, [${operandToString(base)}${formatOffsetMode(offset, mode)}"
 
-  case SUB(dst, src1, src2) => 
+  case ASM_SUB(dst, src1, src2) => 
     s"sub ${operandToString(dst)},  ${operandToString(src1)}, ${operandToString(src2)}"
-  case ADD(dst, src1, src2) => 
+  case ASM_ADD(dst, src1, src2) => 
     s"add ${operandToString(dst)},  ${operandToString(src1)}, ${operandToString(src2)}"
   case ADDS(dst, src, imm) => 
     s"adds ${operandToString(dst)}, ${operandToString(src)}, ${operandToString(imm)}"
@@ -46,7 +46,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   s"ldr ${operandToString(dest)}, [${operandToString(addr)}${formatOffsetMode(offset, mode)}"
   case LDR_WITH_SHIFT(dest, r1, r2, ofs) =>
   s"ldr ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
-  case STR(src, ofs) => 
+  case ASM_STR(src, ofs) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
   case STR_REG_OFFSET(src, reg) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(reg)}]"
@@ -94,8 +94,6 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"adrp ${operandToString(regWToRegX(reg))}, ${operandToString(label)}"
   case ADR(reg, label) => 
     s"adr ${operandToString(reg)}, ${operandToString(label)}"
-
- 
 
   // label definition
   case LabelDef(lbl) =>

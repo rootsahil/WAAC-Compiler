@@ -1,7 +1,6 @@
 package wacc
 
 import scala.collection.mutable
-import javax.management.RuntimeErrorException
 
 case class TempInfo(temp: Option[QualifiedName], offset: Int, typ: SemType)
 

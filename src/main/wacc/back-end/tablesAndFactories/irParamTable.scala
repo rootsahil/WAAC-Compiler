@@ -1,7 +1,6 @@
 package wacc
 
 import scala.collection.mutable
-import javax.management.RuntimeErrorException
 
 case class ParamInfo(qname: Option[QualifiedName], offset: Int, typ: SemType)
 

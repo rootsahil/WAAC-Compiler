@@ -3,7 +3,6 @@ package wacc
 import java.io.{File, PrintWriter}
 import parsley.{Success, Failure}
 import wacc.AsmGenerator._
-import wacc.ASTToIRGenerator.generateIRProgram
 import wacc.stringTable.generateDataSection
 
 val SYNTAX_ERROR_CODE: Int = 100

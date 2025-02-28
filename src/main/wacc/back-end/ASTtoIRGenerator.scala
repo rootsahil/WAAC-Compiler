@@ -1,7 +1,6 @@
 package wacc
 
 import scala.collection.mutable.ListBuffer
-import scala.collection.mutable.Map
 import IRHelpers._
 import stringTable._
 import LabelGenerator._
@@ -37,7 +36,7 @@ object ASTToIRGenerator {
     }
 
     val (bodyIR, _) = generateIRStmt(func.stmt, bodyTable, Some(paramTable))
-    val Ident(QualName(qn)) = func.ident
+    val Ident(QualName(qn)) = func.ident: @unchecked 
     val retType = SymbolTable.lookUpFunc(qn) match {
       case Some(_, typ, _) => typ
       case None => ?
@@ -88,7 +87,7 @@ object ASTToIRGenerator {
       val (allocateInstr, tempVar, tabR) = allocateArray(exprs, tempTable, paramTable)
       val (exprInstr, irAtom, tabL) = generateIRExpr(base, tabR, paramTable)
 
-      val KnownType.Array(typ, _) = tabL.lookupType(irAtom).get
+      val KnownType.Array(typ, _) = tabL.lookupType(irAtom).get: @unchecked 
       tabL.updateTempType(tempVar, KnownType.Array(typ, 1))
 
       val loadBaseArray = IRLoadArray(irAtom, tabL)
@@ -465,6 +464,5 @@ object ASTToIRGenerator {
     case IROp.Add | IROp.Sub | IROp.Mul | IROp.Div | IROp.Mod | IROp.Len | IROp.Ord | IROp.Neg => KnownType.Int
     case IROp.Not | IROp.And | IROp.Or | IROp.Eq | IROp.Neq | IROp.Lt | IROp.Lte | IROp.Gt | IROp.Gte => KnownType.Bool
     case IROp.Chr => KnownType.Char
-    case _ => ?
   }
 }

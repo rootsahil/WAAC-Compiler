@@ -11,7 +11,7 @@ object ErrorHelper{
     def outOfBoundsInstr(): ((List[AsmInstr], FuncDefs)) = {
          val errorStringLabel = Label(".L._errOutOfBounds_str0")
          val errorMessage = s"fatal error: array index %d out of bounds\n"
-         val wordData = generateWordsHelper(List((errorStringLabel, errorMessage)))
+         generateWordsHelper(List((errorStringLabel, errorMessage)))
          val instr = List(
             LabelDef(outOfBoundsLabel),
             BL(prints),

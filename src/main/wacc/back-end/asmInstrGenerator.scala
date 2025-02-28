@@ -7,12 +7,9 @@ import LabelGenerator._
 import AsmHelper._
 import ArraysHelper._
 import LoadOrStore.*
-import ErrorHelper._
 import PairsHelper._
 import PairPosition.*
-import FunctionHelper._
 import scala.collection.mutable.ListBuffer
-import wacc.AsmHelper.decrementSP
 import wacc.AsmHelper.allocateStackByBytes
 import wacc.AsmHelper.restoreStackByBytes
 
@@ -26,14 +23,13 @@ object AsmGenerator {
       val labelDef = List(LabelDef(Label(labelName)))
 
       // convention: x1 stores the memory addr where the first param is stored
-      val saveParamAddrInStack = List(STR(paramAddrReg, Imm(-16)))
+      val saveParamAddrInStack = List(ASM_STR(paramAddrReg, Imm(-16)))
 
       // translate function body 
       val bodyInstr = asmInstrGenerator(funcIRInfo.bodyInstr, funcIRInfo.bodyTable, Some(funcIRInfo.paramTable))
       
       //val loadTempReg = List(LDR(RegX(16), Imm(-16)))
       // store result to x0
-      val storeRes = List()
       
       val finalInstr = 
         labelDef   ++ pushFPandLR ++ 
@@ -278,7 +274,7 @@ object AsmGenerator {
         case IRFreeArray(arrayTemp) => 
           val tempReg = RegX(20)
           val loadArray = loadOperand(arrayTemp, tempReg, table, paramTable)
-          val revertPointer = SUB(returnRegX, tempReg, Imm(BYTES_PER_ARRAY_ELEMENT))
+          val revertPointer = ASM_SUB(returnRegX, tempReg, Imm(BYTES_PER_ARRAY_ELEMENT))
           val free = BL(freeLabel)
           loadArray ++ List(revertPointer, free)
         
@@ -291,7 +287,7 @@ object AsmGenerator {
 
         // functions 
         case IRLoadArgs(fName, args) => List()
-          val ptab = FuncIRMap.lookUpParamTable(fName)
+          FuncIRMap.lookUpParamTable(fName)
           val instrBuffer = ListBuffer[AsmInstr]()
           instrBuffer += MOV(paramAddrReg, SP)
           val tempReg = RegX(10)
@@ -311,7 +307,7 @@ object AsmGenerator {
           val funcInfo@FuncIRInfo(_, _, bodyTable, paramTable) = FuncIRMap.lookUp(nameLab)
           val origOfs = paramTable.size() * BYTES_PER_POINTER
           val rem = origOfs % 16
-          var ofs = origOfs + rem
+          val ofs = origOfs + rem
           val finalInstr = 
             List(BL(Label(funcName))) ++
             storeTemp(dst, returnRegW, table) ++ 
