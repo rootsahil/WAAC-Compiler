@@ -3,7 +3,7 @@ import AsmHelper._
 import LabelGenerator._
 import IOHelper.*
 
-// convention: load left expression to RegX(9), right to RegX(10), result to RegX(11) 
+// convention: load left expression to tempRegPtr, right to RegX(10), result to RegX(11) 
 // and then store to the dest TempVar
 def binaryOpAsmGen(
   dest: IRAtom, 
@@ -13,7 +13,7 @@ def binaryOpAsmGen(
    paramTable: Option[IRParamTable]): List[AsmInstr] = {
   val destReg = RegW(11)
   val destMulReg = RegX(11)
-  val leftReg = RegW(9)
+  val leftReg = tempRegExprW
   val rightReg = RegW(10)
   var label = Label("")
   val opInstr = op match {
@@ -68,6 +68,8 @@ def binaryOpAsmGen(
   val storeInstr = dest match {
       case t: IRTemp => storeTemp(t, destReg, table)
       case p: IRParam => storeParam(p, destReg, paramTable.get)
+      case _ =>
+            throw new RuntimeException(s"Unsupported store at dest: $dest")
   }
 
   val andOrStore = List(
@@ -82,13 +84,13 @@ def binaryOpAsmGen(
     leftInstrs ++ rightInstrs ++ opInstr ++ storeInstr
 }
 
-// load the expr to RegX(9), then save the result in RegX(11)
+// load the expr to tempRegExprX, then save the result in RegX(11)
 // then store it in the dest IRTemp 
 def unaryOpAsmGen(dest: IRAtom, op: IROp, exp: IRAtom, table: TempVarTable, paramTable: Option[IRParamTable]): List[AsmInstr] = {
   val destReg = RegW(11)
   val destChrReg = RegX(11)
-  val expReg = RegW(9)
-  val expChrReg = RegX(9)
+  val expReg = tempRegExprW
+  val expChrReg = tempRegExprX
   val opInstr = op match {
   case IROp.Not  =>
     List(
@@ -112,15 +114,17 @@ def unaryOpAsmGen(dest: IRAtom, op: IROp, exp: IRAtom, table: TempVarTable, para
     )
   case IROp.Len =>
     List(
-      LDUR(destReg, RegX(9), Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.SignedOffset))
+      LDUR(destReg, tempRegExprX, Some(Imm(-BYTES_PER_ARRAY_ELEMENT)), Some(OfsMode.SignedOffset))
     )
   case _ => throw new RuntimeException(s"Unsupported unary operation: $op")
 }
 
-  val expInstrs  = loadOperand(exp, if op != IROp.Ord && op != IROp.Chr then RegX(9) else destReg, table, paramTable)  
+  val expInstrs  = loadOperand(exp, if op != IROp.Ord && op != IROp.Chr then tempRegExprX else destReg, table, paramTable)  
   val storeInstr = dest match {
     case t: IRTemp => storeTemp(t, destReg, table)
     case p: IRParam => storeParam(p, destReg, paramTable.get)
+    case _ =>
+            throw new RuntimeException(s"Unsupported store at dest: $dest")
   }
 
   expInstrs ++ opInstr ++ storeInstr

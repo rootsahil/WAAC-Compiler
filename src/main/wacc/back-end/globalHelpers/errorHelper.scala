@@ -11,11 +11,11 @@ object ErrorHelper{
     def outOfBoundsInstr(): ((List[AsmInstr], FuncDefs)) = {
          val errorStringLabel = Label(".L._errOutOfBounds_str0")
          val errorMessage = s"fatal error: array index %d out of bounds\\n"
-         val wordData = generateWordsHelper(List((errorStringLabel, errorMessage)))
+         generateWordsHelper(List((errorStringLabel, errorMessage)))
          val instr = List(
             LabelDef(outOfBoundsLabel),
             BL(prints),
-            MOV(RegX(0), Imm(0)),
+            MOV(returnRegX, Imm(0)),
             BL(flushLabel),
             MOV(returnRegW, Imm(ERROR_EXIT_CODE)),
             BL(exitLabel)
@@ -36,7 +36,7 @@ object ErrorHelper{
         (wordData ++ instr, List((prints, funcPrints)))
     }
      def mallocInstr(): (List[AsmInstr], FuncDefs) = {
-        val mallocReturnReg = RegX(0)
+        val mallocReturnReg = returnRegX
         val defineLabel = List(LabelDef(mallocLabel))
         val instr = List(
             BL(Label("malloc")),

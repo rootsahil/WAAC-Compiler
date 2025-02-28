@@ -55,7 +55,7 @@ val restoreFPandLR: List[AsmInstr] = List(
 // Reg
 def regWToRegX(reg: Reg) = reg match {
   case RegW(r) => RegX(r)
-  case rx@RegX(_) => rx
+  case r => r
 }
 
 // return 
@@ -69,10 +69,24 @@ val mallocReturnReg = RegX(0)
 val arrayIndexReg = RegW(17)
 val arrayValReg = RegX(8)
 val arrayReg = RegX(7)
+val outOfBoundsOutputReg = RegX(1)
 // pair
 val pairAddrReg = RegX(19)
 // function
 val paramAddrReg = RegX(1)
+// print/read
+val printArgRegX = RegX(0)
+val printArgRegW = RegW(0)
+val readArgRegX = RegX(0)
+val readArgRegW = RegW(0)
+val printArgTempRegX = RegX(1)
+val printArgTempRegW = RegW(1)
+val printReadTempRegX = RegX(1)
+val printReadTempRegW = RegW(1)
+// temp
+val tempRegExprW = RegW(9)
+val tempRegExprX = RegX(9)
+val tempRegPtr = RegX(9)
 
 enum LoadOrStore{
     case LOAD_MODE
@@ -98,3 +112,5 @@ def loadHelper(src: Reg, ofs: Int) = {
   else
     List(LDR(src, StackAddr(ofs))) 
 }
+
+val prologueToFile = ".align 4\n.text\n.global main\nmain:\n"

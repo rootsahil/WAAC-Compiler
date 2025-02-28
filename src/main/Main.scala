@@ -10,8 +10,6 @@ val SEMANTIC_ERROR_CODE: Int = 200
 
 def main(args: Array[String]): Unit = {
 
-  println("Hello WACC!") // Greet the user
-
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -35,8 +33,8 @@ def main(args: Array[String]): Unit = {
           if (ErrorHandler.noErrors()) {
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
-            val (ir, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
-            // IRPrettyPrinter.dumpIR(ir)
+            val (ir, tempTable) =
+              ASTToIRGenerator.generateIRProgram(checkedProgram)
             println(s"\nIR:\n$ir")
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
@@ -45,31 +43,34 @@ def main(args: Array[String]): Unit = {
             // generate data section
             val data = generateDataSection()
 
-            FuncIRMap.funcIRMap.foreach { 
-              case (irNameLab@IRLabel(funcName), funcInfo@FuncIRInfo(_, _, bodyTable, _)) =>
+            FuncIRMap.funcIRMap.foreach {
+              case (
+                    irNameLab @ IRLabel(funcName),
+                    funcInfo @ FuncIRInfo(_, _, bodyTable, _)
+                  ) =>
                 val nameLab = Label(funcName)
-                FunctionMap.addFunction(nameLab, generateFuncAssembly(irNameLab, funcInfo, bodyTable))
+                FunctionMap.addFunction(
+                  nameLab,
+                  generateFuncAssembly(irNameLab, funcInfo, bodyTable)
+                )
             }
 
-            // Generate assembly instructions and function map 
+            // Generate assembly instructions and function map
             val instrs = generateMainProgramAssembly(ir, tempTable)
-            
+
             val functions = FunctionMap.getAllFunctions()
 
             var asmCode = (instrs ++ functions)
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 
-            asmCode = data + ".align 4\n.text\n.global main\nmain:\n" + asmCode + "\n"
+            asmCode = data + prologueToFile + asmCode + "\n"
 
             println(s"\nAssembly:\n$asmCode")
 
-            // Ensure output directory exists
-            // val outputDir = "output_assembly"
-            // new File(outputDir).mkdirs()
-
             // Determine output file path inside output_assembly
-            val outputFilePath = s"${new File(filePath).getName.replace(".wacc", ".s")}"
+            val outputFilePath =
+              s"${new File(filePath).getName.replace(".wacc", ".s")}"
             val outputFile = new File(outputFilePath)
 
             // Write to assembly file

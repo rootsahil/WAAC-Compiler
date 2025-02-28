@@ -95,10 +95,6 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   case ADR(reg, label) => 
     s"adr ${operandToString(reg)}, ${operandToString(label)}"
 
-  // label definition
-  case LabelDef(lbl) =>
-    // Just print the label name + colon
-    s"${lbl.labelName}:"
 
   // words 
   case DataWord(v) =>

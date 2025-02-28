@@ -239,6 +239,8 @@ object ASTToIRGenerator {
     case BlockStmt(st) =>
       // either create a new table or reuse
       generateIRStmt(st, tempTable, paramTable)
+    case _ => 
+      throw new RuntimeException(s"Unsupported stmt : $stmt")
   }
 
   // def generateIRRvalue(rvalue: Rvalue, tempTable: TempVarTable, paramTable: Option[IRParamTable]
@@ -280,7 +282,6 @@ object ASTToIRGenerator {
 
   //     (paramInstrs ++ loadArgs ++ callInstr, freshRet, tabParams)
   // }
-
 
   def generateIRExpr(expr: Expr, tempTable: TempVarTable, paramTable: Option[IRParamTable]
   ): (List[IRInstr], IRAtom, TempVarTable) = expr match {
@@ -332,6 +333,7 @@ object ASTToIRGenerator {
         } else {
           KnownType.Array(typ, dim - indices.length)
         }
+      case t => t 
      }
       val newTemp = tempTable.addAnonymousTemp(finalType)
       val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr, tempTable, paramTable)
@@ -410,6 +412,7 @@ object ASTToIRGenerator {
     case Neq(l, r) => genBinaryOp(IROp.Neq, l, r, tempTable, paramTable)
     case And(l, r) => genBinaryOp(IROp.And, l, r, tempTable, paramTable)
     case Or(l, r)  => genBinaryOp(IROp.Or,  l, r, tempTable, paramTable)
+    case _ => throw new RuntimeException(s"Unsupported expr : $expr")
   }
 
   private def genUnaryOp(

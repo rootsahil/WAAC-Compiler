@@ -18,6 +18,7 @@ object ArrayIRHelper{
       case KnownType.Array(KnownType.Char, dim) => 0
       case KnownType.String        => 0
       case KnownType.Array(_, dim) => dim
+      case t => t 
       }
     val (instr, temp, newTable) =  arrayDim match {
         case -1 => allocateMDArray(exprs, table)

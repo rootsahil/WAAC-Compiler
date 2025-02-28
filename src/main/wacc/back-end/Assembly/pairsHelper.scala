@@ -29,7 +29,7 @@ object PairsHelper {
             case PairPosition.FIRST_ELEMENT => 0
             case PairPosition.SECOND_ELEMENT => BYTES_PER_POINTER
         }
-        val tempReg= RegX(8)
+        val tempReg= arrayValReg
         val loadLeft = loadOperand(value, tempReg, table, paramTable) 
         val storeInstr = List(STORE(tempReg, pairAddrReg, Some(Imm(byteOffset)), Some(OfsMode.SignedOffset)))
         loadLeft ++ storeInstr
@@ -48,7 +48,7 @@ object PairsHelper {
             case PairPosition.FIRST_ELEMENT => 0
             case PairPosition.SECOND_ELEMENT => BYTES_PER_POINTER
         }
-        val tempReg = RegX(9)
+        val tempReg = tempRegPtr
         List(LDR_GENERAL(tempReg, pairAddrReg, Some(Imm(byteOffset)), Some(OfsMode.SignedOffset)))
         ++ storeHelper(tempReg, table.getOffsetFromTemp(destTemp))
     }
