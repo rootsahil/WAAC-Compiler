@@ -196,7 +196,7 @@ object AsmGenerator {
          loadIndexToIndexReg ++ loadValToValReg ++ branchInstr
 
         case IRArrLoad4(indexAtom) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+          val loadIndexToIndexReg = loadOperand(indexAtom, RegX(17), table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 4)
           val branchInstr = List(BL(arrayLoad4Label))
           val funcUsed = List((arrayLoad4Label, instrs))
@@ -204,7 +204,7 @@ object AsmGenerator {
           loadIndexToIndexReg ++ branchInstr
           
         case IRArrStore4(indexAtom, tempVar) =>
-         val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+         val loadIndexToIndexReg = loadOperand(indexAtom, RegX(17), table, paramTable)
          val loadValToValReg = loadOperand(tempVar ,arrayValReg, table, paramTable)
          val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 4)
          val branchInstr = List(BL(arrayStore4Label))
@@ -214,7 +214,7 @@ object AsmGenerator {
 
 
         case IRArrLoad8(indexAtom) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+          val loadIndexToIndexReg = loadOperand(indexAtom, RegX(17), table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(LOAD_MODE, 8)
           val branchInstr = List(BL(arrayLoad8Label))
           val funcUsed = List((arrayLoad8Label, instrs))
@@ -223,7 +223,7 @@ object AsmGenerator {
 
         
         case IRArrStore8(indexAtom, tempVar) =>
-          val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
+          val loadIndexToIndexReg = loadOperand(indexAtom, RegX(17), table, paramTable)
           val loadValToValReg = loadOperand(tempVar ,arrayValReg, table, paramTable)
           val (instrs, funcs) = arrayLoadOrStore(STORE_MODE, 8)
           val branchInstr = List(BL(arrayStore8Label))
