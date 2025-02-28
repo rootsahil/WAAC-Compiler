@@ -4,7 +4,6 @@ import SpecialReg.*
 import LoadOrStore.*
 import ErrorHelper._
 
-
 object ArraysHelper {
     
     val arrayStore4Label = Label("_arrayStore4")
@@ -17,10 +16,8 @@ object ArraysHelper {
     // Special calling convention: array ptr passed in X7, index in X17, 
     // value to store in X8, address at an index in X18
     def arrayAccessIndex(byteSize: Int): (List[AsmInstr]) = {
-        val arrayReg = RegX(7)
         val indexReg = RegW(17)
-        val outOfBoundsOutputReg = RegX(1)
-        val tempReg = RegW(9)
+        val tempReg = tempRegExprW
         List(
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
             // out of bounds error if index < 0 
@@ -38,7 +35,6 @@ object ArraysHelper {
     // store: pass in true 
     // byteSize: either 4 or 8 
     def arrayLoadOrStore(loadOrStore: LoadOrStore, byteSize: Int): (List[AsmInstr], FuncDefs) = {
-        val arrayReg = RegX(7)
         val labelDef = loadOrStore match {
             case STORE_MODE =>
                 byteSize match {
@@ -68,8 +64,8 @@ object ArraysHelper {
                 case LOAD_MODE => List(LDR_WITH_SHIFT(RegW(7), arrayReg, RegX(17), Imm(shiftAmount)))
             }
             case 8 =>  loadOrStore match {
-                case STORE_MODE =>  List(STR_WITH_SHIFT(RegX(8), arrayReg, RegX(17), Imm(shiftAmount)))
-                case LOAD_MODE => List(LDR_WITH_SHIFT(RegX(7), arrayReg, RegX(17), Imm(shiftAmount)))
+                case STORE_MODE =>  List(STR_WITH_SHIFT(arrayValReg, arrayReg, RegX(17), Imm(shiftAmount)))
+                case LOAD_MODE => List(LDR_WITH_SHIFT(arrayReg, arrayReg, RegX(17), Imm(shiftAmount)))
             }
         }
         val label = List(
@@ -89,7 +85,7 @@ object ArraysHelper {
         totalSize: Int,
         table: TempVarTable
         ): (List[AsmInstr], FuncDefs)= {
-        val tempReg1 = RegX(9)
+        val tempReg1 = tempRegPtr
         val tempReg2 = RegW(8)
         val allocateInstr = List(
             MOV(mallocReturnReg, Imm(totalSize)),

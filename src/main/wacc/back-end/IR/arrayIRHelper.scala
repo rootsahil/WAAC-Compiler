@@ -19,6 +19,7 @@ object ArrayIRHelper{
         case KnownType.Array(KnownType.String, _)     => -1 
         case KnownType.String => 0
         case KnownType.Array(_, dim) => dim
+        case t => ERROR_EXIT_CODE
         }
       val (instr, temp, newTable) =  arrayDim match {
           case -1 => allocateMDArray(exprs, table)

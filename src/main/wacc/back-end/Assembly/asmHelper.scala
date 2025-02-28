@@ -25,6 +25,8 @@ object AsmHelper {
     case p@IRParam(_) =>
       val tempReg = RegX(19)
       loadParam(p, dst, tempReg, paramTable.get)
+    case _ => 
+      throw new RuntimeException(s"Unsupported load of atom: $atom")
   }
 
   def allocateStack(table: TempVarTable): List[AsmInstr] = {

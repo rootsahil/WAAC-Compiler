@@ -27,31 +27,14 @@ object AsmGenerator {
 
       // translate function body 
       val bodyInstr = asmInstrGenerator(funcIRInfo.bodyInstr, funcIRInfo.bodyTable, Some(funcIRInfo.paramTable))
-      
-      //val loadTempReg = List(LDR(RegX(16), Imm(-16)))
       // store result to x0
       
       val finalInstr = 
         labelDef   ++ pushFPandLR ++ 
         allocateStack(table) ++ saveParamAddrInStack ++
-        //loadTempReg ++
-        bodyInstr // ++
-        //storeRes   ++
-        //restoreStack(table) ++ restoreFPandLR
+        bodyInstr
 
       finalInstr
-
-       // case IRFuncDef(name) =>
-        //   val (_, body, funcTable) = funcIRMap.get(name) match {
-        //     case Some(n) => n
-        //     case None => "anon"
-        //   }
-        //   // scala.Predef.println(s"$name -> $body")
-        //   // funcTable.printTable()
-        //   val (instrs, _) = asmInstrGenerator(body, funcTable, funcMap)
-        //   // scala.Predef.println(s"Instrs: $instrs")
-        //   funcMap.addFunction(Label(name), List(LabelDef(Label(name))) ++ instrs)
-        //   Nil
     }
 
     def generateMainProgramAssembly( 
@@ -78,7 +61,7 @@ object AsmGenerator {
       val translatedInstr: List[AsmInstr] = ir.flatMap {
        
         case IRExit(atom : IRAtom) => 
-          loadOperand(atom, RegW(0), table, paramTable) ++ List(BL(Label("exit")))
+          loadOperand(atom, returnRegW, table, paramTable) ++ List(BL(Label("exit")))
         case IRAssign(dest, expr) => getExprAsmInstrs(dest, expr, table, paramTable)
         case IRAssignment(dest, expr) => getExprAsmInstrs(dest, expr, table, paramTable)
         case IRPrint(operand) =>
@@ -97,12 +80,12 @@ object AsmGenerator {
         case IRRead(operand: IRTemp) =>
           val (instr, label, func) = genReadInstr(operand, table, paramTable)
           FunctionMap.addFunction(label, func)
-          instr ++ storeHelper(RegW(0), table.getOffsetFromTemp(operand)) 
+          instr ++ storeHelper(returnRegW, table.getOffsetFromTemp(operand)) 
 
 
-        // IfStmts convention: load the condition to RegX(9) and jump 
+        // IfStmts convention: load the condition to RegW(9) and jump 
         case IRJumpTrue(cond: IRAtom, thenLabel: IRLabel) => 
-          val tempReg = RegW(9)
+          val tempReg = tempRegExprW
           val loadInstr = loadOperand(cond, tempReg, table, paramTable)
           val cmpJump = List(CMP(tempReg, Imm(1)), BEQ(convertLabel(thenLabel)))
           loadInstr ++ cmpJump 
@@ -145,7 +128,7 @@ object AsmGenerator {
 
         case IRArrayInitChar(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val tempRegVal = RegW(8)
-          val tempRegArr = RegX(9)
+          val tempRegArr = tempRegPtr
           val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
           val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STRB(tempRegVal, tempRegArr, Some(Imm(index)), Some(OfsMode.SignedOffset)))
@@ -158,7 +141,7 @@ object AsmGenerator {
         case IRArrayInit1D(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val addressOfs = index * BYTES_PER_ARRAY_ELEMENT
           val tempRegVal = RegW(8)
-          val tempRegArr = RegX(9)
+          val tempRegArr = tempRegPtr
           val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
           val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STORE(tempRegVal, tempRegArr, Some(Imm(addressOfs)), Some(OfsMode.SignedOffset)))
@@ -166,8 +149,8 @@ object AsmGenerator {
         
         case IRArrayInitMD(arr: IRTemp, index: Int, srcVal: IRAtom) =>
           val addressOfs = index * BYTES_PER_POINTER
-          val tempRegVal = RegX(8)
-          val tempRegArr = RegX(7)
+          val tempRegVal = arrayValReg
+          val tempRegArr = arrayReg
           val loadArr = loadOperand(arr, tempRegArr, table, paramTable)
           val loadValue = loadOperand(srcVal, tempRegVal, table, paramTable)
           val instr = List(STORE(tempRegVal, tempRegArr, Some(Imm(addressOfs)), Some(OfsMode.SignedOffset)))
@@ -176,7 +159,7 @@ object AsmGenerator {
         //baseAddress points to the first element of an array
         // we load the base address into x7
         case IRLoadArray(baseAddress, table) =>
-          val loadInstrs = loadOperand(baseAddress, RegX(7), table, paramTable)
+          val loadInstrs = loadOperand(baseAddress, arrayReg, table, paramTable)
           loadInstrs
         case IRArrLoad1(indexAtom) =>
           val loadIndexToIndexReg = loadOperand(indexAtom,arrayIndexReg, table, paramTable)
@@ -234,7 +217,7 @@ object AsmGenerator {
         case IRArrayElementToStack(tempVar) =>
           storeHelper(RegW(7), table.getOffsetFromTemp(tempVar))
         case IRArrayPointerToStack(tempVar) =>
-          storeHelper(RegX(7), table.getOffsetFromTemp(tempVar))
+          storeHelper(arrayReg, table.getOffsetFromTemp(tempVar))
         case IRCharToStack(tempVar) =>
           strbHelper(RegW(7), table.getOffsetFromTemp(tempVar))
         
@@ -319,7 +302,7 @@ object AsmGenerator {
           finalInstr
     
         case IRReturn(expr) =>
-          loadOperand(expr, RegW(0), table, paramTable) ++
+          loadOperand(expr, returnRegW, table, paramTable) ++
           restoreStack(table) ++
           restoreFPandLR
   
@@ -334,7 +317,7 @@ object AsmGenerator {
       expr: Operand, 
       table: TempVarTable, 
       paramTable: Option[IRParamTable]) = {
-      val tempReg = RegX(9)
+      val tempReg = tempRegExprX
       expr match {
       case binOp: IRBinOp => binaryOpAsmGen(dest, binOp.op, binOp.left, binOp.right, table, paramTable)
       case unOp : IRUnOp => unaryOpAsmGen(dest, unOp.op, unOp.exp, table, paramTable)
@@ -343,6 +326,7 @@ object AsmGenerator {
             val storeInstr = dest match {
               case t: IRTemp => storeTemp(t, tempReg, table)
               case p: IRParam => storeParam(p, tempReg, paramTable.get)
+              case _ => throw new RuntimeException(s"Unsupported store at dest: $dest")
               }
             loadInstr ++ storeInstr
       case _ =>

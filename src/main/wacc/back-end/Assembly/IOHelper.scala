@@ -7,22 +7,22 @@ object IOHelper{
     def genPrintInstr(op: Operand, table: TempVarTable, paramTable: Option[IRParamTable]
     ): (List[AsmInstr], Label, List[AsmInstr]) = op match {
         case c@IRChar(_) =>
-            val loadAtom = loadOperand(c, RegW(0), table, paramTable)
+            val loadAtom = loadOperand(c, printArgRegW, table, paramTable)
             val res = loadAtom ++ List(BL(printc))
             (res, printc, funcPrintc) 
 
         case s@IRStringLabel(_) =>
-            val loadAtom = loadOperand(s, RegX(0), table, paramTable)
+            val loadAtom = loadOperand(s, printArgRegX, table, paramTable)
             val res = loadAtom ++ List(BL(prints))
             (res, prints, funcPrints)
 
         case i@IRInt(_) =>
-            val loadAtom = loadOperand(i, RegW(0), table, paramTable)
+            val loadAtom = loadOperand(i, printArgRegW, table, paramTable)
             val res = loadAtom ++ List(BL(printi))
             (res, printi, funcPrinti)
 
         case b@IRBool(_) =>
-            val loadAtom = loadOperand(b, RegW(0), table, paramTable)
+            val loadAtom = loadOperand(b, printArgRegW, table, paramTable)
             val res = loadAtom ++ List(BL(printb))
             (res, printb, funcPrintb)
         case IRNull => 
@@ -53,29 +53,31 @@ object IOHelper{
         ):(List[AsmInstr], Label, List[AsmInstr]) = {
         typ match {
             case Some(KnownType.Int) =>
-                val loadAtom = loadOperand(atom, RegW(0), table, paramTable)
+                val loadAtom = loadOperand(atom, printArgRegW, table, paramTable)
                 val res = loadAtom ++ List(BL(printi))
                 (res, printi, funcPrinti)
             case Some(KnownType.Bool) =>
-                val loadAtom = loadOperand(atom, RegW(0), table, paramTable)
+                val loadAtom = loadOperand(atom, printArgRegW, table, paramTable)
                 val res = loadAtom ++ List(BL(printb))
                 (res, printb, funcPrintb)
             case Some(KnownType.Char) =>
-                val loadAtom = loadOperand(atom, RegW(0), table, paramTable)
+                val loadAtom = loadOperand(atom, printArgRegW, table, paramTable)
                 val res = loadAtom ++ List(BL(printc))
                 (res, printc, funcPrintc)
             case Some(KnownType.String) =>
-                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(prints))
+                val res = loadOperand(atom, printArgRegX, table, paramTable) ++ List(BL(prints))
                 (res, prints, funcPrints)
             case Some(KnownType.Array(KnownType.Char,1)) => 
-                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(prints))
+                val res = loadOperand(atom, printArgRegX, table, paramTable) ++ List(BL(prints))
                 (res, prints, funcPrints)
             case Some(KnownType.Array(_,_)) => 
-                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(printp))
+                val res = loadOperand(atom, printArgRegX, table, paramTable) ++ List(BL(printp))
                 (res, printp, funcPrintp)
             case Some(KnownType.Pair(_, _)) =>
-                val res = loadOperand(atom, RegX(0), table, paramTable) ++ List(BL(printp))
+                val res = loadOperand(atom, printArgRegX, table, paramTable) ++ List(BL(printp))
                 (res, printp, funcPrintp)
+            case t => 
+                    throw new RuntimeException(s"IRPrint expects KnownType, got: $t")
             }
     }
 
@@ -84,7 +86,7 @@ object IOHelper{
 
     def endForPrint(lab: Label): List[AsmInstr] = List(
         BL(lab),
-        MOV(RegX(0), Imm(0)),
+        MOV(printArgRegX, Imm(0)),
         BL(flushLabel),
         LDP(LR, XZR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
         RET()
@@ -97,8 +99,8 @@ object IOHelper{
         List(
             LabelDef(printp),
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
-            MOV(RegX(1), RegX(0)),
-            ADR(RegX(0), printpFmtLabel))
+            MOV(printReadTempRegX, printArgRegX),
+            ADR(printArgRegX, printpFmtLabel))
         ++ endForPrint(Label("printf")))
 
     // _prints
@@ -109,9 +111,9 @@ object IOHelper{
         List(
             LabelDef(prints),
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
-            MOV(RegX(2), RegX(0)),
-            LDUR(RegW(1), RegX(0), Some(Imm(-4)), Some(OfsMode.SignedOffset)),
-            ADR(RegX(0), printsFmtLabel))
+            MOV(RegX(2), printArgRegX),
+            LDUR(printReadTempRegW, printArgRegX, Some(Imm(-4)), Some(OfsMode.SignedOffset)),
+            ADR(printArgRegX, printsFmtLabel))
         ++ endForPrint(Label("printf")))
     
     // _printc
@@ -122,8 +124,8 @@ object IOHelper{
         List(
             LabelDef(printc),
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
-            MOV(RegX(1), RegX(0)),
-            ADR(RegX(0), printcFmtLabel))
+            MOV(printReadTempRegX, printArgRegX),
+            ADR(printArgRegX, printcFmtLabel))
         ++ endForPrint(Label("printf")))
 
     // _printb
@@ -142,7 +144,7 @@ object IOHelper{
         List(
             LabelDef(printb),
             STP(LR, XZR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)),
-            CMP(RegW(0), Imm(0)),
+            CMP(printArgRegW, Imm(0)),
             BNE(b0Label),
 
             // Load "false" into x2
@@ -155,10 +157,10 @@ object IOHelper{
 
             // Label .L_printb1
             LabelDef(b1Label),
-            LDUR(RegW(1), RegX(2), Some(Imm(-4)), Some(OfsMode.SignedOffset)), // Load string length
+            LDUR(printReadTempRegW, RegX(2), Some(Imm(-4)), Some(OfsMode.SignedOffset)), // Load string length
 
             // Load format string "%.*s" into x0
-            ADR(RegX(0), printbFmtLabel),
+            ADR(printArgRegX, printbFmtLabel),
         ) ++
         endForPrint(Label("printf")))
 
@@ -170,8 +172,8 @@ object IOHelper{
         List(LabelDef(printi)) ++
         pushlrForPrint ++
         List(
-            MOV(RegX(1), RegX(0)),
-            ADR(RegX(0), printiFmtLabel)
+            MOV(printReadTempRegX, printArgRegX),
+            ADR(printArgRegX, printiFmtLabel)
         ) ++ 
         endForPrint(Label("printf")))
 
@@ -192,7 +194,7 @@ object IOHelper{
         List(LabelDef(println)) ++
         pushlrForPrint ++
         List(
-            ADR(RegX(0), printlnFmtLabel)
+            ADR(printArgRegX, printlnFmtLabel)
         ) ++
         endForPrint(putsLabel)
         (println, printlnFunc)
@@ -201,7 +203,7 @@ object IOHelper{
     def genReadInstr(op: Operand, table: TempVarTable, paramTable: Option[IRParamTable]
     ): (List[AsmInstr], Label, List[AsmInstr]) = op match {
         case t@IRTemp(_) =>
-            val loadAtom = loadOperand(t, RegW(0), table, paramTable)
+            val loadAtom = loadOperand(t, readArgRegW, table, paramTable)
             val typ = table.lookupType(t)
             typ match {
                 case Some(KnownType.Int) =>
@@ -210,16 +212,18 @@ object IOHelper{
                 case Some(KnownType.Char) =>
                     val res = loadAtom ++ List(BL(readc))
                     (res, readc, funcReadc)
+                case t => 
+                    throw new RuntimeException(s"IRRead expects an int, char got: $t")
             }
         case _ =>
         throw new RuntimeException(s"IRRead expects an atomic operand, got: $op")
     }
 
-    val pushlrForRead: List[AsmInstr] = List(STP(RegX(0), LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
+    val pushlrForRead: List[AsmInstr] = List(STP(readArgRegX, LR, SP, Some(Imm(-16)), Some(OfsMode.PreIndex)))
 
     val endForRead: List[AsmInstr] = List(
         BL(Label("scanf")),
-        LDP(RegX(0), LR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
+        LDP(readArgRegX, LR, SP, Some(Imm(16)), Some(OfsMode.PostIndex)),
         RET()
     )
 
@@ -231,8 +235,8 @@ object IOHelper{
         List(LabelDef(readi)) ++
         pushlrForRead ++
         List(
-            MOV(RegX(1), SP),
-            ADR(RegX(0), readiFmtLabel)
+            MOV(printReadTempRegX, SP),
+            ADR(readArgRegX, readiFmtLabel)
         ) ++ 
         endForRead)
 
@@ -244,8 +248,8 @@ object IOHelper{
         List(LabelDef(readc)) ++
         pushlrForRead ++
         List(
-            MOV(RegX(1), SP),
-            ADR(RegX(0), readcFmtLabel)
+            MOV(printReadTempRegX, SP),
+            ADR(readArgRegX, readcFmtLabel)
         ) ++ 
         endForRead)
 

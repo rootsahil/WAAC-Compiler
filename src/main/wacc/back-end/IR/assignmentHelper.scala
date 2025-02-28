@@ -108,7 +108,7 @@ object AssignmentHelper {
   def loadArrayElemAddr(baseExpr: Expr, indices: List[Expr], table: TempVarTable, paramTable: Option[IRParamTable]):(
     (List[IRInstr], SemType, TempVarTable)
   ) = {
-    val Ident(QualName(qn)) = baseExpr
+    val Ident(QualName(qn)) = baseExpr: @unchecked
     val finalType: SemType = SymbolTable.lookUpVar(qn).get match {
         case KnownType.Array(typ, dim) => 
           if (dim == indices.length) {
@@ -119,6 +119,7 @@ object AssignmentHelper {
           } else {
             KnownType.Array(typ, dim - indices.length)
           }
+        case t => t 
       }
     val (exprInstr, irAtom, tabL) = generateIRExpr(baseExpr,table, paramTable)
     val loadBaseArray = IRLoadArray(irAtom, tabL)
