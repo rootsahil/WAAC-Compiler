@@ -48,12 +48,16 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
   s"ldr ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
   case STR(src, ofs) => 
     s"str ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
+  case STR_REG_OFFSET(src, reg) => 
+    s"str ${operandToString(src)}, [fp, ${operandToString(reg)}]"
   case STORE(dest, src, ofs, mode) => 
     s"str ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
   case STRB(dest, src, ofs, mode) => 
     s"strb ${operandToString(dest)}, [${operandToString(src)}${formatOffsetMode(ofs, mode)}"
   case STRB_STACK(src, ofs) => 
     s"strb ${operandToString(src)}, [fp, ${operandToString(ofs)}]"
+  case STRB_REG_STACK(src, reg) => 
+    s"strb ${operandToString(src)}, [fp, ${operandToString(reg)}]"
   case STR_WITH_SHIFT(dest, r1, r2, ofs) =>
   s"str ${operandToString(dest)}, [${operandToString(r1)}, ${operandToString(r2)}, lsl ${operandToString(ofs)}]"
   case STRB_WITH_SHIFT(dest, r1, r2) =>
@@ -87,7 +91,7 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
 
   // Address Registers 
   case ADRP(reg, label) =>
-    s"adrp ${operandToString(reg)}, ${operandToString(label)}"
+    s"adrp ${operandToString(regWToRegX(reg))}, ${operandToString(label)}"
   case ADR(reg, label) => 
     s"adr ${operandToString(reg)}, ${operandToString(label)}"
 

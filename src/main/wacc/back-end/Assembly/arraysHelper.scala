@@ -100,12 +100,10 @@ object ArraysHelper {
             ADD(tempReg1, tempReg1, Imm(BYTES_PER_ARRAY_ELEMENT)),
             // Store size = 0 at offset -4
             MOV(tempReg2, Imm(size)),
-            STUR(tempReg2, tempReg1, Imm(-BYTES_PER_ARRAY_ELEMENT)),
-            // store the addr of the array into stack
-            STR(tempReg1, Imm(table.getOffsetFromTemp(dest)))
+            STUR(tempReg2, tempReg1, Imm(-BYTES_PER_ARRAY_ELEMENT))
         )
         val (malloc, funcs) =  mallocInstr()
         val funcUsed = List((mallocLabel, malloc))
-        (allocateInstr, funcUsed ++ funcs)
+        (allocateInstr ++ storeHelper(tempReg1, table.getOffsetFromTemp(dest)), funcUsed ++ funcs)
         }
 }

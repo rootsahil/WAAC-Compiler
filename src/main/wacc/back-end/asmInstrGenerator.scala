@@ -101,7 +101,7 @@ object AsmGenerator {
         case IRRead(operand: IRTemp) =>
           val (instr, label, func) = genReadInstr(operand, table, paramTable)
           FunctionMap.addFunction(label, func)
-          instr ++ List(STR(RegW(0), Imm(table.getOffsetFromTemp(operand))))
+          instr ++ storeHelper(RegW(0), table.getOffsetFromTemp(operand)) 
 
 
         // IfStmts convention: load the condition to RegX(9) and jump 
@@ -232,11 +232,11 @@ object AsmGenerator {
           loadIndexToIndexReg ++ loadValToValReg ++ branchInstr
 
         case IRArrayElementToStack(tempVar) =>
-          List(STR(RegW(7), Imm(table.getOffsetFromTemp(tempVar))))
+          storeHelper(RegW(7), table.getOffsetFromTemp(tempVar))
         case IRArrayPointerToStack(tempVar) =>
-          List(STR(RegX(7), Imm(table.getOffsetFromTemp(tempVar))))
+          storeHelper(RegX(7), table.getOffsetFromTemp(tempVar))
         case IRCharToStack(tempVar) =>
-          List(STRB_STACK(RegW(7), Imm(table.getOffsetFromTemp(tempVar))))
+          strbHelper(RegW(7), table.getOffsetFromTemp(tempVar))
         
         // pairs
         case IRNewPair(freshPair, left, right) =>
