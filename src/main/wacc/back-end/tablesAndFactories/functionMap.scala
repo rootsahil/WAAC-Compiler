@@ -12,10 +12,9 @@ object FunctionMap {
 
   def addFunctions(funcs: FuncDefs): Unit = {
     for ((label, instrs) <- funcs) {
-      addFunction(label, instrs)  
+      addFunction(label, instrs)
     }
   }
-
 
   def getFunction(label: Label): Option[List[AsmInstr]] = functions.get(label)
 

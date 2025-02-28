@@ -5,7 +5,7 @@ import scala.collection.mutable
 case class TempInfo(temp: Option[QualifiedName], offset: Int, typ: SemType)
 
 object TempVarGenerator {
-  private var tempCounter: Int = 0
+  private var tempCounter: Int = COUNT_INIT
 
   def newTemp(): Int = {
     tempCounter += 1
@@ -17,15 +17,15 @@ class TempVarTable(startOffset: Option[Int] = None) {
   private val table: mutable.Map[Int, TempInfo] = mutable.Map()
   private var offset = startOffset match {
     case Some(n) => n
-    case None => -8
+    case None    => -8
   }
 
   def addTemp(varName: QualifiedName): IRTemp = {
     lookupQualifiedName(varName) match {
       case Some(irTemp) => irTemp
-      case None => 
+      case None =>
         val tempVar = TempVarGenerator.newTemp()
-        offset -= 8 
+        offset -= 8
         val tempInfo = TempInfo(
           Some(varName),
           offset,
@@ -37,7 +37,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
           }
         )
         table(tempVar) = tempInfo
-        IRTemp(tempVar)      
+        IRTemp(tempVar)
     }
   }
 
@@ -55,28 +55,33 @@ class TempVarTable(startOffset: Option[Int] = None) {
 
   def lookupQualifiedName(varName: QualifiedName): Option[IRTemp] = {
     table.collectFirst {
-      case (tempId, TempInfo(Some(name), _, _)) if name == varName => IRTemp(tempId)
+      case (tempId, TempInfo(Some(name), _, _)) if name == varName =>
+        IRTemp(tempId)
     }
   }
 
   def lookupType(tempAtom: IRAtom): Option[SemType] = {
     tempAtom match {
       case IRTemp(id) => table.get(id).map(_.typ)
-      case _ => None
+      case _          => None
     }
   }
 
   def getOffset(tempId: Int): Int = {
-    table.get(tempId).map(_.offset)
-      .getOrElse(throw new RuntimeException(s"Temporary variable $tempId not found"))
+    table
+      .get(tempId)
+      .map(_.offset)
+      .getOrElse(
+        throw new RuntimeException(s"Temporary variable $tempId not found")
+      )
   }
 
   def getOffsetFromTemp(temp: IRTemp): Int = {
     getOffset(temp.id)
   }
   def getStackSize(): Int = {
-    if (offset % 16  == 0) offset
-    else (offset - 8)
+    if (offset % SIXTEEN_BYTES == ZERO_OFFSET) offset
+    else (offset - EIGHT_BYTES)
   }
 
   def updateTempType(atom: IRAtom, newType: SemType): Unit = atom match {
@@ -90,21 +95,26 @@ class TempVarTable(startOffset: Option[Int] = None) {
     case _ =>
   }
   // if the target temp has ? type, update it with the type of sourceTemp
-  // used in assignments and vardecl while the type might be tied to the lhs 
-  def unifyTempType(source: IRAtom, target: IRAtom): Unit = (source, target) match {
-    case (sourceTemp: IRTemp, targetTemp: IRTemp) =>
-      (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
-        case (Some(sourceInfo), Some(targetInfo)) =>
-          if (targetInfo.typ == ?) { 
-            table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
-          }
-        case (None, _) =>
-          throw new RuntimeException(s"Source temporary variable ${sourceTemp.id} not found")
-        case (_, None) =>
-          throw new RuntimeException(s"Target temporary variable ${targetTemp.id} not found")
-      }
-    case _ =>
-  } 
+  // used in assignments and vardecl while the type might be tied to the lhs
+  def unifyTempType(source: IRAtom, target: IRAtom): Unit =
+    (source, target) match {
+      case (sourceTemp: IRTemp, targetTemp: IRTemp) =>
+        (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
+          case (Some(sourceInfo), Some(targetInfo)) =>
+            if (targetInfo.typ == ?) {
+              table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
+            }
+          case (None, _) =>
+            throw new RuntimeException(
+              s"Source temporary variable ${sourceTemp.id} not found"
+            )
+          case (_, None) =>
+            throw new RuntimeException(
+              s"Target temporary variable ${targetTemp.id} not found"
+            )
+        }
+      case _ =>
+    }
 
   def printTable() = {
     println(s"TABLE:")
