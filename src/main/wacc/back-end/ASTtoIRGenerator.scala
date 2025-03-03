@@ -513,6 +513,7 @@ object ASTToIRGenerator {
 
     // Handle unary operations
     case Not(e) => genUnaryOp(IROp.Not, e, tempTable, paramTable)
+    case BNot(e) => genUnaryOp(IROp.BNot, e, tempTable, paramTable)
     case Neg(e) => genUnaryOp(IROp.Neg, e, tempTable, paramTable)
     case Len(e) => genUnaryOp(IROp.Len, e, tempTable, paramTable)
     case Ord(e) => genUnaryOp(IROp.Ord, e, tempTable, paramTable)
@@ -532,6 +533,9 @@ object ASTToIRGenerator {
     case Neq(l, r) => genBinaryOp(IROp.Neq, l, r, tempTable, paramTable)
     case And(l, r) => genBinaryOp(IROp.And, l, r, tempTable, paramTable)
     case Or(l, r)  => genBinaryOp(IROp.Or, l, r, tempTable, paramTable)
+    case BAnd(l, r) => genBinaryOp(IROp.BAnd, l, r, tempTable, paramTable)
+    case BOr(l, r)  => genBinaryOp(IROp.BOr, l, r, tempTable, paramTable)
+    case BXor(l, r)  => genBinaryOp(IROp.BXor, l, r, tempTable, paramTable)
 
     // Handle unsupported expressions
     case _ => throw new RuntimeException(s"Unsupported expr : $expr")
@@ -582,7 +586,7 @@ object ASTToIRGenerator {
   private def getSemTypeFromOp(op: IROp) = op match {
     // Integer operations return integer type
     case IROp.Add | IROp.Sub | IROp.Mul | IROp.Div | IROp.Mod | IROp.Len |
-        IROp.Ord | IROp.Neg =>
+        IROp.Ord | IROp.Neg | IROp.BAnd | IROp.BOr | IROp.BXor | IROp.BNot =>
       KnownType.Int
     // Boolean operations return boolean type
     case IROp.Not | IROp.And | IROp.Or | IROp.Eq | IROp.Neq | IROp.Lt |

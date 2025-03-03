@@ -13,6 +13,7 @@ case class STP(
 case class MOV(dest: AsmOperand, src: AsmOperand) extends AsmInstr
 case class MOVK(dest: AsmOperand, imm: AsmOperand, lslImm: AsmOperand)
     extends AsmInstr
+case class MVN(dest: AsmOperand, src: AsmOperand) extends AsmInstr
 
 // branch
 case class BL(label: Label) extends AsmInstr
@@ -42,6 +43,8 @@ case class ASM_AND(dest: Reg, src1: Reg, src2: Reg)
     extends AsmInstr // dest = src1 & src2
 case class ORR(dest: Reg, src1: Reg, src2: Reg)
     extends AsmInstr // dest = src1 | src2
+case class EOR(dest: Reg, src1: Reg, src2: Reg)
+    extends AsmInstr // dest = src1 ^ src2
 
 case class NEGS(dest: Reg, src: Reg) extends AsmInstr
 

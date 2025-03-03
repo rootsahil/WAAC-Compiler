@@ -58,12 +58,16 @@ object parser {
       Ops(Prefix)(
         atomic(Neg <# minus <~ notFollowedBy(digit)),
         Not <# not,
+        BNot <# bnot,
         Len <# len,
         Chr <# chr,
         Ord <# ord
       ),
       Ops(InfixL)(Mul <# multiply, Div <# divide, Mod <# modulo),
       Ops(InfixL)(Add <# plus, Sub <# minus),
+      Ops(InfixL)(BAnd <# band),
+      Ops(InfixL)(BXor <# bxor),
+      Ops(InfixL)(BOr <# bor),
       Ops(InfixN)(
         Gt <# greaterThan,
         Gte <# greaterThanOrEqual,

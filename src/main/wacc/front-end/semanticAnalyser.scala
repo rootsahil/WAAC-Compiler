@@ -210,6 +210,8 @@ object SemanticAnalyser {
     // Handle negation expressions
     case n @ Not(e) =>
       Not(analyseExpr(e, currScopeMap))(n.pos)
+    case n @ BNot(e) =>
+      BNot(analyseExpr(e, currScopeMap))(n.pos)
     case n @ Neg(e) =>
       Neg(analyseExpr(e, currScopeMap))(n.pos)
     case l @ Len(e) =>
@@ -246,6 +248,12 @@ object SemanticAnalyser {
       And(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(a.pos)
     case o @ Or(l, r) =>
       Or(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(o.pos)
+    case a @ BAnd(l, r) =>
+      BAnd(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(a.pos)
+    case o @ BOr(l, r) =>
+      BOr(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(o.pos)
+    case x @ BXor(l, r) =>
+      BXor(analyseExpr(l, currScopeMap), analyseExpr(r, currScopeMap))(x.pos)
 
     case _ => throw new IllegalStateException("Should not hit this case")
   }

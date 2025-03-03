@@ -5,6 +5,9 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"mov ${operandToString(dest)}, ${operandToString(src)}"
   case MOVK(dest, imm, lslImm) =>
     s"movk ${operandToString(dest)}, ${operandToString(imm)}, ${operandToString(lslImm)}"
+  case MVN(dest, src) =>
+    s"mvn ${operandToString(dest)}, ${operandToString(src)}"
+
   // branch
   case BL(label)  => s"bl ${operandToString(label)}"
   case BEQ(label) => s"b.eq ${operandToString(label)}"
@@ -38,6 +41,12 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
     s"msub ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}, ${{ operandToString(src3) }}"
   case NEGS(dest, src) =>
     s"negs ${operandToString(dest)}, ${operandToString(src)}"
+  case ASM_AND(dest, src1, src2) => 
+    s"and ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
+  case ORR(dest, src1, src2) => 
+    s"orr ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
+  case EOR(dest, src1, src2) => 
+    s"eor ${operandToString(dest)}, ${operandToString(src1)}, ${operandToString(src2)}"
 
   case LSL(dest, src, scale) =>
     s"lsl ${operandToString(dest)}, ${operandToString(src)}, ${operandToString(scale)}"
