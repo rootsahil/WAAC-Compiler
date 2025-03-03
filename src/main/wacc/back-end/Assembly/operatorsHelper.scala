@@ -33,6 +33,9 @@ import IOHelper.*
     case IROp.Mod  =>
       checkAndDivInstr(destReg, leftReg, rightReg) ++
       List(MSUB(destReg, destReg, rightReg ,leftReg))
+    case IROp.BAnd  => List(ASM_AND(destReg, leftReg, rightReg))
+    case IROp.BOr   => List(ORR(destReg, leftReg, rightReg))
+    case IROp.BXor   => List(EOR(destReg, leftReg, rightReg))
     case IROp.And  =>
       label = genGenericLabel()
       List(
@@ -96,6 +99,10 @@ def unaryOpAsmGen(dest: IRAtom, op: IROp, exp: IRAtom, table: TempVarTable, para
     List(
       CMP(expReg, Imm(1)),
       CSET(destReg, CF.NE)
+    )
+  case IROp.BNot  =>
+    List(
+      MVN(destReg, expReg)
     )
   case IROp.Neg  =>
     FunctionMap.addFunctions(errOverflowFuncDefs)

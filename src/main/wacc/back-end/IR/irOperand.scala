@@ -16,10 +16,11 @@ case class IRTemp(id: Int)          extends IRAtom
 
 enum IROp {
   case Add, Sub, Mul, Div, Mod
+  case BAnd, BOr, BXor
   case Gt, Gte, Lt, Lte
   case Eq, Neq
   case And, Or
-  case Not, Neg, Len, Ord, Chr
+  case Not, BNot, Neg, Len, Ord, Chr
 }
 
 case class IRBinOp(op: IROp, left: IRAtom, right: IRAtom) extends IRExpr

@@ -46,6 +46,11 @@ case class NotExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends Se
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Not operator expected bool, but is applied on ${semTypeToString(actual)}."
 }
 
+// Error when bnot expects an int but gets another 
+case class BNotExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
+    override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Bitwise Not operator expected int, but is applied on ${semTypeToString(actual)}."
+}
+
 // Error when neg expects an int but gets another 
 case class NegExprTypeMismatchError(actual: SemType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Type Error at (${pos._1}, ${pos._2}):\n    Neg operator expected int, but is applied on ${semTypeToString(actual)}."

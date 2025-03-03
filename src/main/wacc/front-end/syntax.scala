@@ -103,6 +103,18 @@ object And extends ParserBridgePos2[Expr, Expr, Expr]
 case class Or(x: Expr, y: Expr)(val pos: (Int, Int)) extends Expr
 object Or extends ParserBridgePos2[Expr, Expr, Expr]
 
+case class BAnd(x: Expr, y: Expr)(val pos: (Int, Int)) extends Expr
+object BAnd extends ParserBridgePos2[Expr, Expr, Expr]
+
+case class BOr(x: Expr, y: Expr)(val pos: (Int, Int)) extends Expr
+object BOr extends ParserBridgePos2[Expr, Expr, Expr]
+
+case class BXor(x: Expr, y: Expr)(val pos: (Int, Int)) extends Expr
+object BXor extends ParserBridgePos2[Expr, Expr, Expr]
+
+case class BNot(x: Expr)(val pos: (Int, Int)) extends Expr
+object BNot extends ParserBridgePos1[Expr, Expr]
+
 // Statement classes
 sealed trait Stmt
 

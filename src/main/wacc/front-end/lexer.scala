@@ -71,6 +71,8 @@ object lexer {
         "!=",
         "&&",
         "||",
+        "&",
+        "|",
         // special symbols
         "=",
         ";",
@@ -168,6 +170,10 @@ object lexer {
   val and = lexer.lexeme.symbol("&&")
   val or = lexer.lexeme.symbol("||")
   val not = lexer.lexeme.symbol("!")
+  val band = lexer.lexeme.symbol("&")
+  val bor = lexer.lexeme.symbol("|")
+  val bxor = lexer.lexeme.symbol("^")
+  val bnot = lexer.lexeme.symbol("~")
 
   // Pair element accessors
   val fstKW = lexer.lexeme.symbol("fst")

@@ -444,6 +444,19 @@ object TypeChecker {
                 }
             }
 
+        // Handle bitwise not for numeric types
+        case bnot@BNot(e) =>
+            val actualTy = checkTypeExpr(e) 
+            actualTy.flatMap { subTy =>
+                subTy.satisfies(Constraint.Is(KnownType.Int)) match {
+                    case None =>
+                        ErrorHandler.reportSemantic(BNotExprTypeMismatchError(subTy, bnot.pos)) 
+                        None
+                    case Some(_) =>
+                        Some(KnownType.Int) 
+                }
+            }
+
         // Handle negation for numeric types
         case neg@Neg(e) =>
             val actualTy = checkTypeExpr(e) 
@@ -510,6 +523,9 @@ object TypeChecker {
         case neq@Neq(x, y) => checkComparisonEq(x, y, neq.pos) 
         case and@And(x, y) => checkBinaryBool(x, y, and.pos) 
         case or@Or(x, y) => checkBinaryBool(x, y, or.pos) 
+        case band@BAnd(x, y) => checkBinaryInt(x, y, band.pos) 
+        case bor@BOr(x, y) => checkBinaryInt(x, y, bor.pos) 
+        case bxor@BXor(x, y) => checkBinaryInt(x, y, bxor.pos) 
 
         case _ => throw new IllegalStateException("Unexpected case encountered") 
     }

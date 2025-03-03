@@ -61,7 +61,7 @@ object IRHelpers {
   }
 
   def getSemTypeFromOp(op: IROp) = op match {
-    case IROp.Add | IROp.Sub | IROp.Mul | IROp.Div | IROp.Mod | IROp.Len | IROp.Ord | IROp.Neg => KnownType.Int
+    case IROp.Add | IROp.Sub | IROp.Mul | IROp.Div | IROp.Mod | IROp.Len | IROp.Ord | IROp.Neg | IROp.BAnd | IROp.BOr | IROp.BXor | IROp.BNot => KnownType.Int
     case IROp.Not | IROp.And | IROp.Or | IROp.Eq | IROp.Neq | IROp.Lt | IROp.Lte | IROp.Gt | IROp.Gte => KnownType.Bool
     case IROp.Chr => KnownType.Char
   }
