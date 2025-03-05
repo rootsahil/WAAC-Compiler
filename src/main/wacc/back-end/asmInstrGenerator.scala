@@ -91,9 +91,9 @@ object AsmGenerator {
         // Handle assignment instruction
         getExprAsmInstrs(dest, expr, table, paramTable)
 
-      case IRAssignment(dest, expr) =>
-        // Handle assignment with a destination
-        getExprAsmInstrs(dest, expr, table, paramTable)
+      // case IRAssignment(dest, expr) =>
+      //   // Handle assignment with a destination
+      //   getExprAsmInstrs(dest, expr, table, paramTable)
 
       case IRPrint(operand) =>
         // Handle print instruction
