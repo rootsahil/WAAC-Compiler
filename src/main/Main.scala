@@ -55,6 +55,8 @@ def main(args: Array[String]): Unit = {
                 )
             }
 
+            // Set[Int] = identifyLeaders(ir)
+
             // Generate assembly instructions and function map
             val instrs = generateMainProgramAssembly(ir, tempTable)
 

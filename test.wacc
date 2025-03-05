@@ -1,6 +1,10 @@
 begin
- char [] arr = ['a', 'b', 'c'];
-  char c = arr[0];
-println c
+ int a = 1;
+ int b = 2;
+ int i = 0;
+ while i < 3 do 
+ int c = a + b;
+ i =  i + 1
+ done
 
 end
