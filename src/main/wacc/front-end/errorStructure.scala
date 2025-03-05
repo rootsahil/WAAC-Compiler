@@ -11,6 +11,8 @@ sealed trait SyntaxError extends WaccError
 
 sealed trait SemanticError extends WaccError
 
+sealed trait Warning extends WaccError
+
 // Enum representing different identifier types
 enum IdentType {
     case VAR, FUNC, PARAM
@@ -220,11 +222,19 @@ case class ArgCountMismatchError(funcName: String, paramlen: Int, arglen: Int, p
     override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $paramlen arguments, but gets $arglen arguments."
 }
 
+case class DivByZeroWarning(pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + "Attempt to divide by 0."
+}
+
+def warningMsg(pos: (Int, Int)) = s"Warning at (${pos._1}, ${pos._2}):\n    "
+
 // Error handler object to manage error reporting
 object ErrorHandler {
     private var syntaxError: Option[SyntaxError] = None
 
     private val semanticErrorList = mutable.ListBuffer.empty[SemanticError]
+
+    private val warningList = mutable.ListBuffer.empty[Warning]
 
     // Reports a syntax error
     def reportSyntactic (error: SyntaxError): Unit = {
@@ -234,6 +244,11 @@ object ErrorHandler {
     // Reports a semantic error
     def reportSemantic (error: SemanticError): Unit = {
         semanticErrorList += error
+    }
+
+    // Reports a warning
+    def reportWarning (warning: Warning): Unit = {
+        warningList += warning
     }
     
     // Prints all recorded errors
@@ -245,7 +260,14 @@ object ErrorHandler {
             println("\nSemantic Errors Found:")
             semanticErrorList.foreach(err => println(err.message))
         }
+    }
 
+    // Prints all recorded warnings
+    def printWarnings(): Unit = {
+        if (warningList.nonEmpty) {
+            println("\nWarnings Found:")
+            warningList.foreach(warn => println(warn.message))
+        }
     }
 
     // Checks if there are no errors

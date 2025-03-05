@@ -100,11 +100,12 @@ object SemanticAnalyser {
       } else {
         // Add variable to the symbol table and current scope
         val qn = SymbolTable.addVar(name, mapToSem(Some(varType)))
+        val analaysedRvalue = analyseRvalue(value, currScopeMap)
         currScopeMap.insertVar(s"v$name", qn)
         VarDeclStmt(
           varType,
           Ident(QualName(qn))(vid.pos),
-          analyseRvalue(value, currScopeMap)
+          analaysedRvalue
         )(v.pos)
       }
 

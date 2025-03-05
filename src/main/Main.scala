@@ -31,7 +31,10 @@ def main(args: Array[String]): Unit = {
 
           // Check for errors in the analysis
           if (ErrorHandler.noErrors()) {
-            println(s"Parsing succeeded: $checkedProgram")
+            FactChecker.generateWarningsProgram(checkedProgram)
+            ErrorHandler.printWarnings()
+
+            println(s"\nParsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             val (ir, tempTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)

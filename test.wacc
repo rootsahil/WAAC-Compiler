@@ -1,6 +1,4 @@
 begin
- char [] arr = ['a', 'b', 'c'];
-  char c = arr[0];
-println c
-
+int y = 0;
+int x = 5/(9-9)
 end
