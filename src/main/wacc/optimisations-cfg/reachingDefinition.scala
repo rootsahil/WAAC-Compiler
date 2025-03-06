@@ -56,7 +56,7 @@ def computeReachingDefinitions(
     for (node <- cfg.nodes) {
       val blockId = node.block.id
       // filter out the list of immediate predecessor 
-      val predecessors = cfg.edges.filter(_.to == blockId).map(_.from)
+      val predecessors = getPredeccesors(node.blockId, cfg)
 
       // Compute new ReachIn(BB) = union of ReachOut(P) for all predecessors
       val newReachIn = Set() ++ predecessors.flatMap(p => reachOut.getOrElse(p, Set()))

@@ -40,6 +40,16 @@ def main(args: Array[String]): Unit = {
               println(s"$k: $fir")
             }
 
+            // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
+            // val functionIRMap: Map[IRLabel, List[IRInstr]] =
+            //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
+
+            // // === Build the Interprocedural CFG ===
+            // val icfg = InterproceduralCFGBuilder.buildInterproceduralCFG(ir, functionIRMap)
+
+            // // === Pretty-print the Interprocedural CFG ===
+            // new InterproceduralCFGPrettyPrinter(icfg).printICFG()
+
             // generate data section
             val data = generateDataSection()
 

@@ -1,9 +1,20 @@
 begin
-  int a = 13;
-  if a == 13
-  then
-    println "correct"
-  else
-    println "incorrect"
-  fi
+  
+  int a() is 
+    return 1 
+  end 
+  
+  int b() is 
+    int x = call a() ;
+    return x 
+  end
+
+  int c() is 
+    int y = call a();
+    return y 
+  end
+
+  int res1 = call b();
+  int res2 = call c()
+  
 end

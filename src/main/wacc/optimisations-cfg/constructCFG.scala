@@ -1,16 +1,18 @@
 package wacc
 
-case class CFGNode(blockId: Int, block: BasicBlock)  // or you can just store BasicBlock
-case class CFGEdge(from: Int, to: Int, label: Option[String]) // store block IDs and optional label
+case class CFGNode(blockId: CFGNodeID, block: BasicBlock)  // or you can just store BasicBlock
+case class CFGEdge(from: CFGNodeID, to: CFGNodeID, label: Option[String]) // store block IDs and optional label
 
 case class ControlFlowGraph(
-  entryNode: Int,
-  exitNode: Int,
+  entryNode: CFGNodeID,
+  exitNode: CFGNodeID,
   nodes: List[CFGNode],
   edges: List[CFGEdge]
 )
 
-def constructCFG(blocks: List[BasicBlock]): ControlFlowGraph = {
+def constructCFG(irInstrs: List[IRInstr]): ControlFlowGraph = {
+  val leaders = identifyLeaders(irInstrs)
+  val blocks = partitionIntoBasicBlocks(irInstrs, leaders)
   // We map labels to block IDs so 
   // if we see IRJump(IRLabel("foo")), we know which block it targets.
   val labelToBlockId: Map[String, Int] = blocks.flatMap { block =>
