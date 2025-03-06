@@ -226,6 +226,11 @@ case class DivByZeroWarning(pos: (Int, Int)) extends Warning {
     override lazy val message: String = warningMsg(pos) + "Attempt to divide by 0."
 }
 
+case class UnusedVariableWarning(qname: QualifiedName, pos: (Int, Int)) extends Warning {
+    val name = SymbolTable.lookUpName(qname).get
+    override lazy val message: String = s"Warning:\n    Unused variable '$name', declared at (${pos._1}, ${pos._2})."
+}
+
 def warningMsg(pos: (Int, Int)) = s"Warning at (${pos._1}, ${pos._2}):\n    "
 
 // Error handler object to manage error reporting

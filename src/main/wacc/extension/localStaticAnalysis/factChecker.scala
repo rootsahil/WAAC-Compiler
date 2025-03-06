@@ -8,10 +8,20 @@ object FactChecker {
       generateWarningsFunc(func)
     }
     generateWarningsStmt(stmt)
+
+    FactMap.generateUnusedWarnings()
   }
 
   def generateWarningsFunc(func: Func): Unit = {
     val Func(_, Ident(QualName(qn)), params, stmt) = func: @unchecked 
+    params.foreach {
+      case Param(_, i @ Ident(QualName(qn))) => 
+        FactMap.addFact(
+          qn,
+          VariableInfo(used = false, declaredPos = i.pos, value = None)
+        )
+      case _ => ()
+    }
     generateWarningsStmt(stmt)
   }
 
@@ -19,10 +29,16 @@ object FactChecker {
     case Stmts(stmts) => stmts.foreach { case stmt =>
       generateWarningsStmt(stmt)
     }
-    case VarDeclStmt(varType, ident, value) => generateWarningsRvalue(value)
-    case AssignmentStmt(lhs, rhs) => generateWarningsRvalue(rhs)
-    case SkipStmt => 
-    case ReadStmt(lv) =>
+    case VarDeclStmt(_, i @ Ident(QualName(qn)), value) =>
+      FactMap.addFact(
+        qn,
+        VariableInfo(used = false, declaredPos = i.pos, value = generateWarningsRvalue(value))
+      )
+    case AssignmentStmt(LvalueIdent(Ident(QualName(qn))), rhs) => 
+      FactMap.updateValue(qn, generateWarningsRvalue(rhs))
+    case SkipStmt => ()
+    case ReadStmt(LvalueIdent(Ident(QualName(qn)))) =>
+      FactMap.removeValue(qn)
     case FreeStmt(expr) => eval(expr)
     case ReturnStmt(expr) => eval(expr)
     case ExitStmt(expr) => eval(expr)
@@ -36,6 +52,7 @@ object FactChecker {
       eval(cond)
       generateWarningsStmt(body)
     case BlockStmt(stmt) => generateWarningsStmt(stmt)
+    case _ => ()
   }
 
   def generateWarningsLvalue(lvalue: Lvalue): Unit = lvalue match {
@@ -44,12 +61,13 @@ object FactChecker {
     case LvaluePairElem(pe) =>
   }
 
-  def generateWarningsRvalue(rvalue: Rvalue): Unit = rvalue match {
+  def generateWarningsRvalue(rvalue: Rvalue): Option[ValueInfo] = rvalue match {
      case RvalueExpr(expr) => eval(expr)
-     case ArrayLiteral(elems) =>
-     case NewPair(first, second) =>
-     case PairElement(pairElem) => 
-     case FunctionCall(ident, args) =>   
+     case _ => None
+    //  case ArrayLiteral(elems) =>
+    //  case NewPair(first, second) =>
+    //  case PairElement(pairElem) => 
+    //  case FunctionCall(ident, args) =>   
   }
 
   def generateWarningsPairElem(pe: PairElem): Unit = pe match {
@@ -91,9 +109,29 @@ object FactChecker {
 
   def eval(expr: Expr): Option[ValueInfo] = expr match {
     case IntExpr(x) => Some(ConstInt(x)) 
+    case Bool(x) => Some(ConstBool(x))
+    case Ch(x) => Some(ConstChar(x))
+    case Ident(QualName(qn)) =>
+      FactMap.setUsed(qn)
+      FactMap.lookUpValue(qn) 
+    case Not(x) => 
+      eval(x) match {
+        case (Some(ConstBool(a))) => Some(ConstBool(!a))
+        case _ => None
+      }
     case Neg(x) =>
       eval(x) match {
         case (Some(ConstInt(a))) => Some(ConstInt(-a))
+        case _ => None
+      }
+    case Ord(x) => 
+      eval(x) match {
+        case (Some(ConstChar(a))) => Some(ConstInt(a.toInt))
+        case _ => None
+      }
+    case Chr(x) => 
+      eval(x) match {
+        case (Some(ConstInt(a))) => Some(ConstChar(a.toChar))
         case _ => None
       }
     case Mul(x, y) =>
@@ -125,6 +163,46 @@ object FactChecker {
     case Sub(x, y) =>
       (eval(x), eval(y)) match {
         case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstInt(a - b))
+        case _ => None 
+      }
+    case Gt(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstBool(a > b))
+        case _ => None 
+      }
+    case Gte(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstBool(a >= b))
+        case _ => None 
+      }
+    case Lt(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstBool(a < b))
+        case _ => None 
+      }
+    case Lte(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstBool(a <= b))
+        case _ => None 
+      }
+    case Eq(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstBool(a == b))
+        case _ => None 
+      }
+    case Neq(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstBool(a != b))
+        case _ => None 
+      }
+    case And(x, y) =>
+      (eval(x), eval(y)) match {
+        case (Some(ConstBool(a)), Some(ConstBool(b))) => Some(ConstBool(a && b))
+        case _ => None 
+      }
+    case Or(x, y) => 
+      (eval(x), eval(y)) match {
+        case (Some(ConstBool(a)), Some(ConstBool(b))) => Some(ConstBool(a || b))
         case _ => None 
       }
     case BAnd(x, y) =>
