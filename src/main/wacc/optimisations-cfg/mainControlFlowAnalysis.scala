@@ -1,6 +1,6 @@
 package wacc
 
-def controlFlowAnalysis(ir: List[IRInstr]): Unit = {
+def controlFlowAnalysis(ir: List[IRInstr]): List[IRInstr] = {
     // contruct the cfg 
     val cfg = constructCFG(ir)
     prettyPrintCFG(cfg)
@@ -28,7 +28,11 @@ def controlFlowAnalysis(ir: List[IRInstr]): Unit = {
     prettyPrintLoopInvariants(allLoopInvariants)
 
     // insert the new preheader and update the blocks inside the nodes 
-    val newcfg = insertPreheaders(cfg, allLoopInvariants) 
+    val (newcfg, preheaderMap) = insertPreheaders(cfg, allLoopInvariants, backEdges) 
     prettyPrintCFG(newcfg)
-
+    val newIR = rebuildIR(newcfg, preheaderMap, mergedLoops)
+    newIR.foreach {
+      instr => println(instr)
+    }
+    newIR
 }
