@@ -27,6 +27,15 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
       IRJumpTrue(IRTemp(4),IRLabel("while_body_2")))
     
     val cfg = constructCFG(ir)
+    val genKill = computeGenKill(cfg)
+    val reachingDefs = computeReachingDefinitions(cfg, genKill)
+    val dominators = computeDominator(cfg)
+    val backEdges = findBackEdges(cfg, dominators)
+    val naturalLoops = findNaturalLoops(cfg, backEdges)
+    val mergedLoops = mergeLoops(naturalLoops)
+    val allLoopInvariants = mergedLoops.flatMap { 
+      case (header, loopBB) => findLoopInvariants(loopBB, reachingDefs, cfg)
+    }
   "constructCFG" should "produce a correct intraprocedural CFG" in {
           
     println("\n==== Control Flow Graph (CFG) ====")
@@ -69,12 +78,6 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
 
   "computeReachingDefinitions" should "correctly propagate definitions in loop example" in {
 
-    // Compute GEN and KILL
-    val genKill = computeGenKill(cfg)
-
-    // Compute Reaching Definitions
-    val reachingDefs = computeReachingDefinitions(cfg, genKill)
-
     println("\n==== ReachIn and ReachOut Sets ====")
     reachingDefs.foreach { case (bb, data) =>
     println(s"Basic Block: BB$bb")
@@ -84,7 +87,6 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
   }
 
   "computeDominators" should "correctly compute the dominators for each basic block" in {
-    val dominators = computeDominator(cfg)
     println("\n==== Dominator Map ====")
     println(String.format("%-8s | %-20s", "BB ID", "Dominated By"))
     println("=" * 40)
@@ -93,6 +95,23 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
       val domStr = domSet.toList.sorted.mkString(", ")
       println(String.format("BB%-6d | %s", blockId, domStr))
     }
+    println("\n==== Merged Loops ====")
+    println(String.format("%-8s | %-20s", "Loop Header", "Loop Blocks"))
+    println("=" * 40)
 
+    mergedLoops.foreach { case (header, loopBB) =>
+    println(String.format("BB%-8s | %s", s"$header", loopBB.toList.sorted.mkString(", ")))
+    }
+
+    println("\n==== Loop Invariants ====")
+    if (allLoopInvariants.isEmpty) {
+        println("No loop invariants found.")
+    } else {
+        allLoopInvariants.foreach { invariant =>
+                println(String.format("BB%-8d | %-10d", invariant.bb, invariant.index))
+            }
+        }
+    }
+    println("=" * 40)
   }
-}
+

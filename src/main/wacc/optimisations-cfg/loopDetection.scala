@@ -8,7 +8,7 @@ def findBackEdges(cfg: ControlFlowGraph, dominators:DomMap): Set[CFGEdge] = {
 }
 
 // returns a list of header node ID -> loopBBs 
-def findNaturalLoops(cfg: ControlFlowGraph, backEdges: Set[CFGEdge]): List[(Int, Set[Int])] = {
+def findNaturalLoops(cfg: ControlFlowGraph, backEdges: Set[CFGEdge]): List[(CFGNodeID, Set[CFGNodeID])] = {
   backEdges.map { case CFGEdge(from, to, _) => // `to` is the loop header
     var loopNodes = mutable.Set(to, from) // Start with the header and back edge source
     var worklist = List(from)
@@ -27,7 +27,7 @@ def findNaturalLoops(cfg: ControlFlowGraph, backEdges: Set[CFGEdge]): List[(Int,
 }
 
 // merge the loops with the same header and return a map of header id -> loopBBs
-def mergeLoops(naturalLoops: List[(Int, Set[Int])]): Map[Int, Set[Int]] = {
+def mergeLoops(naturalLoops: List[(CFGNodeID, Set[CFGNodeID])]): Map[CFGNodeID, Set[CFGNodeID]] = {
   naturalLoops.groupBy(_._1) // Group by loop header
               .view.mapValues(_.map(_._2).reduce(_ ++ _)) // Merge loop bodies
               .toMap
