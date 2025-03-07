@@ -9,7 +9,9 @@ val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
 
 def main(args: Array[String]): Unit = {
-
+  // user should add the flag "--optimize-controlFlow" 
+  // after the filePath to turn on this optimisation 
+  val optimizeControlFlow = args.contains("--optimize-controlFlow")
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -43,12 +45,8 @@ def main(args: Array[String]): Unit = {
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
             // val functionIRMap: Map[IRLabel, List[IRInstr]] =
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
-
-            // // === Build the Interprocedural CFG ===
-            // val icfg = InterproceduralCFGBuilder.buildInterproceduralCFG(ir, functionIRMap)
-
-            // // === Pretty-print the Interprocedural CFG ===
-            // new InterproceduralCFGPrettyPrinter(icfg).printICFG()
+            
+            val finalIR = if (optimizeControlFlow) then controlFlowAnalysis(ir) else ir
 
             // generate data section
             val data = generateDataSection()
@@ -65,10 +63,8 @@ def main(args: Array[String]): Unit = {
                 )
             }
 
-            // Set[Int] = identifyLeaders(ir)
-
             // Generate assembly instructions and function map
-            val instrs = generateMainProgramAssembly(ir, tempTable)
+            val instrs = generateMainProgramAssembly(finalIR, tempTable)
 
             val functions = FunctionMap.getAllFunctions()
 

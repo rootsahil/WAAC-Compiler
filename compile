@@ -5,9 +5,28 @@
 
 # feel free to adjust to suit the specific internal flags of your compiler
 # Check if a file is passed as an argument
+if [[ $# -gt 1 ]]; then
+  filePath="$1"  # The first argument should be the file
+
+  # Ensure the first argument is a valid file
+  if [[ ! -f "$filePath" ]]; then
+    echo "File not recognised: $filePath"
+    echo "Usage: ./compile <file> [options]"
+    exit 1
+  fi
+
+  # Pass all arguments to the compiler
+  ./wacc-compiler "$@"
+  exit $?
+fi
+
 if [[ $# -eq 1 && -f $1 ]]; then
   # Pass the contents of the file to the compiler
   ./wacc-compiler "$1"
+
+
+
+
 else
   echo "File not recognised: $1"
   echo "Usage: ./compile <file>"
