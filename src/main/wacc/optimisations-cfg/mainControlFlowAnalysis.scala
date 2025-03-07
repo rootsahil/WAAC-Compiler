@@ -27,4 +27,8 @@ def controlFlowAnalysis(ir: List[IRInstr]): Unit = {
     }
     prettyPrintLoopInvariants(allLoopInvariants)
 
+    // insert the new preheader and update the blocks inside the nodes 
+    val newcfg = insertPreheaders(cfg, allLoopInvariants) 
+    prettyPrintCFG(newcfg)
+
 }
