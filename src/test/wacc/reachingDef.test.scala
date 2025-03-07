@@ -33,9 +33,9 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
     val backEdges = findBackEdges(cfg, dominators)
     val naturalLoops = findNaturalLoops(cfg, backEdges)
     val mergedLoops = mergeLoops(naturalLoops)
-    // val allLoopInvariants = mergedLoops.flatMap { 
-    //   case (header, loopBB) => findLoopInvariants(loopBB, reachingDefs, cfg)
-    // }
+    val allLoopInvariants = mergedLoops.flatMap { 
+      case (header, loopBB) => findLoopInvariants(loopBB, reachingDefs, cfg)
+    }
   "constructCFG" should "produce a correct intraprocedural CFG" in {
           
     println("\n==== Control Flow Graph (CFG) ====")
@@ -123,15 +123,20 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
     println(String.format("BB%-8s | %s", s"$header", loopBB.toList.sorted.mkString(", ")))
     }
 
-    // println("\n==== Loop Invariants ====")
-    // if (allLoopInvariants.isEmpty) {
-    //     println("No loop invariants found.")
-    // } else {
-    //     allLoopInvariants.foreach { invariant =>
-    //             println(String.format("BB%-8d | %-10d", invariant.bb, invariant.index))
-    //         }
-    //     }
-    // }
-    // println("=" * 40)
+    println("\n==== Loop Invariants ====")
+
+    if (allLoopInvariants.isEmpty) {
+        println("No loop invariants found.")
+    } else {
+        println(String.format("%-10s | %-10s | %-15s", "BB ID", "Line #", "Invariant Temp Var"))
+        println("=" * 40)
+
+        allLoopInvariants.foreach { invariant =>
+            println(String.format("BB%-8d | %-10d | %-15s", invariant.bb, invariant.index, invariant.temp))
+        }
+    }
+
+    println("=" * 40)
   }
 }
+
