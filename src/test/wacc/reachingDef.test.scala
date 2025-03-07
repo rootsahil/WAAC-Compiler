@@ -33,9 +33,9 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
     val backEdges = findBackEdges(cfg, dominators)
     val naturalLoops = findNaturalLoops(cfg, backEdges)
     val mergedLoops = mergeLoops(naturalLoops)
-    val allLoopInvariants = mergedLoops.flatMap { 
-      case (header, loopBB) => findLoopInvariants(loopBB, reachingDefs, cfg)
-    }
+    // val allLoopInvariants = mergedLoops.flatMap { 
+    //   case (header, loopBB) => findLoopInvariants(loopBB, reachingDefs, cfg)
+    // }
   "constructCFG" should "produce a correct intraprocedural CFG" in {
           
     println("\n==== Control Flow Graph (CFG) ====")
@@ -71,20 +71,40 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
     println("\n==== GEN and KILL Sets ====")
     genKill.foreach { case (bb, data) =>
     println(s"Basic Block: BB$bb")
-    println(s"  GEN: ${data.genSet.map(d => s"(${d.basicBlockid}, ${d.variable})")}")
+    println(s"  GEN: ${data.genSet.map(d => s"(${d.instrIdx}, ${d.variable})")}")
     println(s"  KILL: ${data.killSet.map(k => k.toString)}\n")
   }
   }
 
   "computeReachingDefinitions" should "correctly propagate definitions in loop example" in {
-
     println("\n==== ReachIn and ReachOut Sets ====")
-    reachingDefs.foreach { case (bb, data) =>
-    println(s"Basic Block: BB$bb")
-    println(s"  ReachIn: ${data.reachIn.map(d => s"(${d.basicBlockid}, ${d.variable})")}")
-    println(s"  ReachOut: ${data.reachOut.map(d => s"(${d.basicBlockid}, ${d.variable})")}\n")
+    if (reachingDefs.isEmpty) {
+        println("No reaching definitions found.")
+    } else {
+        reachingDefs.foreach { case (bb, data) =>
+            println(s"Basic Block: BB$bb")
+
+            val reachInStr = data.reachIn
+                .groupBy(_._1) // Group by originating block
+                .map { case (blockId, defs) =>
+                    s"  From BB$blockId -> { ${defs.flatMap(_._2).map(d => s"(${d.instrIdx}, ${d.variable})").toSet.mkString(", ")} }"
+                }
+                .toList.sorted.mkString("\n")
+
+            val reachOutStr = data.reachOut
+                .groupBy(_._1)
+                .map { case (blockId, defs) =>
+                    s"  To BB$blockId -> { ${defs.flatMap(_._2).map(d => s"(${d.instrIdx}, ${d.variable})").toSet.mkString(", ")} }"
+                }
+                .toList.sorted.mkString("\n")
+
+            println(s"  ReachIn:\n$reachInStr")
+            println(s"  ReachOut:\n$reachOutStr")
+            println("-" * 50)
+        }
+    }
   }
-  }
+  
 
   "computeDominators" should "correctly compute the dominators for each basic block" in {
     println("\n==== Dominator Map ====")
@@ -103,15 +123,15 @@ class ReachingDefinitionsSpec extends AnyFlatSpec {
     println(String.format("BB%-8s | %s", s"$header", loopBB.toList.sorted.mkString(", ")))
     }
 
-    println("\n==== Loop Invariants ====")
-    if (allLoopInvariants.isEmpty) {
-        println("No loop invariants found.")
-    } else {
-        allLoopInvariants.foreach { invariant =>
-                println(String.format("BB%-8d | %-10d", invariant.bb, invariant.index))
-            }
-        }
-    }
-    println("=" * 40)
+    // println("\n==== Loop Invariants ====")
+    // if (allLoopInvariants.isEmpty) {
+    //     println("No loop invariants found.")
+    // } else {
+    //     allLoopInvariants.foreach { invariant =>
+    //             println(String.format("BB%-8d | %-10d", invariant.bb, invariant.index))
+    //         }
+    //     }
+    // }
+    // println("=" * 40)
   }
-
+}
