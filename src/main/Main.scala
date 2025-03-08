@@ -45,7 +45,9 @@ def main(args: Array[String]): Unit = {
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
             // val functionIRMap: Map[IRLabel, List[IRInstr]] =
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
-            
+            if (optimizeControlFlow) {
+              println("optimisation applied: control flow analysis.")
+            }
             val finalIR = if (optimizeControlFlow) then controlFlowAnalysis(ir) else ir
 
             // generate data section

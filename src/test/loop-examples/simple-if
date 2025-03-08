@@ -1,0 +1,10 @@
+begin 
+    int a = 10;
+    if a > 9 
+    then 
+    int b = 5
+    else 
+    int b = 3
+    fi 
+end 
+
