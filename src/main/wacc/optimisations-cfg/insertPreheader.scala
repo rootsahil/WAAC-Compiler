@@ -9,49 +9,36 @@ def insertPreheaders(
 
     val loopsNeedingPreheaders: Set[CFGNodeID] = allLoopInvariants.keys.toSet
 
-    val newNodes = mutable.ListBuffer[CFGNode]() ++ cfg.nodes
+    val newNodes = mutable.ListBuffer[CFGNode]() 
     val newEdges = mutable.ListBuffer[CFGEdge]() ++ cfg.edges
 
-    val newNodesMap = mutable.Map[CFGNodeID, BasicBlock]()
-    var nextAvailableId = newNodes.map(_.blockId).max + 1
+    val croppedNodes = mutable.ListBuffer[CFGNodeID]()
+    var nextAvailableId = cfg.nodes.map(_.blockId).max + 1
     val preHeaderMap =  mutable.Map[CFGNodeID, CFGNode]()
 
     // create the new nodes as preheaders
     loopsNeedingPreheaders.foreach { header =>
-        val headerNode = newNodes.find(_.blockId == header).get
         val invariants = allLoopInvariants(header)
-        
-        var preheaderInstrs: List[IRInstr] = List()
-        
-
+        var preheaderInstrs = mutable.ListBuffer[IRInstr]()
         //  Process the blocks where invariants are actually defined
-        val updatedNodeMap = allLoopInvariants(header).groupBy(_.bb).map { case (bb, invariants) =>
-            val blockNode = newNodes.find(_.blockId == bb).get
-            val (hoistedInstrs, remainingInstrs) = blockNode.block.instructions.zipWithIndex.partition {
-                case (_, idx) => invariants.exists(_.index == idx)
-            }
-
+        invariants.foreach { case Invariant(_, bb, index) =>
+            val blockNode = cfg.nodes.find(_.blockId == bb).get
+            val hoistedInstrs = blockNode.block.instructions(index)
             // Collect all hoisted instructions for the preheader
-            preheaderInstrs ++= hoistedInstrs.map(_._1)
-
-            // Return the updated block (without invariants)
-            bb -> BasicBlock(bb, remainingInstrs.map(_._1))
+            println(s"hoistedInstr: ${hoistedInstrs}")
+            preheaderInstrs +=  hoistedInstrs
         }
-
-        // Store updated blocks in `newHeaderMap`
-        newNodesMap  ++= updatedNodeMap 
         
-        
-
-        // Redirect edges pointing to the loop header to point to the preheader
+        // Redirect edges pointing to the loop header 
+        // that are not back edges to point to the preheader
         val updatedEdges = newEdges.map { edge =>
             if (edge.to == header && !backEdges.contains(edge)) {
-                val blockInFront = newNodes.find(_.blockId == edge.from).get
+                val blockInFront = cfg.nodes.find(_.blockId == edge.from).get
                 val lastInstr = blockInFront.block.instructions.last
                 lastInstr match {
                     case IRJump(_) | IRJumpTrue(_, _) => 
-                        newNodesMap(edge.from) = BasicBlock(edge.from, blockInFront.block.instructions.init)
-                        preheaderInstrs ++= List(lastInstr)
+                        croppedNodes += edge.from
+                        preheaderInstrs += lastInstr
                     case _ => 
                 }
 
@@ -62,20 +49,43 @@ def insertPreheaders(
 
         newEdges.clear()
         newEdges ++= updatedEdges
+
         // Create the new preheader block with concatenated instructions
-        val preheaderBlock = BasicBlock(nextAvailableId, preheaderInstrs)
+        val preheaderBlock = BasicBlock(nextAvailableId, preheaderInstrs.toList)
         val preheaderNode = CFGNode(nextAvailableId , preheaderBlock)
         preHeaderMap(header) = preheaderNode
         newNodes += preheaderNode
 
         nextAvailableId += 1
     }
-    val updatedNodes = newNodes.map {
-        case CFGNode(id, _) if newNodesMap.contains(id) =>
-            CFGNode(id, newNodesMap(id)) // Updated loop block
+
+    val blockToChangedLines =
+        allLoopInvariants.values.flatten.groupBy(_.bb).mapValues(_.map(_.index).toSet) 
+    val updatedNodes = cfg.nodes.map { case CFGNode(id, block) =>
+    if (blockToChangedLines.contains(id)) {
+        // Get indices to remove for this block
+        val indicesToRemove = blockToChangedLines(id)
+        
+        // Keep only instructions whose index is NOT in the removal set
+        val newInstructions = block.instructions.zipWithIndex.collect {
+            case (instr, idx) if !indicesToRemove.contains(idx) => instr
+        }
+        
+        CFGNode(id, BasicBlock(id, newInstructions))
+    } else {
+        // No changes needed, keep the block as is
+        CFGNode(id, block)
+    }
+    }
+    println(s"blockToChangedLines: ${blockToChangedLines}")
+    newNodes ++= updatedNodes
+    // Return updated CFG
+
+    val finalNodes = newNodes.map {
+        case CFGNode(id, BasicBlock(bbid, instr)) if croppedNodes.toList.contains(id) =>
+            CFGNode(id, BasicBlock(bbid, instr.init)) 
         case other => other
     }
-    // Return updated CFG
-    val resCFG = ControlFlowGraph(cfg.entryNode, cfg.exitNode, updatedNodes.toList, newEdges.toList)
+    val resCFG = ControlFlowGraph(cfg.entryNode, cfg.exitNode, finalNodes.toList, newEdges.toList)
     (resCFG, preHeaderMap.toMap)
 }

@@ -10,8 +10,9 @@ begin
  int i = 0;
  while i < 3 do 
  int c = a + b;
+ int e = i + 1;
  while i < 2 do 
- int d = c
+ int d = e
  done;
  i =  i + 1
  done
