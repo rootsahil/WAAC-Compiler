@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Directories
-valid_dir="src/test/wacc-examples/valid/array"
+valid_dir="src/test/wacc-examples/valid/basic"
 output_dir=""
 
 # Ensure output directory exists
