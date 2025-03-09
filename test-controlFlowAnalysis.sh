@@ -13,19 +13,22 @@ fi
 declare -a test_names
 declare -a times_no_opt
 declare -a times_opt
+declare -a instr_counts_no_opt
+declare -a instr_counts_opt
 declare -a speedups
 
 # Initialize counters
 success_count=0
 failure_count=0
 test_failed=0  # Track failures affecting pass/fail
-num_samples=20  # Number of times each test runs
+num_samples=1  # Number of times each test runs
 
 get_average_time() {
     local exec_file=$1
     local total_time=0
 
     for ((i=0; i<num_samples; i++)); do
+
         start_time=$(date +%s%N)
         qemu-aarch64 -L /usr/aarch64-linux-gnu/ "$exec_file" > /dev/null 2>&1
         end_time=$(date +%s%N)
@@ -37,6 +40,24 @@ get_average_time() {
     echo $((total_time / num_samples))  # Return the mean execution time
 }
 
+get_instruction_count() {
+    local exec_file=$1
+    local total_count=0
+
+    for ((i=0; i<num_samples; i++)); do
+        # Capture stderr to a file
+        qemu-aarch64 -L /usr/aarch64-linux-gnu/ -d nochain,in_asm "$exec_file" > qemu_output.log 2> temp_perf.txt
+
+        # Use grep with exact matching and process the count
+        count=$(grep -E "^IN: " temp_perf.txt | wc -l)
+
+        # Only accumulate the numeric count, no echoing
+        total_count=$((total_count + count))
+    done
+
+    # Return only the final average count once
+    echo $((total_count / num_samples))
+}
 
 # Function to compile, execute, and check results
 process_valid_tests() {
@@ -84,8 +105,9 @@ process_valid_tests() {
 
     # Run without optimization and time execution
     exec_time_no_opt=$(get_average_time "$exec_file")
+    exec_count_no_opt=$(get_instruction_count "$exec_file")
 
-    echo -e "=== Non-Optimized Execution ===\nTime: ${exec_time_no_opt}ms\nOutput:\n$actual_output\n" 
+    echo -e "=== Non-Optimized Execution ===\nTime: ${exec_time_no_opt}ms\nCount: ${exec_count_no_opt}\n" 
 
     # Compile with optimization (pass a flag to enable optimizations)
     if ! ./compile "$file" --optimize-controlFlow; then
@@ -114,8 +136,9 @@ process_valid_tests() {
 
     # Run optimized execution and time it
     exec_time_opt=$(get_average_time "$exec_file_opt")
+    exec_count_opt=$(get_instruction_count "$exec_file_opt")
 
-    echo -e "=== Optimized Execution ===\nTime: ${exec_time_opt}ms\nOutput:\n$actual_output_opt\n" 
+    echo -e "=== Optimized Execution ===\nTime: ${exec_time_opt}ms\nCount: ${exec_count_opt}\n" 
 
     # Compare expected and actual exit codes
     exit_code_match=1
@@ -145,6 +168,8 @@ process_valid_tests() {
     echo -e "Execution Time (Non-Optimized): ${exec_time_no_opt}ms"
     echo -e "Execution Time (Optimized): ${exec_time_opt}ms"
     echo "Speedup (no_opt / opt): $speedup" 
+    # echo "Executed Instruction (Non-Optimized): ${exec_count_no_opt}"
+    # echo "Executed Instruction (Optimized): ${exec_count_opt}"
 
     if [[ "$exit_code_match" -eq 1 && "$output_match" -eq 1 ]]; then
       success_count=$((success_count + 1))
@@ -153,6 +178,8 @@ process_valid_tests() {
     test_names+=("$filename_no_ext")
     times_no_opt+=("$exec_time_no_opt")
     times_opt+=("$exec_time_opt")
+    instr_counts_no_opt+=("$exec_count_no_opt")
+    instr_counts_opt+=("$exec_count_opt")
     speedups+=("$speedup")
     # echo "Results saved to: $log_file"
   done
@@ -162,14 +189,17 @@ process_valid_tests() {
 process_valid_tests
 
 echo -e "\n===================== Performance Summary ====================="
-printf "%-20s %-15s %-15s %-10s\n" "Test File" "Non-Optimized" "Optimized" "Speedup"
-echo "--------------------------------------------------------------"
+printf "%-20s %-15s %-15s %-15s %-15s %-10s\n" \
+       "Test File" "Time (No Opt)" "Time (Opt)" "Instr (No Opt)" "Instr (Opt)" "Speedup"
+echo "-------------------------------------------------------------------------------------"
 
 for i in "${!test_names[@]}"; do
-    printf "%-20s %-15s %-15s %-10s\n" "${test_names[$i]}" "${times_no_opt[$i]}ms" "${times_opt[$i]}ms" "${speedups[$i]}"
+    printf "%-20s %-15s %-15s %-15s %-15s %-10s\n" \
+        "${test_names[$i]}" "${times_no_opt[$i]}ms" "${times_opt[$i]}ms" \
+        "${instr_counts_no_opt[$i]}" "${instr_counts_opt[$i]}" "${speedups[$i]}"
 done
 
-echo "=============================================================="
+echo "====================================================================================="
 
 
 # Print summary
