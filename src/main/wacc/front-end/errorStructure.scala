@@ -226,9 +226,21 @@ case class DivByZeroWarning(pos: (Int, Int)) extends Warning {
     override lazy val message: String = warningMsg(pos) + "Attempt to divide by 0."
 }
 
-case class UnusedVariableWarning(qname: QualifiedName, pos: (Int, Int)) extends Warning {
-    val name = SymbolTable.lookUpName(qname).get
-    override lazy val message: String = s"Warning:\n    Unused variable '$name', declared at (${pos._1}, ${pos._2})."
+case class UnusedSymbolWarning(qname: QualifiedName, idt: IdentType, pos: (Int, Int)) extends Warning {
+    val name = SymbolTable.lookUpSymbolName(qname).get
+    override lazy val message: String = s"Warning:\n    Unused ${idTypeToString(idt)} '$name', at (${pos._1}, ${pos._2})."
+}
+
+case class ArrayIndexOutOfBoundsWarning(acc: Int, length: Int, pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + s"Array index $acc out of bounds for array of length $length."
+}
+
+case class NullPointerWarning(pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + s"Null pair may be dereferenced or freed."
+}
+
+case class OverflowWarning(pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + s"Operation result may cause a overflow."
 }
 
 def warningMsg(pos: (Int, Int)) = s"Warning at (${pos._1}, ${pos._2}):\n    "
@@ -240,6 +252,8 @@ object ErrorHandler {
     private val semanticErrorList = mutable.ListBuffer.empty[SemanticError]
 
     private val warningList = mutable.ListBuffer.empty[Warning]
+
+    private var checkWarnings = true
 
     // Reports a syntax error
     def reportSyntactic (error: SyntaxError): Unit = {
@@ -253,7 +267,9 @@ object ErrorHandler {
 
     // Reports a warning
     def reportWarning (warning: Warning): Unit = {
-        warningList += warning
+        if (checkWarnings) {
+            warningList += warning
+        }
     }
     
     // Prints all recorded errors
@@ -277,6 +293,10 @@ object ErrorHandler {
 
     // Checks if there are no errors
     def noErrors(): Boolean = syntaxError.isEmpty && semanticErrorList.isEmpty
+
+    def setCheckWarnings(checkW: Boolean): Unit = {
+        checkWarnings = checkW
+    }
 }
 
 // Converts identifier type to a string representation

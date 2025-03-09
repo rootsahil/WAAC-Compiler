@@ -169,6 +169,9 @@ case object BlockStmt extends ParserBridgePos1[Stmt, Stmt]
 case class Stmts(statements: List[Stmt])(val pos: (Int, Int)) extends Stmt
 object Stmts extends ParserBridgePos1[List[Stmt], Stmt]
 
+case class UncheckedStmt(stmt: Stmt)(val pos: (Int, Int)) extends Stmt
+case object UncheckedStmt extends ParserBridgePos1[Stmt, Stmt]
+
 // Lvalue classes
 sealed trait Lvalue
 

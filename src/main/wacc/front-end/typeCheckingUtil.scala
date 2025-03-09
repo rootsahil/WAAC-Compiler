@@ -59,3 +59,8 @@ extension (ty: SemType) def satisfies(c: Constraint): Option[SemType] = (ty, c) 
     case (_, Constraint.IsFreeable) => None 
     case _ => None 
 }
+
+def getInnerType(elemType: SemType): SemType = elemType match {
+  case KnownType.Array(ty, _) => getInnerType(ty)
+  case t => t
+}

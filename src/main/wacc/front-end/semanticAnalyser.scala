@@ -168,6 +168,9 @@ object SemanticAnalyser {
       // Do nothing
       SkipStmt
 
+    case u @ UncheckedStmt(stmt) =>
+      UncheckedStmt(analyseStmt(stmt, currScopeMap))(u.pos)
+
     case _ => throw new IllegalStateException("Should not hit this case")
   }
 

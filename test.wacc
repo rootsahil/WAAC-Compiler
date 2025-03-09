@@ -1,8 +1,12 @@
 begin
-int a = 6;
-a = 9-9;
-int g = 8/a;
-int y = 0;
-read y;
-int h = 5/y
+int[] x = [1,2,3];
+int b = 0;
+read b;
+if b == 0 then x = [1,2,3,4,5]
+else x = [1] fi;
+{println x[4]} @unchecked;
+int t = -2000000000
 end
+
+
+# overflow runtime err - sat

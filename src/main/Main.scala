@@ -7,9 +7,13 @@ import wacc.stringTable.generateDataSection
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
+val WARNING_ERROR_CODE: Int = 201
 
 def main(args: Array[String]): Unit = {
-
+  // user should add the flag "--optimize-controlFlow" 
+  // after the filePath to turn on this optimisation 
+  val optimizeControlFlow = args.contains("--optimize-controlFlow")
+  val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -34,7 +38,11 @@ def main(args: Array[String]): Unit = {
             FactChecker.generateWarningsProgram(checkedProgram)
             ErrorHandler.printWarnings()
 
-            println(s"\nParsing succeeded: $checkedProgram")
+            if (warningsAsErrors) {
+              sys.exit(WARNING_ERROR_CODE)
+            }
+
+            println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             val (ir, tempTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)

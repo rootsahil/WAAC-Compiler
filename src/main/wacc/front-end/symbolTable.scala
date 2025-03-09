@@ -102,4 +102,10 @@ object SymbolTable {
       name // Return the name of the function, if found
     }
   }
+
+  def lookUpSymbolName(qn: QualifiedName): Option[Name] = {
+    varMap.get(qn).map { case (name, _) => name } // First check varMap
+      .orElse(funcMap.get(qn).map { case (name, _, _) => name }) // If not found, check funcMap
+  }
+
 }

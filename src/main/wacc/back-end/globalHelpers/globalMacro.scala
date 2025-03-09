@@ -35,6 +35,8 @@ val ONE_BYTE = 1
 val FOUR_BYTES = 4
 val EIGHT_BYTES = 8
 val INIT_FUNC_OFFSET = -24
+val MIN_INT = -2147483648
+val MAX_INT = 2147483647
 
 // Labels
 val exitLabel = Label("exit")

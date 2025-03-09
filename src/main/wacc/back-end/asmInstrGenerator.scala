@@ -10,8 +10,6 @@ import LoadOrStore.*
 import PairsHelper._
 import PairPosition.*
 import scala.collection.mutable.ListBuffer
-import wacc.AsmHelper.allocateStackByBytes
-import wacc.AsmHelper.restoreStackByBytes
 
 object AsmGenerator {
 
