@@ -37,7 +37,8 @@ def main(args: Array[String]): Unit = {
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             val (ir, tempTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
-            println(s"\nIR:\n$ir")
+            ir.foreach{instr => println(instr)}
+            // println(s"\nIR:\n$ir")
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
             }

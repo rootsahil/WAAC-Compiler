@@ -10,9 +10,12 @@ begin
  int i = 0;
  while i < 3 do 
  int c = a + b;
+ println c; 
  int e = i + 1;
  while i < 2 do 
- int d = e
+ int d = e; 
+ i = i + 1;
+ println d 
  done;
  i =  i + 1
  done

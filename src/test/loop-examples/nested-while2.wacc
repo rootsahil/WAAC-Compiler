@@ -1,0 +1,23 @@
+# this is a nested while loop 
+# c = a + b can be hoisted from the outerloop 
+# d = e can be hoisted from the innerloop 
+# test that the innerloop treats the outerloop's variable as invariant 
+# test that invariants from the innerloop can be hoisted to the outerloop 
+# but not to the outermost layer
+
+begin
+ int a = 1;
+ int b = 2;
+ int i = 0;
+ while i < 50 do 
+ int c = a + b;
+ println c; 
+ int e = i + 1;
+ while i <40 do 
+ int d = e; 
+ println d;
+ i = i + 1
+ done;
+ i =  i + 1
+ done
+end 
