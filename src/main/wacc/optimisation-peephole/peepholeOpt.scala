@@ -25,7 +25,8 @@ def peepholeOptimise(
         }
         None  // Skip redundant assignments
       }
-
+    case IRJumpTrue(IRBool(true), label) => Some(IRJump(label))
+    case IRJumpTrue(IRBool(false), _) => None
     case instr =>
       // Replace temps in the instruction if they have been optimized
       val optimizedInstr = replaceTemps(instr, replacements.toMap)
