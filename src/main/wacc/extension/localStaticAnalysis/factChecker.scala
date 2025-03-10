@@ -89,15 +89,17 @@ object FactChecker {
     case ReturnStmt(expr)  => eval(expr)
     case ExitStmt(expr)    => eval(expr)
     case PrintStmt(expr)   => eval(expr)
-    case PrintlnStmt(expr) => eval(expr)
+    case PrintlnStmt(expr) =>
+      eval(expr)
     case IfStmt(cond, thenBranch, elseBranch) =>
       eval(cond) match {
         case Some(ConstBool(true)) => generateWarningsStmt(thenBranch)
         case _                     => generateWarningsStmt(elseBranch)
       }
     case WhileStmt(cond, body) =>
-      while (eval(cond) == Some(ConstBool(true))) {
-        generateWarningsStmt(body)
+      eval (cond) match {
+        case Some(ConstBool(true)) => generateWarningsStmt(body)
+        case _ => ()
       }
     case BlockStmt(stmt) => generateWarningsStmt(stmt)
     case UncheckedStmt(stmt) =>

@@ -60,7 +60,7 @@ object FactMap {
       case Some(vi) =>
         updateHelper(vi.value, path, newValue) match {
           case uv @ Some(_) => factMap.update(qn, vi.copy(value = uv)) // Update the map with the new structure
-          case None => None
+          case None => ()
         }
       case None => () // Key not found, do nothing
     }
