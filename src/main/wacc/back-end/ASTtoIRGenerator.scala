@@ -367,6 +367,10 @@ object ASTToIRGenerator {
       // Generate IR for the block statement, reusing the given temp and param tables
       generateIRStmt(st, tempTable, paramTable)
 
+    case UncheckedStmt(st) =>
+      // Generate IR for the unchecked statement, reusing the given temp and param tables
+      generateIRStmt(st, tempTable, paramTable)
+
     // Handle unsupported statement types
     case _ =>
       throw new RuntimeException(s"Unsupported stmt : $stmt")

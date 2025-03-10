@@ -1,6 +1,6 @@
 begin
- char [] arr = ['a', 'b', 'c'];
-  char c = arr[0];
-println c
-
+pair(int,int) p = newpair(4,5);
+free p
 end
+
+

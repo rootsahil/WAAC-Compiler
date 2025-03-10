@@ -6,7 +6,6 @@ import parsley.{Parsley, Result}
 import parsley.expr.{precedence}
 import parsley.expr.Ops
 import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
-import lexer.{integer, fully}
 import parsley.Parsley.{atomic, many, notFollowedBy, some}
 import parsley.character.digit
 import parsley.combinator.{option, sepBy1, sepBy}
@@ -84,7 +83,7 @@ object parser {
     skipLiteral | varDeclStmt | assignmentStmt |
       printStmt | printlnStmt | ifStmt |
       whileStmt | blockStmt | readStmt |
-      freeStmt | returnStmt | exitStmt
+      freeStmt | returnStmt | exitStmt | uncheckedStmt
 
   // Handle skip statement
   private lazy val skipLiteral: Parsley[Stmt] = SkipStmt <# skip
@@ -126,6 +125,9 @@ object parser {
 
   // Handle exit statements
   private lazy val exitStmt: Parsley[Stmt] = ExitStmt(exit ~> expr)
+
+  private lazy val uncheckedStmt: Parsley[Stmt] =
+    UncheckedStmt(leftCurlyBracket ~> stmt <~ (rightCurlyBracket *> unchecked))
 
   // Parse multiple statements
   private lazy val stmts = Stmts(sepBy1(stmt, semicolon))

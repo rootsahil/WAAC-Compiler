@@ -257,6 +257,8 @@ object TypeChecker {
                 case None => Some(NoReturnValue) 
             }
 
+            case UncheckedStmt(stmt) => checkTypeStmt(stmt, retType)
+
             case _ => None 
         }
    
@@ -421,7 +423,13 @@ object TypeChecker {
                     }
                     if (dim < indices.length)
                         ErrorHandler.reportSemantic(ArrayDimensionError(SymbolTable.lookUpName(name).get, dim, indices.length, i.pos)) 
-                    Some(elemType) 
+                        None
+                    else if (dim == indices.length) {
+                        Some(getInnerType(elemType))
+                    }
+                    else {
+                        Some(KnownType.Array(getInnerType(elemType), dim - indices.length))
+                    }
                 case Some(?) => Some(?) 
                 case Some(nonArrayType) =>
                     ErrorHandler.reportSemantic(NonArrayTypeError(name, nonArrayType, i.pos)) 

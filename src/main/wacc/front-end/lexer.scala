@@ -208,5 +208,10 @@ object lexer {
   val characterLiteral = lexer.lexeme.character.ascii
   val stringLiteral = lexer.lexeme.string.ascii
 
+  // Unchecked
+  val leftCurlyBracket = lexer.lexeme.symbol("{")
+  val rightCurlyBracket = lexer.lexeme.symbol("}")
+  val unchecked = lexer.lexeme.symbol("@unchecked")
+
   def fully[A](p: Parsley[A]): Parsley[A] = lexer.fully(p)
 }

@@ -100,11 +100,12 @@ object SemanticAnalyser {
       } else {
         // Add variable to the symbol table and current scope
         val qn = SymbolTable.addVar(name, mapToSem(Some(varType)))
+        val analaysedRvalue = analyseRvalue(value, currScopeMap)
         currScopeMap.insertVar(s"v$name", qn)
         VarDeclStmt(
           varType,
           Ident(QualName(qn))(vid.pos),
-          analyseRvalue(value, currScopeMap)
+          analaysedRvalue
         )(v.pos)
       }
 
@@ -166,6 +167,9 @@ object SemanticAnalyser {
     case SkipStmt =>
       // Do nothing
       SkipStmt
+
+    case u @ UncheckedStmt(stmt) =>
+      UncheckedStmt(analyseStmt(stmt, currScopeMap))(u.pos)
 
     case _ => throw new IllegalStateException("Should not hit this case")
   }
