@@ -6,7 +6,7 @@ def peepholeOptimise(
     ): (List[IRInstr], TempVarTable) = {
   
   var replacements: mutable.Map[Int, Int] = mutable.Map()
-  val usedTemps: mutable.Set[Int] = mutable.Set()
+  val unusedTemps: mutable.Set[Int] = mutable.Set()
   
   val newIR = ir.flatMap {
     case IRAssign(d@IRTemp(dest), s@IRTemp(src)) =>
@@ -18,7 +18,7 @@ def peepholeOptimise(
       } else {
         // Record the replacement for future references
         replacements += (dest -> originalSrc)
-        usedTemps += dest
+        unusedTemps += dest
         val srcType = table.lookupType(s).get
         if (srcType != ?) {
             table.unifyTempType(s, d)
@@ -32,7 +32,7 @@ def peepholeOptimise(
       val optimizedInstr = replaceTemps(instr, replacements.toMap)
       Some(optimizedInstr)
   }
-  table.cleanTable(usedTemps.toSet)
+  table.cleanTableWithUnusedTemp(unusedTemps.toSet)
   (newIR, table)
 
 }

@@ -55,18 +55,21 @@ def main(args: Array[String]): Unit = {
               val (newIR, newTable) = peepholeOptimise(ir, tempTable)
               newIR.foreach{instr => println(instr)}
               println("tempVarTable after optimisation:")
-              newTable.printTable()
+              
               ir = newIR
               tempTable = newTable
             }
 
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
-            // val functionIRMap: Map[IRLabel, List[IRInstr]] =
+            // val functionIRMap: Map[IRLabel, LinewTable.printTable()st[IRInstr]] =
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
             if (optimizeControlFlow) {
               println("optimisation applied: control flow analysis.")
               val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
-              ir = controlFlowAnalysis(ir ++ functionIR)
+              val (newIR, newTable) = controlFlowAnalysis(ir ++ functionIR, tempTable)
+              newTable.printTable()
+              ir = newIR
+              tempTable = newTable
             }
 
             // generate data section

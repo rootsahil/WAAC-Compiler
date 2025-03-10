@@ -126,11 +126,11 @@ class TempVarTable(startOffset: Option[Int] = None) {
     }
   }
 
-  def cleanTable(usedTemps: Set[Int]): Unit = {
+  def cleanTableWithUnusedTemp(unusedTemps: Set[Int]): Unit = {
   
   // Filter out unused temps
   val cleanedTable = table.filter {
-    case (tempId, _) => !(usedTemps.contains(tempId))
+    case (tempId, _) => !(unusedTemps.contains(tempId))
   }
 
   // Recalculate offsets and rebuild the table
@@ -151,6 +151,30 @@ class TempVarTable(startOffset: Option[Int] = None) {
   table ++= rebuiltTable
   offset = currentOffset
 }
+  def cleanTable(usedTemps: Set[Int]): Unit = {
+  
+  // Filter out unused temps
+  val cleanedTable = table.filter {
+    case (tempId, _) => (usedTemps.contains(tempId))
+  }
 
+  // Recalculate offsets and rebuild the table
+  var currentOffset = startOffset match {
+    case Some(n) => n
+    case None    => EIGHT_BYTES_OFFSET
+  }
+  val rebuiltTable = mutable.Map[Int, TempInfo]()
+
+  cleanedTable.toList.sortBy(_._1).foreach {
+    case (tempId, TempInfo(name, _, typ)) =>
+      rebuiltTable(tempId) = TempInfo(name, currentOffset, typ)
+      currentOffset -= 8 
+  }
+
+  // Update the internal table and offset
+  table.clear()
+  table ++= rebuiltTable
+  offset = currentOffset
+}
 
 }
