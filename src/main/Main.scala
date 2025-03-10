@@ -12,6 +12,7 @@ def main(args: Array[String]): Unit = {
   // user should add the flag "--optimize-controlFlow" 
   // after the filePath to turn on this optimisation 
   val optimizeControlFlow = args.contains("--optimize-controlFlow")
+  val optimisePeephole = args.contains("--optimize-peephole")
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -35,12 +36,28 @@ def main(args: Array[String]): Unit = {
           if (ErrorHandler.noErrors()) {
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
-            val (ir, tempTable) =
+            var ir: List[IRInstr] = List()
+            var tempTable: TempVarTable = TempVarTable()
+            val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
-            ir.foreach{instr => println(instr)}
+            originalIR.foreach{instr => println(instr)}
             // println(s"\nIR:\n$ir")
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
+            }
+            ir = originalIR
+            tempTable = originalTable
+
+            if (optimisePeephole) {
+              println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
+              println("tempVarTable before optimisation:")
+              tempTable.printTable()
+              val (newIR, newTable) = peepholeOptimise(ir, tempTable)
+              newIR.foreach{instr => println(instr)}
+              println("tempVarTable after optimisation:")
+              newTable.printTable()
+              ir = newIR
+              tempTable = newTable
             }
 
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
@@ -48,8 +65,8 @@ def main(args: Array[String]): Unit = {
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
             if (optimizeControlFlow) {
               println("optimisation applied: control flow analysis.")
+              ir = controlFlowAnalysis(ir)
             }
-            val finalIR = if (optimizeControlFlow) then controlFlowAnalysis(ir) else ir
 
             // generate data section
             val data = generateDataSection()
@@ -67,7 +84,7 @@ def main(args: Array[String]): Unit = {
             }
 
             // Generate assembly instructions and function map
-            val instrs = generateMainProgramAssembly(finalIR, tempTable)
+            val instrs = generateMainProgramAssembly(ir, tempTable)
 
             val functions = FunctionMap.getAllFunctions()
 

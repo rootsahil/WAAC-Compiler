@@ -1,0 +1,7 @@
+begin
+  int y = 0;
+  int x = y;
+  int a = x;
+  int b = a;
+  println b 
+end
