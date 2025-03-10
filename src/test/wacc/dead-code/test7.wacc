@@ -1,0 +1,12 @@
+begin
+  int a = 10;
+  if (a == 10) then
+    # 'a' is known to be 10, so we might keep 'a' usage
+    int x = 100  # x never used -> dead
+  else
+    int y = 9999 # y never used -> dead
+  fi;
+
+  # Using 'a' at the end, but not x or y
+  exit a
+end

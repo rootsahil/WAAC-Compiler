@@ -1,0 +1,11 @@
+begin
+  # Because (4 >= 4) is always true,
+  # 'else' branch is dead, so it should be removed
+  if (4 >= 4) then
+    print "Always True\n"
+  else
+    print "This should never appear\n"
+  fi;
+  
+  exit 0
+end

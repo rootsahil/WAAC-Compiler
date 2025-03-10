@@ -1,0 +1,11 @@
+begin
+  # If always false => remove the 'then' branch
+  if (2 > 9) then
+    int[] arr = [10,20,30];
+    arr[0] = arr[0] + 9999
+  else
+    print "Else remains\n"
+  fi;
+  
+  exit 0
+end

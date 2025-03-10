@@ -1,0 +1,15 @@
+begin
+  int i = 0;
+  
+  while (i < 3) do
+    if (false) then
+      int x = 1000; skip
+    else
+      skip
+    fi;
+    
+    i = i + 1
+  done;
+  
+  exit i
+end

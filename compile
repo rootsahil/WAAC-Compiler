@@ -1,16 +1,36 @@
 #!/bin/bash
-# Bash front-end for your compiler.
-# You are free to change the language used for this script,
-# but do *not* change its name.
 
-# feel free to adjust to suit the specific internal flags of your compiler
-# Check if a file is passed as an argument
-if [[ $# -eq 1 && -f $1 ]]; then
-  # Pass the contents of the file to the compiler
-  ./wacc-compiler "$1"
+# Usage:
+#   ./compile <file.wacc> [--opt]
+#
+#   If --opt is given, we turn on control-flow analysis optimizations.
+
+if [[ $# -lt 1 ]]; then
+  echo "Usage: ./compile <file.wacc> [--opt]"
+  exit 1
+fi
+
+FILE="$1"
+OPTIMIZE=false
+
+# If second argument is present and is --opt, set OPTIMIZE=true
+if [[ "$2" == "--opt" ]]; then
+  OPTIMIZE=true
+fi
+
+# Now we run the compiler, possibly enabling optimization
+
+if [[ -f "$FILE" ]]; then
+  if [[ "$OPTIMIZE" == "true" ]]; then
+    # We can set an environment variable or pass a system property
+    # that your Scala code checks to decide if it runs controlFlowAnalysis
+    ./wacc-compiler "$FILE" --opt
+  else
+    ./wacc-compiler "$FILE"
+  fi
 else
-  echo "File not recognised: $1"
-  echo "Usage: ./compile <file>"
+  echo "File not recognised: $FILE"
+  echo "Usage: ./compile <file.wacc> [--opt]"
   exit 1
 fi
 

@@ -1,0 +1,10 @@
+begin
+  int x = 10;
+  bool cond = (x > 5);   # cond is definitely true
+  if (cond) then
+    print "x > 5, so lets keep this block\n"
+  else
+    int y = 99; print y
+  fi;
+  exit x
+end

@@ -1,20 +1,9 @@
 begin
-  
-  int a() is 
-    return 1 
-  end 
-  
-  int b() is 
-    int x = call a() ;
-    return x 
-  end
-
-  int c() is 
-    int y = call a();
-    return y 
-  end
-
-  int res1 = call b();
-  int res2 = call c()
-  
+  int a = 10;
+  if (4 + 1) < (2 * 2) then  
+     int x = 5
+  else
+     int y = 10
+  fi;
+  exit a
 end

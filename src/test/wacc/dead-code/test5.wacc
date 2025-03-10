@@ -1,0 +1,15 @@
+begin
+  # 'deadA' is never used, but 'liveB' is printed.
+  
+  int deadA = 42;
+  int liveB = 1234;
+
+  if (true) then
+    print "B = ";
+    println liveB
+  else
+    skip
+  fi;
+
+  exit liveB
+end

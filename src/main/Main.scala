@@ -9,101 +9,84 @@ val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
 
 def main(args: Array[String]): Unit = {
+  if (args.isEmpty) {
+    println("Usage: ./compile <file.wacc> [--opt]")
+    sys.exit(1)
+  }
 
-  // Check if a file path is provided as an argument
-  args.headOption match {
-    case Some(filePath) =>
-      // Read the content of the specified file
-      val fileContent = scala.io.Source.fromFile(filePath).mkString
+  val filePath = args(0)
+  val optimize = args.contains("--opt") // Detect optimization flag
 
-      println(s"Reading from: $filePath")
-      println("File content:")
-      println(fileContent)
+  if (!new File(filePath).exists()) {
+    println(s"File not found: $filePath")
+    sys.exit(1)
+  }
 
-      // Pass the file content to the parser
-      parser.parse(fileContent) match {
-        case Success(program) =>
-          // Analyze the program semantically
-          val checkedProgram = SemanticAnalyser.analyseProgram(program)
+  val fileContent = scala.io.Source.fromFile(filePath).mkString
+  println(s"Reading from: $filePath")
+  println("File content:")
+  println(fileContent)
 
-          // Check the types in the analyzed program
-          TypeChecker.checkTypeProgram(checkedProgram)
+  parser.parse(fileContent) match {
+    case Success(program) =>
+      val checkedProgram = SemanticAnalyser.analyseProgram(program)
+      TypeChecker.checkTypeProgram(checkedProgram)
 
-          // Check for errors in the analysis
-          if (ErrorHandler.noErrors()) {
-            println(s"Parsing succeeded: $checkedProgram")
-            println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
-            val (ir, tempTable) =
-              ASTToIRGenerator.generateIRProgram(checkedProgram)
-            println(s"\nIR:\n$ir")
-            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
-              println(s"$k: $fir")
-            }
+      if (ErrorHandler.noErrors()) {
+        println(s"Parsing succeeded: $checkedProgram")
+        println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
+        val (ir, tempTable) = ASTToIRGenerator.generateIRProgram(checkedProgram)
+        
+        println("\n==== Intermediate Representation (IR) ====")
+        println(ir)
+        
+        FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
+          println(s"$k: $fir")
+        }
 
-            // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
-            // val functionIRMap: Map[IRLabel, List[IRInstr]] =
-            //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
+        val functionIR: List[IRInstr] = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
+        val fullIR: List[IRInstr] = ir ++ functionIR
 
-            // // === Build the Interprocedural CFG ===
-            // val icfg = InterproceduralCFGBuilder.buildInterproceduralCFG(ir, functionIRMap)
+        // Run control-flow optimizations if the flag is set
+        if (optimize) {
+          println("\n==== Running Control Flow Analysis (Optimizations ON) ====")
+          controlFlowAnalysis(fullIR)
+        } else {
+          println("\n==== Skipping Control Flow Analysis (Optimizations OFF) ====")
+        }
 
-            // // === Pretty-print the Interprocedural CFG ===
-            // new InterproceduralCFGPrettyPrinter(icfg).printICFG()
+        // Continue with assembly generation
+        val data = generateDataSection()
+        FuncIRMap.funcIRMap.foreach {
+          case (irNameLab @ IRLabel(funcName), funcInfo @ FuncIRInfo(_, _, bodyTable, _)) =>
+            val nameLab = Label(funcName)
+            FunctionMap.addFunction(nameLab, generateFuncAssembly(irNameLab, funcInfo, bodyTable))
+        }
 
-            // generate data section
-            val data = generateDataSection()
+        val instrs = generateMainProgramAssembly(ir, tempTable)
+        val functions = FunctionMap.getAllFunctions()
+        var asmCode = (instrs ++ functions).map(instr => asmInstrToString(instr)).mkString("\n")
+        asmCode = data + prologueToFile + asmCode + NEW_LINE
 
-            FuncIRMap.funcIRMap.foreach {
-              case (
-                    irNameLab @ IRLabel(funcName),
-                    funcInfo @ FuncIRInfo(_, _, bodyTable, _)
-                  ) =>
-                val nameLab = Label(funcName)
-                FunctionMap.addFunction(
-                  nameLab,
-                  generateFuncAssembly(irNameLab, funcInfo, bodyTable)
-                )
-            }
+        println("\n==== Final Assembly Code ====")
+        println(asmCode)
 
-            // Set[Int] = identifyLeaders(ir)
+        // Write to output file
+        val outputFilePath = filePath.replace(".wacc", ".s")
+        val outputFile = new File(outputFilePath)
+        val writer = new PrintWriter(outputFile)
+        writer.write(asmCode)
+        writer.close()
+        println(s"\nGenerated Assembly File: $outputFilePath")
 
-            // Generate assembly instructions and function map
-            val instrs = generateMainProgramAssembly(ir, tempTable)
-
-            val functions = FunctionMap.getAllFunctions()
-
-            var asmCode = (instrs ++ functions)
-              .map(instr => asmInstrToString(instr))
-              .mkString("\n")
-
-            asmCode = data + prologueToFile + asmCode + NEW_LINE
-
-            println(s"\nAssembly:\n$asmCode")
-
-            // Determine output file path inside output_assembly
-            val outputFilePath =
-              s"${new File(filePath).getName.replace(".wacc", ".s")}"
-            val outputFile = new File(outputFilePath)
-
-            // Write to assembly file
-            val writer = new PrintWriter(outputFile)
-            writer.write(asmCode)
-            writer.close()
-          } else {
-            // Print errors if any are found
-            ErrorHandler.printErrors()
-            sys.exit(SEMANTIC_ERROR_CODE) // Exit with error code 200
-          }
-
-        case Failure(msg) =>
-          // Report any syntactic errors found during parsing
-          ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
-          ErrorHandler.printErrors()
-          sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
+      } else {
+        ErrorHandler.printErrors()
+        sys.exit(SEMANTIC_ERROR_CODE)
       }
 
-    case None =>
-      // Handle the case where no file path is provided
-      println(s"${args.toString()} is not a file path")
+    case Failure(msg) =>
+      ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
+      ErrorHandler.printErrors()
+      sys.exit(SYNTAX_ERROR_CODE)
   }
 }

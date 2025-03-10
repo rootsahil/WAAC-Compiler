@@ -1,0 +1,11 @@
+begin
+  bool c = true;
+  if (c) then
+    print "This could be true or false at runtime.\n"
+  else
+    print "Else branch\n"
+  fi;
+  
+  int deadVar = 123;  # Not used -> dead
+  exit 0
+end

@@ -1,12 +1,19 @@
 package wacc 
 import scala.collection.mutable
 
+// instrIndx is the index of the instruction where variable assigned
 case class Definition (instrIdx: Int, variable: IRTemp)
+
+// CFGNodeId is the ID of a basic block, and then we have a set of variable definitons that reach this block
 type ReachingDef = Set[(CFGNodeID, Set[Definition])]
+
+// each basic block has two sets: a gen set (what new assignemnts are created in this block), and a killSet (what previous assignments are invalidated)
 case class DataFlowSets(
     genSet: Set[Definition],
     killSet: Set[IRTemp]
 )
+
+// for each basic block - we track what definions are genered / killed in dataFlowSets - as well as what definitons reach the block before it runs - and what definitons leave the block after it executes
 case class ReachingDefinitions(
     dataFlowSets: DataFlowSets,
     reachIn: ReachingDef, 
@@ -85,3 +92,24 @@ def computeReachingDefinitions(
             reachOut.getOrElse(node.block.id, Set()).toSet)
   }.toMap
 }
+
+// def removeDeadAssignments(cfg: ControlFlowGraph, reachingDefs: Map[CFGNodeID, ReachingDefinitions]): ControlFlowGraph = {
+//   // For each basic block in the CFG:
+//   val newNodes = cfg.nodes.map { node =>
+//     // Filter the instructions of the block:
+//     val liveInstrs = node.block.instructions.filter {
+//       case IRAssign(dst, _) =>
+//         // Check across all blocks if the assignment's variable (dst) ever appears in a reaching definition.
+//         reachingDefs.exists { case (_, rd) =>
+//           rd.reachOut.exists { case (_, defs) =>
+//             defs.exists(_.variable == dst) // If found, then this assignment is needed.
+//           }
+//         }
+//       case _ => true  // All non-assignment instructions are kept.
+//     }
+//     // Create a new block with only the "live" instructions.
+//     node.copy(block = node.block.copy(instructions = liveInstrs))
+//   }
+//   // Return a new CFG with the cleaned-up blocks.
+//   cfg.copy(nodes = newNodes)
+// }
