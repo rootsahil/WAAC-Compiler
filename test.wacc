@@ -1,12 +1,6 @@
 begin
-int[] x = [1,2,3];
-int b = 0;
-read b;
-if b == 0 then x = [1,2,3,4,5]
-else x = [1] fi;
-{println x[4]} @unchecked;
-int t = -2000000000
+pair(int,int) p = newpair(4,5);
+free p
 end
 
 
-# overflow runtime err - sat

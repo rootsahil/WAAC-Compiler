@@ -42,22 +42,25 @@ object FactMap {
     factMap.get(qn).foreach(vi => factMap.update(qn, vi.copy(value = newVal)))
 
   def updateNestedPair(qn: QualifiedName, path: List[PEE], newValue: Option[ValueInfo], pos: (Int, Int)): Unit = {
-    def updateHelper(valueInfo: Option[ValueInfo], path: List[PEE]): Option[ValueInfo] = valueInfo match {
+    def updateHelper(valueInfo: Option[ValueInfo], path: List[PEE], newValue: Option[ValueInfo]): Option[ValueInfo] = valueInfo match {
       case Some(PairInfo(v1, v2)) =>
         path match {
-          case PEE.FST :: rest => Some(PairInfo(updateHelper(v1, rest), v2))
-          case PEE.SND :: rest => Some(PairInfo(v1, updateHelper(v2, rest)))
+          case PEE.FST :: rest => Some(PairInfo(updateHelper(v1, rest, newValue), v2))
+          case PEE.SND :: rest => Some(PairInfo(v1, updateHelper(v2, rest, newValue)))
           case Nil => Some(PairInfo(v1, v2))
         }
+      case Some(NullValue) if path.nonEmpty =>
+        ErrorHandler.reportWarning(NullPointerWarning(pos))
+        None
       case _ =>
-        None // If we reach a non-pair or an empty slot, we cannot infer it
+        newValue // If we reach a non-pair or an empty slot, we cannot infer it
     }
 
     factMap.get(qn) match {
       case Some(vi) =>
-        updateHelper(vi.value, path) match {
+        updateHelper(vi.value, path, newValue) match {
           case uv @ Some(_) => factMap.update(qn, vi.copy(value = uv)) // Update the map with the new structure
-          case None => ErrorHandler.reportWarning(NullPointerWarning(pos))
+          case None => None
         }
       case None => () // Key not found, do nothing
     }

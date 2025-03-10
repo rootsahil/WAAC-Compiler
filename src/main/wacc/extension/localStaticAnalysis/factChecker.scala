@@ -81,7 +81,11 @@ object FactChecker {
     case SkipStmt => ()
     case ReadStmt(LvalueIdent(Ident(QualName(qn)))) =>
       FactMap.removeValue(qn)
-    case FreeStmt(expr)    => eval(expr)
+    case f @ FreeStmt(expr)    =>
+      eval(expr) match {
+        case Some(NullValue) => ErrorHandler.reportWarning(NullPointerWarning(f.pos))
+        case _ => ()
+      }
     case ReturnStmt(expr)  => eval(expr)
     case ExitStmt(expr)    => eval(expr)
     case PrintStmt(expr)   => eval(expr)
@@ -92,9 +96,8 @@ object FactChecker {
         case _                     => generateWarningsStmt(elseBranch)
       }
     case WhileStmt(cond, body) =>
-      eval(cond) match {
-        case Some(ConstBool(true)) => generateWarningsStmt(body)
-        case _                     => ()
+      while (eval(cond) == Some(ConstBool(true))) {
+        generateWarningsStmt(body)
       }
     case BlockStmt(stmt) => generateWarningsStmt(stmt)
     case UncheckedStmt(stmt) =>
