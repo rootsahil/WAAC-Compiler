@@ -1,13 +1,15 @@
 begin
-  int factorial (int n) is 
-   if n == 0 then 
-        return 1
-    else 
-        int next = call factorial (n-1);
-        return n * next 
-    fi 
-    end 
+ int a = 1;
+ int b = 2;
+ int i = 0;
+ while i < 10 do 
+ int c = a + b;
+ while i < 9 do 
+ int d = c;
+ i = i + 1
+ done;
+ i =  i + 1;
+ println i
+ done
+end 
 
-    int res = call factorial(3);
-    println res
-end
