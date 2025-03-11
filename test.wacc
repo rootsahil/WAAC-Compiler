@@ -1,7 +1,4 @@
 begin
-  int y = 0;
-  int x = y;
-  int a = x;
-  int b = a;
-  println b 
+  int a = 3;
+  int b = a + 1
 end

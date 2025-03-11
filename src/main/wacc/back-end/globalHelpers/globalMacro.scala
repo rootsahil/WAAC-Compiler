@@ -145,9 +145,9 @@ def strbHelper(src: Reg, ofs: Int) = {
 }
 def loadHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
-    List(MOV(arrayIndexRegX, StackAddr(ofs)), LDR(src, arrayIndexRegX))
+    List(MOV(arrayIndexRegX, Imm(ofs)), LDR(src, arrayIndexRegX))
   else
-    List(LDR(src, StackAddr(ofs))) 
+    List(LDR(src, Imm(ofs))) 
 }
 
 val prologueToFile = ".align 4\n.text\n.global main\nmain:\n"

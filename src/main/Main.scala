@@ -60,7 +60,7 @@ def main(args: Array[String]): Unit = {
               println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
               println("tempVarTable before optimisation:")
               tempTable.printTable()
-              val (newIR, newTable) = peepholeOptimise(ir, tempTable)
+              val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
               newIR.foreach{instr => println(instr)}
               println("tempVarTable after optimisation:")
               newTable.printTable()
@@ -88,7 +88,14 @@ def main(args: Array[String]): Unit = {
 
             val functions = FunctionMap.getAllFunctions()
 
-            var asmCode = (instrs ++ functions)
+            var finalAsm = instrs ++ functions
+
+            if (optimisePeephole) {
+              println("scanning assembly code for peephole optimisatioin")
+              finalAsm = peepholeOptOnAsm(finalAsm)
+            }
+
+            var asmCode = finalAsm
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 

@@ -125,7 +125,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
         println(s"entry: $tn -> anon, $off, $typ")
     }
   }
-    def cleanTable(unusedTemps: Set[Int]): Unit = {
+  def cleanTable(unusedTemps: Set[Int]): Unit = {
   
   // Filter out unused temps
   val cleanedTable = table.filter {
@@ -135,7 +135,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
   // Recalculate offsets and rebuild the table
   var currentOffset = startOffset match {
     case Some(n) => n
-    case None    => EIGHT_BYTES_OFFSET
+    case None    => -16
   }
   val rebuiltTable = mutable.Map[Int, TempInfo]()
 

@@ -1,7 +1,7 @@
 package wacc
 import scala.collection.mutable
 
-def peepholeOptimise(
+def peepholeOptOnIR(
     ir: List[IRInstr], table: TempVarTable
     ): (List[IRInstr], TempVarTable) = {
   
@@ -20,8 +20,12 @@ def peepholeOptimise(
         replacements += (dest -> originalSrc)
         unusedTemps += dest
         val srcType = table.lookupType(s).get
+        val destType = table.lookupType(d).get
+
         if (srcType != ?) {
-            table.unifyTempType(s, d)
+          table.unifyTempType(s, d)
+        } else if (srcType == ? && destType != ?) {
+          table.unifyTempType(d, s)
         }
         None  // Skip redundant assignments
       }
