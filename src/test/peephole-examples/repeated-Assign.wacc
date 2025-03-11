@@ -1,0 +1,10 @@
+# This example repeated assign to y with value 0 and print it at last
+# The optimisation should reduce it to one single tempVar and avoid repeated load and stores
+
+begin
+  int y = 0;
+  int x = y;
+  int a = x;
+  int b = a;
+  println b 
+end
