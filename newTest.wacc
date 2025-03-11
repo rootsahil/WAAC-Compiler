@@ -1,9 +1,9 @@
 begin
   int a = 10;
-  if (4 + 1) < (2 * 2) then  
-     int x = 5
-  else
-     int y = 10
-  fi;
-  exit a
+  bool b = true ;
+  while b do
+    println "flip b!" ;
+    b = !b
+  done ;
+  println "end of loop"
 end
