@@ -1,20 +1,12 @@
 begin
-  
-  int a() is 
-    return 1 
-  end 
-  
-  int b() is 
-    int x = call a() ;
-    return x 
-  end
-
-  int c() is 
-    int y = call a();
-    return y 
-  end
-
-  int res1 = call b();
-  int res2 = call c()
-  
+  int i = 0 ;
+  int x = 10 ;
+  int y = 17 ;
+  while (y > 0 || x > 0) do
+    x = x - 1 ;
+    y = y - 1 ;
+    i = i + 1
+  done ;
+  print "max value = ";
+  println i
 end

@@ -1,5 +1,19 @@
 package wacc
 
+def hasSideEffect(instr: IRInstr): Boolean = instr match {
+  case IRPrint(_) | IRPrintln(_) | IRRead(_) | IRExit(_) |
+       IRStoreFst(_, _) | IRStoreSnd(_, _) | IRFreePair(_) | IRCall(_, _) =>
+    true
+  case _ => false
+}
+
+
+/**
+ * Removes the T-edge if condition is always false,
+ * or the F-edge if condition is always true.
+ *
+ * It does not remove the instructions in other blocks; that is done by BFS if they become orphaned.
+ */
 def removeDeadIfBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
   val newEdges = scala.collection.mutable.ListBuffer[CFGEdge]()
   val newNodes = scala.collection.mutable.ListBuffer[CFGNode]()
@@ -10,9 +24,9 @@ def removeDeadIfBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
     blockInstrs.lastOption match {
       // Always True => remove "F" edge
       case Some(IRJumpTrue(IRBool(true), lbl)) =>
-        // Filter out the F-edge from this block (is this edge from current node and is it labelled F)
+        // Filter out the F-edge from this block
         val keepEdges = cfg.edges.filterNot(e => e.from == node.blockId && e.label.contains("F"))
-        // avoid duplicates 
+        // Add only the edges that come from other blocks or the T-edge from this one
         newEdges ++= keepEdges.filterNot(e => newEdges.contains(e))
         newNodes += node
 
@@ -39,9 +53,14 @@ def removeDeadIfBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
   )
 }
 
+/**
+ * Removes any blocks that are no longer reachable from the entry node.
+ */
 def removeUnreachableBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
   val visited = scala.collection.mutable.Set[CFGNodeID]()
-  val worklist = scala.collection.mutable.Queue[CFGNodeID](cfg.entryNode)
+  // Start from the first real block (BB0) instead of the dummy entry node (-1)
+  val realEntry = cfg.nodes.find(_.blockId == 0).getOrElse(return cfg) // Handle empty CFG
+  val worklist = scala.collection.mutable.Queue[CFGNodeID](realEntry.blockId)
 
   while (worklist.nonEmpty) {
     val current = worklist.dequeue()
@@ -59,7 +78,6 @@ def removeUnreachableBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
 
   cfg.copy(nodes = newNodes, edges = newEdges)
 }
-
 def mergeEmptyBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
   // Repeatedly merge until no more merges happen (fixpoint).
   var changed = true
@@ -129,18 +147,14 @@ private def mergeEmptyBlocksOnce(cfg: ControlFlowGraph): (ControlFlowGraph, Bool
 }
 
 /**
- * Decide if a block is "trivial" (i.e., empty except for label + unconditional jump),
- * and if so, return the ID of the block to which it jumps.
+ * Decide if a block is "trivial" (i.e., empty except for label + unconditional jump).
+ * Returns Some(targetBlockId) if the block meets the criteria, otherwise None.
  */
 private def isTrivialJumpBlock(block: BasicBlock, cfg: ControlFlowGraph): Option[Int] = {
-  // If block has no instructions, can't do anything; or if it has side effects, can't remove it.
+  // 1. If the block is empty, it can't be trivial jump
   if (block.instructions.isEmpty) return None
 
-  // We'll allow zero or more label defs, and then exactly one IRJump(...) as the last instruction.
-  // Nothing else is permitted.  If that pattern holds, we map that IRJump to its target block ID.
-  // If we can't find that label's block ID, we can't do the merge.
-
-  // 1) All but the last must be IRLabelDef
+  // 2. Check that all but the last instruction are just label definitions
   val allButLast = block.instructions.dropRight(1)
   if (!allButLast.forall {
         case IRLabelDef(_) => true
@@ -149,43 +163,32 @@ private def isTrivialJumpBlock(block: BasicBlock, cfg: ControlFlowGraph): Option
     return None
   }
 
-  // 2) The last must be IRJump(Label)
+  // 3. The last instruction must be an unconditional jump AND no side effects in entire block
   block.instructions.last match {
     case IRJump(lbl) =>
-      // 2a) Make sure there's no side effect anywhere in the block
-      if (hasSideEffect(block.instructions)) {
+      // 3a. Check side effects
+      if (block.instructions.exists(hasSideEffect)) {
         return None
       }
-      // 2b) Find the block ID for `lbl`
-      labelToBlockId(lbl, cfg) match {
-        case Some(targetID) => Some(targetID)
-        case None           => None
+      // 3b. Find the block ID we jump to
+      val maybeTargetId = labelToBlockId(lbl, cfg)
+      // If we can't find the label, or can't get a block ID, fail
+      val targetId = maybeTargetId.getOrElse(return None)
+
+      // 4. Make sure no "back-edge" from a higher block ID
+      val predecessors = cfg.edges.filter(_.to == block.id).map(_.from)
+      if (predecessors.exists(p => p > block.id)) {
+        return None
       }
 
+      Some(targetId)
+
+    // If last instruction not IRJump, no dice
     case _ => None
   }
 }
 
-/**
- * Quick check to see if any instruction in the block has side effects.
- * We define side effects as: IRPrint, IRPrintln, IRStoreFst, IRStoreSnd, IRFreePair,
- * or anything else you consider "side-effecting" or "observable."
- */
-private def hasSideEffect(instrs: List[IRInstr]): Boolean = {
-  // If you want, you can skip the final IRJump in your check,
-  // but it's simpler just to check them all except IRLabelDef / IRJump.
-  instrs.exists {
-    case IRLabelDef(_) => false
-    case IRJump(_)     => false
-    case IRPrint(_)    => true
-    case IRPrintln(_)  => true
-    case IRStoreFst(_,_) => true
-    case IRStoreSnd(_,_) => true
-    case IRFreePair(_) => true
-    // Possibly other instructions that do something externally visible
-    case _ => false
-  }
-}
+
 
 /**
  * Find which block ID a label points to, based on the CFG's nodes.
@@ -266,3 +269,4 @@ private def extractLabelReferences(instr: IRInstr): Option[String] = instr match
   // Otherwise, no label references:
   case _ => None
 }
+

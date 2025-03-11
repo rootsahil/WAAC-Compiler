@@ -33,73 +33,74 @@ def controlFlowAnalysis(ir: List[IRInstr], table: TempVarTable): (List[IRInstr],
   prettyPrintCFG(cfg)
   if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
   
-  // 7) Remove newly unreachable blocks (after removing dead assignments)
-  cfg = removeUnreachableBlocks(cfg)
-  println("\n==== [Phase 7] CFG After Removing Unreachable Blocks (Post Dead Assignment Removal) ====")
-  prettyPrintCFG(cfg)
-  if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
+  // // 7) Remove newly unreachable blocks (after removing dead assignments)
+  // cfg = removeUnreachableBlocks(cfg)
+  // println("\n==== [Phase 7] CFG After Removing Unreachable Blocks (Post Dead Assignment Removal) ====")
+  // prettyPrintCFG(cfg)
+  // if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
 
 
-  // 8) Merge empty blocks (jump-threading)
-  cfg = mergeEmptyBlocks(cfg)
-  println("\n==== [Phase 8] CFG After Merging Empty Blocks (Jump Threading) ====")
-  prettyPrintCFG(cfg)
-  if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
+  // // 8) Merge empty blocks (jump-threading)
+  // cfg = mergeEmptyBlocks(cfg)
+  // println("\n==== [Phase 8] CFG After Merging Empty Blocks (Jump Threading) ====")
+  // prettyPrintCFG(cfg)
+  // if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
 
-  // 9) Remove unused labels
-  cfg = removeUnusedLabels(cfg)
-  println("\n==== [Phase 9] CFG After Removing Unused Labels ====")
-  prettyPrintCFG(cfg)
-  if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
+  // // 9) Remove unused labels
+  // cfg = removeUnusedLabels(cfg)
+  // println("\n==== [Phase 9] CFG After Removing Unused Labels ====")
+  // prettyPrintCFG(cfg)
+  // if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
 
-  // 10) Remove newly unreachable blocks (after label removal)
-  cfg = removeUnreachableBlocks(cfg)
-  println("\n==== [Phase 10] CFG After Removing Unreachable Blocks (Post Label Removal) ====")
-  prettyPrintCFG(cfg)
-  if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
+  // // 10) Remove newly unreachable blocks (after label removal)
+  // cfg = removeUnreachableBlocks(cfg)
+  // println("\n==== [Phase 10] CFG After Removing Unreachable Blocks (Post Label Removal) ====")
+  // prettyPrintCFG(cfg)
+  // if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
 
-  // 11) Advanced Flow Analysis: Reaching Definitions, Dominators, Loops, and Invariant Detection
-  println("\n==== [Phase 11] Computing Reaching Definitions ====")
-  val genKill = computeGenKill(cfg)
-  val reachingDefs = computeReachingDefinitions(cfg, genKill)
+  // // 11) Advanced Flow Analysis: Reaching Definitions, Dominators, Loops, and Invariant Detection
+  // println("\n==== [Phase 11] Computing Reaching Definitions ====")
+  // val genKill = computeGenKill(cfg)
+  // val reachingDefs = computeReachingDefinitions(cfg, genKill)
 
-  // 12) find the dominator sets
-   println("\n==== [Phase 12] Computing Dominator Analysis ====")
-  val dominators = computeDominator(cfg)
+  // // 12) find the dominator sets
+  //  println("\n==== [Phase 12] Computing Dominator Analysis ====")
+  // val dominators = computeDominator(cfg)
 
-  // 13) identify the loops
-  println("\n==== [Phase 13] Identifying Natural Loops in the CFG ====")
-  val backEdges = findBackEdges(cfg, dominators)
-  val naturalLoops = findNaturalLoops(cfg, backEdges)
-  val mergedLoops = mergeLoops(naturalLoops)
-  if (mergedLoops.isEmpty) {
-    println("There are no loops in this program, control flow analysis ends.")
-    return rebuildIR(cfg, table, None, None)
-  }
+  // // 13) identify the loops
+  // println("\n==== [Phase 13] Identifying Natural Loops in the CFG ====")
+  // val backEdges = findBackEdges(cfg, dominators)
+  // val naturalLoops = findNaturalLoops(cfg, backEdges)
+  // val mergedLoops = mergeLoops(naturalLoops)
+  // if (mergedLoops.isEmpty) {
+  //   println("There are no loops in this program, control flow analysis ends.")
+  //   return rebuildIR(cfg, table, None, None)
+  // }
   
-  // find all loop invariants
-  println("\n==== [Phase 14] Detecting Loop Invariants ====")
-  val allLoopInvariants = mergedLoops.map { 
-    case (header, loopBB) => header -> findLoopInvariants(loopBB, reachingDefs, cfg)
-  }
-  if (allLoopInvariants.values.flatMap(identity).isEmpty) {
-    println("There are no loop invariants, control flow analysis ends.")
-    return rebuildIR(cfg, table, None, None)
-  } else {
-    // prettyPrintGenKillSets(genKill)
-    // prettyPrintReachingDefinitions(reachingDefs)
-    // prettyPrintDominators(dominators)
-    prettyPrintMergedLoops(mergedLoops)
-    prettyPrintLoopInvariants(allLoopInvariants)
-  }
+  // // find all loop invariants
+  // println("\n==== [Phase 14] Detecting Loop Invariants ====")
+  // val allLoopInvariants = mergedLoops.map { 
+  //   case (header, loopBB) => header -> findLoopInvariants(loopBB, reachingDefs, cfg)
+  // }
+  // if (allLoopInvariants.values.flatMap(identity).isEmpty) {
+  //   println("There are no loop invariants, control flow analysis ends.")
+  //   return rebuildIR(cfg, table, None, None)
+  // } else {
+  //   // prettyPrintGenKillSets(genKill)
+  //   // prettyPrintReachingDefinitions(reachingDefs)
+  //   // prettyPrintDominators(dominators)
+  //   prettyPrintMergedLoops(mergedLoops)
+  //   prettyPrintLoopInvariants(allLoopInvariants)
+  // }
   
-  // insert the new preheader and update the blocks inside the nodes 
-  val (newcfg, preheaderMap) = insertPreheaders(cfg, allLoopInvariants, backEdges) 
-  prettyPrintCFG(newcfg)
-  val (newIR, newTable)= rebuildIR(newcfg, table, Some(preheaderMap), Some(mergedLoops))
-  newIR.foreach {
-    instr => println(instr)
-  }
-  println("\n==== [Final Phase] CFG Analysis Complete! ====")
-  (newIR, newTable)
+  // // insert the new preheader and update the blocks inside the nodes 
+  // val (newcfg, preheaderMap) = insertPreheaders(cfg, allLoopInvariants, backEdges) 
+  // prettyPrintCFG(newcfg)
+  // val (newIR, newTable)= rebuildIR(newcfg, table, Some(preheaderMap), Some(mergedLoops))
+  // newIR.foreach {
+  //   instr => println(instr)
+  // }
+  // println("\n==== [Final Phase] CFG Analysis Complete! ====")
+  // (newIR, newTable)
+  rebuildIR(cfg, table, None, None)
 }
