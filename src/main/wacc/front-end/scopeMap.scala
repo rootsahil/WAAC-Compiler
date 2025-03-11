@@ -13,26 +13,30 @@ case class FuncEntry(qn: QualifiedName) extends ScopeMapEntry
 
 // ScopeMap manages symbol resolution for variables and functions
 case class ScopeMap(
-    entries: mutable.Map[
+    varEntries: mutable.Map[
       String,
       ScopeMapEntry
     ], // Stores symbols for the current scope
+    funcEntries: mutable.Map[
+      (String, List[SemType], SemType),
+      ScopeMapEntry
+    ],
     parent: Option[ScopeMap], // Reference to the parent scope, if any
     inFunc: Boolean // Indicates if this scope is inside a function
 ) {
 
   // Inserts a new entry into the scope, returns false if the name already exists
   def insert(name: String, entry: ScopeMapEntry): Boolean = {
-    if (entries.contains(name)) false
+    if (varEntries.contains(name)) false
     else {
-      entries(name) = entry
+      varEntries(name) = entry
       true
     }
   }
 
   // Looks up an entry in the current scope or parent scopes recursively
   def lookup(name: String): Option[ScopeMapEntry] = {
-    entries.get(name) match {
+    varEntries.get(name) match {
       case Some(entry) => Some(entry)
       case None        => parent.flatMap(_.lookup(name))
     }
@@ -48,18 +52,22 @@ case class ScopeMap(
 
   // Retrieves a variable's qualified name only if it exists in the current scope
   def lookupVarInCurrScope(name: String): Option[QualifiedName] = {
-    entries.get(name) match {
+    varEntries.get(name) match {
       case Some(VarEntry(qn)) => Some(qn)
       case _                  => None
     }
   }
 
   // Retrieves a function's qualified name if it exists in any scope
-  def lookupFunc(name: String): Option[QualifiedName] = {
-    lookup(name) match {
-      case Some(FuncEntry(qn)) => Some(qn)
-      case _                   => None
-    }
+  def lookupFunc(name: String, paramTypes: List[SemType], retType: SemType): Option[QualifiedName] = {
+    funcEntries.collectFirst {
+      case ((fnName, fnParams, fnRet), FuncEntry(qn))
+          if fnName == name &&
+            (fnRet ~ retType).isDefined &&
+            fnParams.length == paramTypes.length &&
+            fnParams.zip(paramTypes).forall { case (f, p) => (f ~ p).isDefined } =>
+        qn
+    }.orElse(parent.flatMap(_.lookupFunc(name, paramTypes, retType)))
   }
 
   // Convenience method for inserting a variable into the scope
@@ -67,6 +75,10 @@ case class ScopeMap(
     insert(name, VarEntry(qn))
 
   // Convenience method for inserting a function into the scope
-  def insertFunc(name: String, qn: QualifiedName): Boolean =
-    insert(name, FuncEntry(qn))
+  def insertFunc(name: String, paramTypes: List[SemType], retType: SemType, qn: QualifiedName): Boolean =
+    if (funcEntries.contains((name, paramTypes, retType))) false
+    else {
+      funcEntries((name, paramTypes, retType)) = FuncEntry(qn)
+      true
+    }
 }
