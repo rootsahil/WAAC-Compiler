@@ -4,7 +4,7 @@ package wacc
 object TypeChecker {
     // Checks the types in a given program
     def checkTypeProgram(prog: Program): Unit = {
-        val Program(funcs, mainStmt) = prog 
+        val Program(_, funcs, mainStmt) = prog 
         funcs.foreach{ func => checkTypeFunc(func) } 
         val retType = checkTypeStmt(mainStmt, None) 
         retType match {

@@ -4,6 +4,7 @@ import java.io.{File, PrintWriter}
 import parsley.{Success, Failure}
 import wacc.AsmGenerator._
 import wacc.stringTable.generateDataSection
+import scala.collection.mutable
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
@@ -28,7 +29,7 @@ def main(args: Array[String]): Unit = {
       parser.parse(fileContent) match {
         case Success(program) =>
           // Analyze the program semantically
-          val checkedProgram = SemanticAnalyser.analyseProgram(program)
+          val checkedProgram = new SemanticAnalyser().analyseProgram(program, filePath, mutable.Set.empty)
 
           // Check the types in the analyzed program
           TypeChecker.checkTypeProgram(checkedProgram)
@@ -90,14 +91,14 @@ def main(args: Array[String]): Unit = {
             writer.close()
           } else {
             // Print errors if any are found
-            ErrorHandler.printErrors()
+            ErrorHandler.printErrors(filePath)
             sys.exit(SEMANTIC_ERROR_CODE) // Exit with error code 200
           }
 
         case Failure(msg) =>
           // Report any syntactic errors found during parsing
           ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
-          ErrorHandler.printErrors()
+          ErrorHandler.printErrors(filePath)
           sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
       }
 

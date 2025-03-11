@@ -213,5 +213,8 @@ object lexer {
   val rightCurlyBracket = lexer.lexeme.symbol("}")
   val unchecked = lexer.lexeme.symbol("@unchecked")
 
+  // Imports
+  val importKW = lexer.lexeme.symbol("import")
+
   def fully[A](p: Parsley[A]): Parsley[A] = lexer.fully(p)
 }
