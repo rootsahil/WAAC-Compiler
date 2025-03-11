@@ -23,6 +23,10 @@ case class GenericSyntaxError(mes: String) extends SyntaxError {
     override lazy val message = s"Syntax Error at $mes"
 }
 
+case class NoFileError(file: String) extends SyntaxError {
+    override lazy val message = s"File $file does not exist!"
+}
+
 // Error for using an undeclared identifier
 case class UndeclaredError(ident: String, idt: IdentType, pos: (Int, Int)) extends SemanticError {
     override lazy val message = s"Scope Error at (${pos._1}, ${pos._2}):\n    ${{idTypeToString(idt)}} $ident is not declared in this scope."
@@ -273,12 +277,13 @@ object ErrorHandler {
     }
     
     // Prints all recorded errors
-    def printErrors(): Unit = {
+    def printErrors(name: String): Unit = {
+        println(s"In file $name:")
         if (syntaxError.isDefined) {
             println(syntaxError.get.message)
         }
         else if (semanticErrorList.nonEmpty) {
-            println("\nSemantic Errors Found:")
+            println("Semantic Errors Found:")
             semanticErrorList.foreach(err => println(err.message))
         }
     }
@@ -286,7 +291,7 @@ object ErrorHandler {
     // Prints all recorded warnings
     def printWarnings(): Unit = {
         if (warningList.nonEmpty) {
-            println("\nWarnings Found:")
+            println("Warnings Found:")
             warningList.foreach(warn => println(warn.message))
         }
     }

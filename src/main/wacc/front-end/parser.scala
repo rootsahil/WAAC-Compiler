@@ -16,6 +16,9 @@ object parser {
   def parse(input: String): Result[String, Program] = parser.parse(input)
   private lazy val parser = fully(program)
 
+  def parseFuncs(input: String): Result[String, Program] = parserFunc.parse(input)
+  private lazy val parserFunc = fully(program)
+
   // Expression parsing
   private lazy val intLiteral: Parsley[Expr] = IntExpr(integer)
 
@@ -222,7 +225,10 @@ object parser {
 
   // Program parsing
   private lazy val program: Parsley[Program] =
-    Program(begin ~> many(func), stmts <~ end)
+    Program(many(imports) <~ begin, many(func), stmts <~ end)
+
+  private lazy val imports: Parsley[Import] =
+    Import(importKW ~> stringLiteral)
 
   // Parse function declarations
   private lazy val func: Parsley[Func] =

@@ -1,0 +1,4 @@
+begin 
+int x2(bool h, char g) is return 2 end 
+skip
+end

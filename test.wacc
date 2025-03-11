@@ -1,3 +1,17 @@
-begin
-skip
+import "util.wacc" 
+#begin
+#int x(bool r) is int g = call x1(5); return g end
+#int f = call x(true); 
+#println f
+#end
+
+begin 
+# int x1(int g) is int a = call x2(g, 'a'); return a 
+int x1(int g) is int a = call x(true); return a
+end 
+int z = call x1(76543);
+println z
 end
+
+# checkijng file valid
+# maybe dont check full file for semanticcccy

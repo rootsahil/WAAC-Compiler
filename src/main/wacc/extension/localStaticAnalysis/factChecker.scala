@@ -2,7 +2,7 @@ package wacc
 
 object FactChecker {
   def generateWarningsProgram(prog: Program): Unit = {
-    val Program(funcs, stmt) = prog
+    val Program(_, funcs, stmt) = prog
 
     funcs.foreach { case func =>
       generateWarningsFunc(func)
