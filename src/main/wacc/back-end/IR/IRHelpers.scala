@@ -10,7 +10,7 @@ object IRHelpers {
         case Some(n) => n
         case None    => qn
       }
-      s"wacc_$funcName"
+      s"wacc_${funcName}_${qn}"
     // fallback if you want
     case _ => "<anon>"
   }
