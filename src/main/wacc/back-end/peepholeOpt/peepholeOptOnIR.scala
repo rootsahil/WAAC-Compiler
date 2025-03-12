@@ -76,6 +76,9 @@ def replaceTemps(instr: IRInstr, replacements: Map[Int, Int]): IRInstr = {
     // Assignment instruction
     case IRAssign(dst, src) =>
       IRAssign(replaceTemp(dst), replaceOperand(src))
+    
+    case IRAssignment(dst, src) => 
+      IRAssignment(replaceAtom(dst), replaceOperand(src))
 
     // Pair operations
     case IRNewPair(dst, fstOp, sndOp) =>
