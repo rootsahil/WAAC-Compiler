@@ -26,7 +26,6 @@ enum CF extends AsmOperand {
   case EQ, NE, GT, LT, GE, LE
 }
 
-case class StackAddr(ofs: Int) extends AsmOperand
 case class MemoryAddr(reg: Reg) extends AsmOperand
 case class Imm(value: BigInt) extends AsmOperand
 case class LslImm(value: BigInt) extends AsmOperand

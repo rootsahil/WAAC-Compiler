@@ -1,0 +1,14 @@
+begin
+int a = 20;
+int b = 10;
+int sum1 = a + b;
+int sub1 = a - b;
+int mul1 = a * b;
+int div1 = a / b;
+int mod1 = a % b;
+int sum2 = b + a;
+int sub2 = b - a;
+int mul2 = b * a;
+int div2 = b / a;
+int mod2 = b % a
+end

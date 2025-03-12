@@ -22,7 +22,7 @@ fi
 
 if [[ $# -eq 1 && -f $1 ]]; then
   # Pass the contents of the file to the compiler
-  ./wacc-compiler "$1"
+  ./wacc-compiler "$1" 
 
 
 

@@ -11,9 +11,9 @@ val SEMANTIC_ERROR_CODE: Int = 200
 val WARNING_ERROR_CODE: Int = 201
 
 def main(args: Array[String]): Unit = {
-  // user should add the flag "--optimize-controlFlow" 
+  // for optimisations, user should add the flag "--optimise-peephole"
   // after the filePath to turn on this optimisation 
-  val optimizeControlFlow = args.contains("--optimize-controlFlow")
+  val optimisePeephole = args.contains("--optimise-peephole")
   val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
   // Check if a file path is provided as an argument
   args.headOption match {
@@ -45,11 +45,28 @@ def main(args: Array[String]): Unit = {
 
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
-            val (ir, tempTable) =
+            var ir: List[IRInstr] = List()
+            var tempTable: TempVarTable = TempVarTable()
+            val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
-            println(s"\nIR:\n$ir")
+            originalIR.foreach{instr => println(instr)}
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
+            }
+            
+            ir = originalIR
+            tempTable = originalTable
+
+            if (optimisePeephole) {
+              println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
+              println("tempVarTable before optimisation:")
+              tempTable.printTable()
+              val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
+              newIR.foreach{instr => println(instr)}
+              println("tempVarTable after optimisation:")
+              newTable.printTable()
+              ir = newIR
+              tempTable = newTable
             }
 
             // generate data section
@@ -72,7 +89,15 @@ def main(args: Array[String]): Unit = {
 
             val functions = FunctionMap.getAllFunctions()
 
-            var asmCode = (instrs ++ functions)
+            var finalAsm = instrs ++ functions
+
+            if (optimisePeephole) {
+              println("scanning assembly code for peephole optimisatioin")
+              finalAsm = peepholeOptOnAsm(finalAsm)
+              // finalAsm.foreach { instr => println(instr) }
+            }
+
+            var asmCode = finalAsm
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 

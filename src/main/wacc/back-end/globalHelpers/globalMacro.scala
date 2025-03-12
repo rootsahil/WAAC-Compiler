@@ -117,6 +117,8 @@ val printReadTempRegW = RegW(1)
 val IOTempTwo = RegX(2)
 // temp
 val tempRegExprW = RegW(9)
+val tempRegX9 = RegX(9)
+val tempRegX10 = RegX(10)
 val tempRegExprX = RegX(9)
 val tempRegPtr = RegX(9)
 val rightOpTempRegX = RegX(10)
@@ -145,9 +147,9 @@ def strbHelper(src: Reg, ofs: Int) = {
 }
 def loadHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
-    List(MOV(arrayIndexRegX, StackAddr(ofs)), LDR(src, arrayIndexRegX))
+    List(MOV(arrayIndexRegX, Imm(ofs)), LDR(src, arrayIndexRegX))
   else
-    List(LDR(src, StackAddr(ofs))) 
+    List(LDR(src, Imm(ofs))) 
 }
 
 val prologueToFile = ".align 4\n.text\n.global main\nmain:\n"
