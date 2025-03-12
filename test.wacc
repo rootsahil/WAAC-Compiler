@@ -1,4 +1,11 @@
 begin
-  int a = 3;
-  int b = a + 1
+  int a = 2 * 8;
+  int b = 3;
+  int c = 8 * b;
+  int d = b * 1024;
+  int e = a * b;
+  println a;
+  println c;
+  println d;
+  println e
 end

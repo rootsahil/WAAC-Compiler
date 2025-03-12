@@ -45,6 +45,10 @@ def replaceTemps(instr: IRInstr, replacements: Map[Int, Int]): IRInstr = {
   // Helper function to replace IRTemp within Operand or IRAtom
   def replaceOperand(op: Operand): Operand = op match {
     case IRTemp(id) => IRTemp(replacements.getOrElse(id, id))
+    case IRBinOp(op, left, right) =>
+      IRBinOp(op, replaceAtom(left), replaceAtom(right))
+    case IRUnOp(op, exp) =>
+      IRUnOp(op, replaceAtom(exp))
     case other => other
   }
 
