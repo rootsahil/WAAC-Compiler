@@ -1,0 +1,19 @@
+# this is a nested while loop 
+# c = a + b can be hoisted from the outerloop 
+# d = c can be hoisted from the innerloop 
+# test that the innerloop treats the outerloop's invariant as invariant 
+# test that both invariants can be hoisted to the outermost level
+
+begin
+ int a = 1;
+ int b = 2;
+ int i = 0;
+ while i < 10 do 
+ int c = a + b;
+ while i < 9 do 
+ int d = c;
+ i = i + 1
+ done;
+ i =  i + 1
+ done
+end 

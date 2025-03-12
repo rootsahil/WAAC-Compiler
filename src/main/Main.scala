@@ -11,8 +11,9 @@ val SEMANTIC_ERROR_CODE: Int = 200
 val WARNING_ERROR_CODE: Int = 201
 
 def main(args: Array[String]): Unit = {
-  // for optimisations, user should add the flag "--optimise-peephole"
+  // user should add the flag "--optimize-controlFlow" 
   // after the filePath to turn on this optimisation 
+  val optimizeControlFlow = args.contains("--optimize-controlFlow")
   val optimisePeephole = args.contains("--optimise-peephole")
   val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
   // Check if a file path is provided as an argument
@@ -50,12 +51,27 @@ def main(args: Array[String]): Unit = {
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
             originalIR.foreach{instr => println(instr)}
+            // println(s"\nIR:\n$ir")
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
             }
-            
             ir = originalIR
             tempTable = originalTable
+
+            // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
+            // val functionIRMap: Map[IRLabel, LinewTable.printTable()st[IRInstr]] =
+            //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
+            if (optimizeControlFlow) {
+              println("optimisation applied: control flow analysis.")
+              // val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
+              val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
+              ir = newIR
+              tempTable = newTable
+            }
+
+            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
+              println(s"$k: $fir")
+            }
 
             if (optimisePeephole) {
               println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
@@ -125,10 +141,11 @@ def main(args: Array[String]): Unit = {
           ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
           ErrorHandler.printErrors(filePath)
           sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
-      }
 
+      }
     case None =>
       // Handle the case where no file path is provided
       println(s"${args.toString()} is not a file path")
   }
-}
+  }
+

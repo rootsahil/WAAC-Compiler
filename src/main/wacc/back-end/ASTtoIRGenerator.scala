@@ -48,6 +48,9 @@ object ASTToIRGenerator {
     // Generate IR for the function body statement
     val (bodyIR, _) = generateIRStmt(func.stmt, bodyTable, Some(paramTable))
 
+    val functionLabelDef = IRLabelDef(IRLabel(fnName))
+    val labeledBodyIR = functionLabelDef +: bodyIR
+
     // Extract the qualified name for the function
     val Ident(QualName(qn)) = func.ident: @unchecked
     // Lookup the return type of the function in the symbol table
@@ -57,7 +60,7 @@ object ASTToIRGenerator {
     }
 
     // Create a new function IR information object
-    val newFuncIRInfo = FuncIRInfo(retType, bodyIR, bodyTable, paramTable)
+    val newFuncIRInfo = FuncIRInfo(retType, labeledBodyIR, bodyTable, paramTable)
     // Store the function IR information in the function IR map
     FuncIRMap.addFuncToIRMap(IRLabel(fnName), newFuncIRInfo)
   }

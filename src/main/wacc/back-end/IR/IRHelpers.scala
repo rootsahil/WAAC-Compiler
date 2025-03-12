@@ -17,10 +17,6 @@ object IRHelpers {
 
   def extractNameOperand(op: Operand): String = op match {
 
-    // case IRString(fn) => fn
-
-    case IRVar(qn) => s"func$qn"
-
     case IRTemp(id) => s"functionTemp$id"
 
     case _ => "<unknownFn>"

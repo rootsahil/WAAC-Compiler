@@ -1,0 +1,12 @@
+# x = a + b can be hoisted
+
+begin
+ int a = 1;
+ int b = 2;
+ int i = 0;
+ while i < 50 do 
+ int c = a + b;
+ i =  i + 1
+ done
+
+end

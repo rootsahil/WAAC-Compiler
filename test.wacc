@@ -1,4 +1,8 @@
+<<<<<<< HEAD
+begin int factorial(int n) is if n == 1 then return 1 else int next = call factorial(n - 1); return n * next fi end int res = call factorial(2); println res
+=======
 # create and print a linked list using pairs
+>>>>>>> origin/master
 
 # Output:
 # list = {1, 2, 4, 11}
