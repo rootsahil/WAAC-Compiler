@@ -50,11 +50,9 @@ def main(args: Array[String]): Unit = {
             var tempTable: TempVarTable = TempVarTable()
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
+              
             originalIR.foreach{instr => println(instr)}
-            // println(s"\nIR:\n$ir")
-            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
-              println(s"$k: $fir")
-            }
+            FuncIRMap.printFuncIRMap()
             ir = originalIR
             tempTable = originalTable
 
@@ -69,9 +67,7 @@ def main(args: Array[String]): Unit = {
               tempTable = newTable
             }
 
-            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
-              println(s"$k: $fir")
-            }
+            FuncIRMap.printFuncIRMap()
 
             if (optimisePeephole) {
               println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
