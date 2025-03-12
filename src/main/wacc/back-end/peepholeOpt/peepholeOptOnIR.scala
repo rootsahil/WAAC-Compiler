@@ -15,9 +15,15 @@ def peepholeOptOnIR(
       if (dest == originalSrc) {
         // Redundant self-assignment, skip it
         None
+      } else if (replacements.contains(dest)) {
+        replacements += (src -> replacements(dest))
+        println(s"replacement add $src -> ${replacements(dest)}")
+        unusedTemps += src
+        None
       } else {
         // Record the replacement for future references
         replacements += (dest -> originalSrc)
+        println(s"replacement add $dest -> $originalSrc")
         unusedTemps += dest
         val srcType = table.lookupType(s).get
         val destType = table.lookupType(d).get
