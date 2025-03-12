@@ -30,13 +30,16 @@ def peepholeOptOnIR(
         None  // Skip redundant assignments
       }
 
-    case instr =>
+    case instr => Some(instr)
       // Replace temps in the instruction if they have been optimized
-      val optimizedInstr = replaceTemps(instr, replacements.toMap)
-      Some(optimizedInstr)
+      // val optimizedInstr = replaceTemps(instr, replacements.toMap)
+      // Some(optimizedInstr)
+  }
+  val finalIR = newIR.map{
+    case instr => replaceTemps(instr, replacements.toMap)
   }
   // table.cleanTable(unusedTemps.toSet)
-  (newIR, table)
+  (finalIR, table)
 
 }
 

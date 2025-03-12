@@ -57,17 +57,17 @@ def main(args: Array[String]): Unit = {
             ir = originalIR
             tempTable = originalTable
 
-            // if (optimisePeephole) {
-            //   println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
-            //   println("tempVarTable before optimisation:")
-            //   tempTable.printTable()
-            //   val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
-            //   newIR.foreach{instr => println(instr)}
-            //   println("tempVarTable after optimisation:")
-            //   newTable.printTable()
-            //   ir = newIR
-            //   tempTable = newTable
-            // }
+            if (optimisePeephole) {
+              println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
+              println("tempVarTable before optimisation:")
+              tempTable.printTable()
+              val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
+              newIR.foreach{instr => println(instr)}
+              println("tempVarTable after optimisation:")
+              newTable.printTable()
+              ir = newIR
+              tempTable = newTable
+            }
 
             // generate data section
             val data = generateDataSection()
