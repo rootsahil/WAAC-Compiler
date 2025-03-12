@@ -1,15 +1,20 @@
-# simple if statement
+# find the max of two numbers
 
 # Output:
+# max value = 17
+#
 
 # Program:
 
 begin
-  if true
-  then
-    skip
-  else
-    skip
-  fi
+  int i = 0 ;
+  int x = 10 ;
+  int y = 17 ;
+  while (y > 0 || x > 0) do
+    x = x - 1 ;
+    y = y - 1 ;
+    i = i + 1
+  done ;
+  print "max value = ";
+  println i
 end
-
