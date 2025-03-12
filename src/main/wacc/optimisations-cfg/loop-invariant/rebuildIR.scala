@@ -32,7 +32,7 @@ def rebuildIR(
                 visited += node.blockId
             }}
             // FuncIRMap.cleanAndUpdateFuncIRMap(usedLabel.toSet, usedTemps.toSet)
-            table.cleanTableWithUsedTemps(usedTemps.toSet)
+            // table.cleanTableWithUsedTemps(usedTemps.toSet)
             return (result.toList, table)
         case (Some(preheaderMap), Some(mergedLoops)) =>
             sortedNodes.foreach{ node =>
@@ -53,7 +53,7 @@ def rebuildIR(
                 visited += node.blockId
             }}
             // FuncIRMap.cleanAndUpdateFuncIRMap(usedLabel.toSet, usedTemps.toSet)
-            table.cleanTableWithUsedTemps(usedTemps.toSet)
+            // table.cleanTableWithUsedTemps(usedTemps.toSet)
             return (result.toList, table)
         case _ => throw new RuntimeException("Invalid arguments for rebuildIR")
         }
