@@ -45,7 +45,6 @@ def rebuildIR(
                     if (!visited.contains(preheaderMap(header).blockId)) {
                         val preHeaderInstrs = preheaderMap(header).block.instructions
                         processInstructions(preHeaderInstrs)
-                        result ++= preHeaderInstrs 
                         visited += preheaderMap(header).blockId
                     }
                 }

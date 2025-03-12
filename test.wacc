@@ -2,12 +2,6 @@ begin
  int a = 1;
  int b = 2;
  int i = 0;
- int x = 10;
- if x == 10 then
- int d = 25 
- else 
- int d = 34
- fi;
  while i < 10 do 
  int c = a + b;
  println c;
