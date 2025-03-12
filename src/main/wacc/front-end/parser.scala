@@ -6,7 +6,6 @@ import parsley.{Parsley, Result}
 import parsley.expr.{precedence}
 import parsley.expr.Ops
 import parsley.expr.{Prefix, InfixL, InfixN, InfixR}
-import lexer.{integer, fully}
 import parsley.Parsley.{atomic, many, notFollowedBy, some}
 import parsley.character.digit
 import parsley.combinator.{option, sepBy1, sepBy}
@@ -16,6 +15,9 @@ object parser {
   // Main parse function for the input string
   def parse(input: String): Result[String, Program] = parser.parse(input)
   private lazy val parser = fully(program)
+
+  def parseFuncs(input: String): Result[String, Program] = parserFunc.parse(input)
+  private lazy val parserFunc = fully(program)
 
   // Expression parsing
   private lazy val intLiteral: Parsley[Expr] = IntExpr(integer)
@@ -84,7 +86,7 @@ object parser {
     skipLiteral | varDeclStmt | assignmentStmt |
       printStmt | printlnStmt | ifStmt |
       whileStmt | blockStmt | readStmt |
-      freeStmt | returnStmt | exitStmt
+      freeStmt | returnStmt | exitStmt | uncheckedStmt
 
   // Handle skip statement
   private lazy val skipLiteral: Parsley[Stmt] = SkipStmt <# skip
@@ -126,6 +128,9 @@ object parser {
 
   // Handle exit statements
   private lazy val exitStmt: Parsley[Stmt] = ExitStmt(exit ~> expr)
+
+  private lazy val uncheckedStmt: Parsley[Stmt] =
+    UncheckedStmt(leftCurlyBracket ~> stmt <~ (rightCurlyBracket *> unchecked))
 
   // Parse multiple statements
   private lazy val stmts = Stmts(sepBy1(stmt, semicolon))
@@ -220,7 +225,10 @@ object parser {
 
   // Program parsing
   private lazy val program: Parsley[Program] =
-    Program(begin ~> many(func), stmts <~ end)
+    Program(many(imports) <~ begin, many(func), stmts <~ end)
+
+  private lazy val imports: Parsley[Import] =
+    Import(importKW ~> stringLiteral)
 
   // Parse function declarations
   private lazy val func: Parsley[Func] =

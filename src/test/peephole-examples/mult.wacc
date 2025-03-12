@@ -1,0 +1,20 @@
+# if both arguments in multiplication is an immediate, then do constant folding 
+# if one of the first or second argument is an immediate that is a power of 2
+# it should do left shift instead of multiplication
+
+begin
+  # both are imm
+  int a = 2 * 8;
+  int b = 1 * 10;
+  int c = 4 * 5;
+
+  # first arg is power of 2
+  int d = 8 * a;
+  int e = 16 * b;
+  int f = 1024 * c;
+
+  # second arg is power of 2
+  int g = a * 32;
+  int h = b * 64;
+  int i = c * 4096
+end

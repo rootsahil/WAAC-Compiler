@@ -20,7 +20,6 @@ def operandToString(op: AsmOperand): String = op match {
   case SXTW => "sxtw"
 
   // addresses
-  case StackAddr(ofs)  => s"#${ofs}"
   case MemoryAddr(reg) => s"[${operandToString(reg)}]"
 
   // Labels (used in branch instructions)

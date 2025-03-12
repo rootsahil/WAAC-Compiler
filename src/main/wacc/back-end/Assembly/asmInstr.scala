@@ -37,6 +37,7 @@ case class ASM_ADD(dest: Reg, src1: Reg, src2: AsmOperand)
 case class ASM_SUB(dest: Reg, src1: Reg, src2: AsmOperand)
     extends AsmInstr // dest = src1 - src2
 case class LSL(dest: Reg, src: Reg, scale: Imm) extends AsmInstr
+case class LSR(dest: Reg, src: Reg, scale: Imm) extends AsmInstr
 
 // Logical Operations
 case class ASM_AND(dest: Reg, src1: Reg, src2: Reg)

@@ -11,6 +11,8 @@ sealed trait SyntaxError extends WaccError
 
 sealed trait SemanticError extends WaccError
 
+sealed trait Warning extends WaccError
+
 // Enum representing different identifier types
 enum IdentType {
     case VAR, FUNC, PARAM
@@ -19,6 +21,10 @@ enum IdentType {
 // For generic syntax errors
 case class GenericSyntaxError(mes: String) extends SyntaxError {
     override lazy val message = s"Syntax Error at $mes"
+}
+
+case class NoFileError(file: String) extends SyntaxError {
+    override lazy val message = s"File $file does not exist!"
 }
 
 // Error for using an undeclared identifier
@@ -220,11 +226,38 @@ case class ArgCountMismatchError(funcName: String, paramlen: Int, arglen: Int, p
     override lazy val message: String = s"Type Error at (${pos._1}, ${pos._2}):\n    Function $funcName expects $paramlen arguments, but gets $arglen arguments."
 }
 
+case class DivByZeroWarning(pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + "Attempt to divide by 0."
+}
+
+case class UnusedSymbolWarning(qname: QualifiedName, idt: IdentType, pos: (Int, Int)) extends Warning {
+    val name = SymbolTable.lookUpSymbolName(qname).get
+    override lazy val message: String = s"Warning:\n    Unused ${idTypeToString(idt)} '$name', at (${pos._1}, ${pos._2})."
+}
+
+case class ArrayIndexOutOfBoundsWarning(acc: Int, length: Int, pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + s"Array index $acc out of bounds for array of length $length."
+}
+
+case class NullPointerWarning(pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + s"Null pair may be dereferenced or freed."
+}
+
+case class OverflowWarning(pos: (Int, Int)) extends Warning {
+    override lazy val message: String = warningMsg(pos) + s"Operation result may cause a overflow."
+}
+
+def warningMsg(pos: (Int, Int)) = s"Warning at (${pos._1}, ${pos._2}):\n    "
+
 // Error handler object to manage error reporting
 object ErrorHandler {
     private var syntaxError: Option[SyntaxError] = None
 
     private val semanticErrorList = mutable.ListBuffer.empty[SemanticError]
+
+    private val warningList = mutable.ListBuffer.empty[Warning]
+
+    private var checkWarnings = true
 
     // Reports a syntax error
     def reportSyntactic (error: SyntaxError): Unit = {
@@ -235,21 +268,40 @@ object ErrorHandler {
     def reportSemantic (error: SemanticError): Unit = {
         semanticErrorList += error
     }
+
+    // Reports a warning
+    def reportWarning (warning: Warning): Unit = {
+        if (checkWarnings) {
+            warningList += warning
+        }
+    }
     
     // Prints all recorded errors
-    def printErrors(): Unit = {
+    def printErrors(name: String): Unit = {
+        println(s"In file $name:")
         if (syntaxError.isDefined) {
             println(syntaxError.get.message)
         }
         else if (semanticErrorList.nonEmpty) {
-            println("\nSemantic Errors Found:")
+            println("Semantic Errors Found:")
             semanticErrorList.foreach(err => println(err.message))
         }
+    }
 
+    // Prints all recorded warnings
+    def printWarnings(): Unit = {
+        if (warningList.nonEmpty) {
+            println("Warnings Found:")
+            warningList.foreach(warn => println(warn.message))
+        }
     }
 
     // Checks if there are no errors
     def noErrors(): Boolean = syntaxError.isEmpty && semanticErrorList.isEmpty
+
+    def setCheckWarnings(checkW: Boolean): Unit = {
+        checkWarnings = checkW
+    }
 }
 
 // Converts identifier type to a string representation

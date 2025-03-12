@@ -4,14 +4,23 @@ import java.io.{File, PrintWriter}
 import parsley.{Success, Failure}
 import wacc.AsmGenerator._
 import wacc.stringTable.generateDataSection
+import scala.collection.mutable
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
+val WARNING_ERROR_CODE: Int = 201
 
 def main(args: Array[String]): Unit = {
+<<<<<<< HEAD
   // user should add the flag "--optimize-controlFlow" 
   // after the filePath to turn on this optimisation 
   val optimizeControlFlow = args.contains("--optimize-controlFlow")
+=======
+  // for optimisations, user should add the flag "--optimise-peephole"
+  // after the filePath to turn on this optimisation 
+  val optimisePeephole = args.contains("--optimise-peephole")
+  val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
+>>>>>>> origin/master
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -26,13 +35,20 @@ def main(args: Array[String]): Unit = {
       parser.parse(fileContent) match {
         case Success(program) =>
           // Analyze the program semantically
-          val checkedProgram = SemanticAnalyser.analyseProgram(program)
+          val checkedProgram = new SemanticAnalyser().analyseProgram(program, filePath, mutable.Set.empty)
 
           // Check the types in the analyzed program
           TypeChecker.checkTypeProgram(checkedProgram)
 
           // Check for errors in the analysis
           if (ErrorHandler.noErrors()) {
+            FactChecker.generateWarningsProgram(checkedProgram)
+            ErrorHandler.printWarnings()
+
+            if (warningsAsErrors) {
+              sys.exit(WARNING_ERROR_CODE)
+            }
+
             println(s"Parsing succeeded: $checkedProgram")
             println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             var ir: List[IRInstr] = List()
@@ -40,6 +56,7 @@ def main(args: Array[String]): Unit = {
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
             originalIR.foreach{instr => println(instr)}
+<<<<<<< HEAD
             // println(s"\nIR:\n$ir")
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
@@ -54,6 +71,22 @@ def main(args: Array[String]): Unit = {
               println("optimisation applied: control flow analysis.")
               val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
               val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
+=======
+            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
+              println(s"$k: $fir")
+            }
+            
+            ir = originalIR
+            tempTable = originalTable
+
+            if (optimisePeephole) {
+              println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
+              println("tempVarTable before optimisation:")
+              tempTable.printTable()
+              val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
+              newIR.foreach{instr => println(instr)}
+              println("tempVarTable after optimisation:")
+>>>>>>> origin/master
               newTable.printTable()
               ir = newIR
               tempTable = newTable
@@ -79,7 +112,15 @@ def main(args: Array[String]): Unit = {
 
             val functions = FunctionMap.getAllFunctions()
 
-            var asmCode = (instrs ++ functions)
+            var finalAsm = instrs ++ functions
+
+            if (optimisePeephole) {
+              println("scanning assembly code for peephole optimisatioin")
+              finalAsm = peepholeOptOnAsm(finalAsm)
+              // finalAsm.foreach { instr => println(instr) }
+            }
+
+            var asmCode = finalAsm
               .map(instr => asmInstrToString(instr))
               .mkString("\n")
 
@@ -98,14 +139,14 @@ def main(args: Array[String]): Unit = {
             writer.close()
           } else {
             // Print errors if any are found
-            ErrorHandler.printErrors()
+            ErrorHandler.printErrors(filePath)
             sys.exit(SEMANTIC_ERROR_CODE) // Exit with error code 200
           }
 
         case Failure(msg) =>
           // Report any syntactic errors found during parsing
           ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
-          ErrorHandler.printErrors()
+          ErrorHandler.printErrors(filePath)
           sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
       }
 

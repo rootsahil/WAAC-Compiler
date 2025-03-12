@@ -169,6 +169,9 @@ case object BlockStmt extends ParserBridgePos1[Stmt, Stmt]
 case class Stmts(statements: List[Stmt])(val pos: (Int, Int)) extends Stmt
 object Stmts extends ParserBridgePos1[List[Stmt], Stmt]
 
+case class UncheckedStmt(stmt: Stmt)(val pos: (Int, Int)) extends Stmt
+case object UncheckedStmt extends ParserBridgePos1[Stmt, Stmt]
+
 // Lvalue classes
 sealed trait Lvalue
 
@@ -265,8 +268,11 @@ object TypeOrArrayType2 extends ParserBridge2[Type & PairElemType, Option[List[U
 }
 
 // Other classes
-case class Program(functions: List[Func], stmt: Stmt)(val pos: (Int, Int)) // Program class containing functions and statements
-object Program extends ParserBridgePos2[List[Func], Stmt, Program]
+case class Program(imports: List[Import], functions: List[Func], stmt: Stmt)(val pos: (Int, Int)) // Program class containing functions and statements
+object Program extends ParserBridgePos3[List[Import], List[Func], Stmt, Program]
+
+case class Import(file: String)(val pos: (Int, Int))
+object Import extends ParserBridgePos1[String, Import]
 
 // Function class definition
 trait ParamOrFuncTrait

@@ -35,6 +35,8 @@ val ONE_BYTE = 1
 val FOUR_BYTES = 4
 val EIGHT_BYTES = 8
 val INIT_FUNC_OFFSET = -24
+val MIN_INT = -2147483648
+val MAX_INT = 2147483647
 
 // Labels
 val exitLabel = Label("exit")
@@ -44,7 +46,7 @@ val errOverflowStrLabel = Label(".L._errOverflow_str0")
 val errBadChrLabel = Label("_errBadChar") 
 val errBadChrStrLabel = Label(".L._errBadChar_str0")
 val printfLabel = Label("printf")
-val errDivZeroLabel = Label("_errDevZero")
+val errDivZeroLabel = Label("_errDivZero")
 val errDivZeroStrLabel = Label(".L._errDivZero_str0")
 val mallocLabel = Label("_malloc")
 val freeLabel = Label("free")
@@ -115,6 +117,8 @@ val printReadTempRegW = RegW(1)
 val IOTempTwo = RegX(2)
 // temp
 val tempRegExprW = RegW(9)
+val tempRegX9 = RegX(9)
+val tempRegX10 = RegX(10)
 val tempRegExprX = RegX(9)
 val tempRegPtr = RegX(9)
 val rightOpTempRegX = RegX(10)
@@ -143,9 +147,9 @@ def strbHelper(src: Reg, ofs: Int) = {
 }
 def loadHelper(src: Reg, ofs: Int) = {
   if ofs < -256 then
-    List(MOV(arrayIndexRegX, StackAddr(ofs)), LDR(src, arrayIndexRegX))
+    List(MOV(arrayIndexRegX, Imm(ofs)), LDR(src, arrayIndexRegX))
   else
-    List(LDR(src, StackAddr(ofs))) 
+    List(LDR(src, Imm(ofs))) 
 }
 
 val prologueToFile = ".align 4\n.text\n.global main\nmain:\n"

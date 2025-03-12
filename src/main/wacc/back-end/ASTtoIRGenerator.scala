@@ -239,7 +239,15 @@ object ASTToIRGenerator {
       // Unify the types of the right-hand value and identifier
       tabR.unifyTempType(rhsOp, irt)
       // Create an assignment instruction
+<<<<<<< HEAD
       val assign = IRAssign(irt.asInstanceOf[IRTemp], rhsOp)
+=======
+      val assign = IRAssignment(irt, rhsOp)
+      //  match {
+      //   case tempVar: IRTemp => IRAssign(tempVar, rhsOp)
+      //   case other           => IRAssignment(irt, rhsOp)
+      // }
+>>>>>>> origin/master
       // Return the instructions for the assignment
       (idInstrs ++ rhsInstrs :+ assign, tabR)
 
@@ -368,6 +376,10 @@ object ASTToIRGenerator {
     // Handle block statement
     case BlockStmt(st) =>
       // Generate IR for the block statement, reusing the given temp and param tables
+      generateIRStmt(st, tempTable, paramTable)
+
+    case UncheckedStmt(st) =>
+      // Generate IR for the unchecked statement, reusing the given temp and param tables
       generateIRStmt(st, tempTable, paramTable)
 
     // Handle unsupported statement types
