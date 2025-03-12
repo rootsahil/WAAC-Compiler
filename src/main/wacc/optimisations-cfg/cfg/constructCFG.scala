@@ -12,105 +12,82 @@ case class ControlFlowGraph(
 
 def constructCFG(irInstrs: List[IRInstr]): ControlFlowGraph = {
   val leaders = identifyLeaders(irInstrs)
-  val blocks = partitionIntoBasicBlocks(irInstrs, leaders)
-  // We map labels to block IDs so 
-  // if we see IRJump(IRLabel("foo")), we know which block it targets.
-  val labelToBlockId: Map[String, Int] = blocks.flatMap { block =>
-    // If the block starts with a label definition, record it.
+  val blocks  = partitionIntoBasicBlocks(irInstrs, leaders)
+
+  // Use -1 for dummy entry and -2 for dummy exit.
+  val entryId = -1
+  val exitId  = -2
+
+  // Create dummy entry and exit blocks.
+  val entryBlock = BasicBlock(entryId, List())
+  val exitBlock  = BasicBlock(exitId, List())
+
+  // Create CFG nodes for dummy entry, real blocks, and dummy exit.
+  val entryNode = CFGNode(entryId, entryBlock)
+  val realNodes = blocks.map(b => CFGNode(b.id, b))
+  val exitNode  = CFGNode(exitId, exitBlock)
+
+  // Build the complete node list.
+  val nodesBuf = entryNode :: (realNodes ::: List(exitNode))
+  val edgesBuf = scala.collection.mutable.ListBuffer[CFGEdge]()
+
+  // 1. Add edge from dummy entry to the first real block.
+  if (blocks.nonEmpty) {
+    edgesBuf += CFGEdge(entryId, blocks.head.id, None)
+  }
+
+  // Build a mapping from label names to block IDs from real blocks.
+  val labelToBlock: Map[String, Int] = blocks.flatMap { block =>
     block.instructions.headOption.collect {
       case IRLabelDef(IRLabel(lbl)) => (lbl, block.id)
     }
   }.toMap
 
-  // We will accumulate edges in a ListBuffer:
-  val edges = scala.collection.mutable.ListBuffer[CFGEdge]()
-  val nodes: List[CFGNode] = blocks.map(block => CFGNode(block.id, block))
-
-  // Make up two extra IDs for entry/exit, or you can pick negative numbers, etc.
-  val entryId = 0
-  val exitId  = -2
-
-  // 1. Create edge (entry -> B1).
-  // We assume blocks.head is the first block in the program:
-  if (blocks.nonEmpty) {
-    edges += CFGEdge(entryId, blocks.head.id, None)
-  }
-
-  // 2. Traverse each block and figure out how it ends:
+  // 2. For each real block, add edges according to its last instruction.
   for (i <- blocks.indices) {
+    val block    = blocks(i)
+    val blockId  = block.id
+    val instrs   = block.instructions
 
-    // current block
-    val block       = blocks(i)
-
-    // current id for block 
-    val blockId     = block.id
-
-    // instructions within the block 
-    val instructions = block.instructions
-
-    // checking the end instruction for this block 
-    if (instructions.nonEmpty) {
-        
-      val lastInstr = instructions.last
-
-
-      lastInstr match {
+    if (instrs.nonEmpty) {
+      instrs.last match {
         case IRJump(IRLabel(lbl)) =>
-          // unconditional jump -> add edge to that label’s block
-          labelToBlockId.get(lbl).foreach { targetId =>
-            edges += CFGEdge(blockId, targetId, None)  // no label for unconditional
+          labelToBlock.get(lbl) match {
+            case Some(targetId) =>
+              edgesBuf += CFGEdge(blockId, targetId, None)
+            case None => // No target found; skip.
           }
-
         case IRJumpTrue(_, IRLabel(lbl)) =>
-          // conditional jump: T-edge to the label’s block
-          // plus an F-edge to the *next* block (if it exists)
-          labelToBlockId.get(lbl).foreach { targetId =>
-            edges += CFGEdge(blockId, targetId, Some("T"))
+          labelToBlock.get(lbl) match {
+            case Some(targetId) =>
+              edgesBuf += CFGEdge(blockId, targetId, Some("T"))
+            case None => // No target found; skip.
           }
-          // F-edge goes to next block in the list if there is a next block
+          // Fall-through edge for the false case.
           if (i + 1 < blocks.length) {
-            val fallthroughId = blocks(i + 1).id
-            edges += CFGEdge(blockId, fallthroughId, Some("F"))
+            edgesBuf += CFGEdge(blockId, blocks(i + 1).id, Some("F"))
           }
-
-        case IRExit(_) =>
-          // This block ends the program -> link to exit node
-          edges += CFGEdge(blockId, exitId, None)
-
-        case IRReturn(_) =>
-          // In many compilers, return from main = end program => add edge to exit.
-          // Or if you are also constructing a CFG for *functions*, you might do
-          // something more advanced. For WACC’s main program, presumably:
-          edges += CFGEdge(blockId, exitId, None)
-
+        case IRExit(_) | IRReturn(_) =>
+          edgesBuf += CFGEdge(blockId, exitId, None)
         case _ =>
-          // If last instruction is not an unconditional jump, not a return, etc.,
-          // then we add a fallthrough edge to the next block (if any)
+          // Fall-through edge if not ending with an explicit jump.
           if (i + 1 < blocks.length) {
-            val nextId = blocks(i + 1).id
-            edges += CFGEdge(blockId, nextId, None)
+            edgesBuf += CFGEdge(blockId, blocks(i + 1).id, None)
           }
       }
-    }
-    else {
-      // If the block is empty for some reason, just link to the next block if it exists
+    } else {
+      // If the block is empty, add fall-through edge to the next block.
       if (i + 1 < blocks.length) {
-        edges += CFGEdge(blockId, blocks(i + 1).id, None)
+        edgesBuf += CFGEdge(blockId, blocks(i + 1).id, None)
       }
     }
   }
 
-  // 3. For each block that “contains an exit from the program,” we already handled
-  //    IRExit/IRReturn above, linking them to `exitId`.
-  //    (If your IR uses some other instructions for program termination, handle them similarly.)
-
-  // Finally, build and return the CFG
+  // Build and return the CFG.
   ControlFlowGraph(
-    entryNode = entryId,
-    exitNode  = exitId,
-    nodes     = nodes,
-    edges     = edges.toList
+    entryNode = entryNode.blockId,  // Use .blockId, not .id
+    exitNode  = exitNode.blockId,
+    nodes     = nodesBuf,
+    edges     = edgesBuf.toList
   )
 }
-
-

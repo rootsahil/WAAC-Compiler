@@ -1,8 +1,10 @@
 package wacc
 
+import scala.collection.mutable
+
 def hasSideEffect(instr: IRInstr): Boolean = instr match {
   case IRPrint(_) | IRPrintln(_) | IRRead(_) | IRExit(_) |
-       IRStoreFst(_, _) | IRStoreSnd(_, _) | IRFreePair(_) | IRCall(_, _) =>
+       IRStoreFst(_, _) | IRStoreSnd(_, _) | IRFreePair(_) | IRCall(_, _) | IRJump(_) | IRJumpTrue(_, _) | IRLoadArgs(_, _)=>
     true
   case _ => false
 }
@@ -59,7 +61,7 @@ def removeDeadIfBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
 def removeUnreachableBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
   val visited = scala.collection.mutable.Set[CFGNodeID]()
   // Start from the first real block (BB0) instead of the dummy entry node (-1)
-  val realEntry = cfg.nodes.find(_.blockId == 0).getOrElse(return cfg) // Handle empty CFG
+  val realEntry = cfg.nodes.find(_.blockId == cfg.entryNode).getOrElse(return cfg)
   val worklist = scala.collection.mutable.Queue[CFGNodeID](realEntry.blockId)
 
   while (worklist.nonEmpty) {
@@ -268,5 +270,120 @@ private def extractLabelReferences(instr: IRInstr): Option[String] = instr match
 
   // Otherwise, no label references:
   case _ => None
+}
+
+/**
+ * Removes completely empty blocks (only IRLabelDef instructions),
+ * which may have up to two outgoing edges (T and F).
+ * We do a fixpoint approach: repeatedly remove any block meeting our criteria.
+ */
+def removeEmptyBlocksWithMultipleEdges(cfg: ControlFlowGraph): ControlFlowGraph = {
+  var changed = true
+  var current = cfg
+  while (changed) {
+    val (newCFG, didChange) = removeEmptyBlocksOnce(current)
+    current = newCFG
+    changed = didChange
+  }
+  // Remove any newly unreachable blocks after rewriting edges
+  removeUnreachableBlocks(current)
+}
+
+/**
+ * Removes completely empty blocks (i.e. those with only IRLabelDef instructions)
+ * while preserving the special entry and exit nodes.
+ */
+def removeEmptyBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
+  var changed = true
+  var currentCFG = cfg
+
+  while (changed) {
+    val (newCFG, didMerge) = removeEmptyBlocksOnce(currentCFG)
+    changed = didMerge
+    currentCFG = newCFG
+  }
+  // After removal, also remove any unreachable blocks.
+  removeUnreachableBlocks(currentCFG)
+}
+
+/**
+ * Performs one pass of removing empty blocks.
+ * Returns a tuple: (updatedCFG, didMerge)
+ */
+private def removeEmptyBlocksOnce(cfg: ControlFlowGraph): (ControlFlowGraph, Boolean) = {
+  // Define entry and exit IDs (these should be preserved)
+  val entryId = cfg.entryNode
+  val exitId  = cfg.exitNode
+
+  // Identify removable blocks: blocks that are completely empty
+  // AND are not the designated entry or exit nodes.
+  val removableIDs = mutable.Set[Int]()
+  val emptyBlockToSuccs = mutable.Map[Int, List[CFGEdge]]()
+
+  for (node <- cfg.nodes) {
+    val block = node.block
+    if (isCompletelyEmpty(block) && block.id != entryId && block.id != exitId) {
+      removableIDs += block.id
+      emptyBlockToSuccs(block.id) = cfg.edges.filter(_.from == block.id).toList
+    }
+  }
+
+  if (removableIDs.isEmpty) return (cfg, false)
+
+  // Build new edge set.
+  val newEdges = mutable.ListBuffer[CFGEdge]()
+  // Keep nodes that are not removed.
+  val keepNodes = cfg.nodes.filterNot(n => removableIDs.contains(n.blockId)).toBuffer
+
+  // 1. Keep all edges that neither originate nor target a removable block.
+  for (edge <- cfg.edges) {
+    if (!removableIDs.contains(edge.from) && !removableIDs.contains(edge.to))
+      newEdges += edge
+  }
+
+  // 2. For each edge that targets a removable block, try to rechain it.
+  def finalSuccessor(blockId: Int, visited: Set[Int] = Set.empty): Option[Int] = {
+    if (visited.contains(blockId)) None // cycle detected
+    else if (!removableIDs.contains(blockId)) Some(blockId)
+    else {
+      val succEdges = emptyBlockToSuccs.getOrElse(blockId, Nil)
+      // If there's exactly one successor, follow that chain.
+      if (succEdges.size == 1)
+        finalSuccessor(succEdges.head.to, visited + blockId)
+      else
+        // If there are multiple successors (e.g., T and F edges), we cannot thread to a single block.
+        None
+    }
+  }
+
+  for (edge <- cfg.edges if removableIDs.contains(edge.to)) {
+    finalSuccessor(edge.to) match {
+      case Some(newTarget) =>
+        newEdges += edge.copy(to = newTarget)
+      case None =>
+        newEdges += edge
+    }
+  }
+
+  // 3. Remove any edge that still points to a removed block.
+  val finalEdges = newEdges.filter(e =>
+    keepNodes.exists(_.blockId == e.from) && keepNodes.exists(_.blockId == e.to)
+  )
+
+  val newCFG = cfg.copy(
+    nodes = keepNodes.toList,
+    edges = finalEdges.toList
+  )
+  (newCFG, true)
+}
+
+/**
+ * A block is considered completely empty if all its instructions are IRLabelDef.
+ */
+private def isCompletelyEmpty(block: BasicBlock): Boolean = {
+  block.instructions.forall {
+    case IRLabelDef(_) => true
+    case _             => false
+  }
 }
 

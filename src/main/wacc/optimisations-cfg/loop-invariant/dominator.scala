@@ -1,37 +1,51 @@
-package wacc 
+package wacc
+
 import scala.collection.mutable
 
-// returns a map of node id -> set of node id of dominators
+
 def computeDominator(cfg: ControlFlowGraph): DomMap = {
-    val startNodeId = cfg.entryNode
-    println(s"Start Node: ${startNodeId}")
-    // result dominators map 
-    val domMap: MutableDomMap = mutable.Map()
+  // Define the virtual start node. Adjust this if your CFG uses a different start.
+  val startNodeId = -1
+  println(s"Start Node: $startNodeId")
 
-    // initialise: D(n0) = {n0}
-    domMap(startNodeId) =  Set(startNodeId)
-    val allBlockIds = cfg.nodes.map(_.blockId).toSet
+  // Initialize the dominator map.
+  // The start node is only dominated by itself.
+  val domMap: MutableDomMap = mutable.Map()
+  domMap(startNodeId) = Set(startNodeId)
 
-    // initialise: D(n) = N if n != n0, N = all nodes
+  // Gather all block IDs (include the start node)
+  val allBlockIds: Set[Int] = cfg.nodes.map(_.blockId).toSet + startNodeId
+
+  // Initialize all nodes (except the start node) with the full set of nodes as dominators.
+  for (node <- cfg.nodes if node.blockId != startNodeId) {
+    domMap(node.blockId) = allBlockIds
+  }
+
+  // Iteratively refine the dominator sets until a fixed point is reached.
+  var changed = true
+  while (changed) {
+    changed = false
     for (node <- cfg.nodes if node.blockId != startNodeId) {
-        domMap(node.blockId) = allBlockIds
-    }
+      // Convert the list of predecessors to a Set[Int]
+      val preds: Set[Int] = getPredeccesors(node.blockId, cfg).toSet
+      println(s"Node: ${node.blockId}, Predecessors: $preds")
 
-    var changed = true 
+      // If there are no predecessors, then the node is only dominated by itself.
+      // Otherwise, take the intersection of the dominators for all predecessors.
+      val intersectDoms: Set[Int] =
+        if (preds.isEmpty) Set.empty[Int]
+        else preds
+          .map(p => domMap.getOrElse(p, allBlockIds))
+          .reduceOption(_ intersect _)
+          .getOrElse(allBlockIds)
 
-    while (changed) {
-        changed = false 
-        for (node <- cfg.nodes if node.blockId != startNodeId) {
-            val predecessors = getPredeccesors(node.blockId, cfg)
-            println(s"Node: ${node.blockId}, Predecessors: ${predecessors}")
-            // new dominators = {n} U D(p) for all immediate predecessor of n
-            val newDom = mutable.Set(node.blockId) ++ predecessors.map(p => domMap(p)).reduce(_ & _)
-            // check if the calculated domintor has changed
-            if (newDom != domMap(node.blockId)) {
-                changed = true
-                domMap(node.blockId) = newDom.toSet
-            }
-        }
+      val newDom = intersectDoms + node.blockId
+
+      if (newDom != domMap(node.blockId)) {
+        changed = true
+        domMap(node.blockId) = newDom
+      }
     }
-    domMap.toMap
+  }
+  domMap.toMap
 }

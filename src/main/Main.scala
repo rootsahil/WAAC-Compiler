@@ -66,7 +66,7 @@ def main(args: Array[String]): Unit = {
             if (optimizeControlFlow) {
               println("optimisation applied: control flow analysis.")
               val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
-              val (newIR, newTable) = controlFlowAnalysis(ir ++ functionIR, tempTable)
+              val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
               newTable.printTable()
               ir = newIR
               tempTable = newTable
