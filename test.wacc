@@ -1,16 +1,15 @@
+# simple if statement
+
+# Output:
+
+# Program:
 
 begin
-int a = 20;
-int b = 10;
-int sum = a + b;
-int sub = a - b;
-println sub;
-int mul = a * b;
-println mul;
-int div = a / b;
-println div;
-int mod = a % b;
-println 
-
-
+  if true
+  then
+    skip
+  else
+    skip
+  fi
 end
+

@@ -72,11 +72,11 @@ def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
       )
 
     // CHECK 5: direct compare with immediate values -- reduce redundant load of immediate values to registers
-    case MOV(destReg, Imm(value)) :: CMP(src1, cmpReg) :: rest if cmpReg == destReg =>
-      CMP(src1, Imm(value)) :: peepholeOptOnAsm(rest)
+    // case MOV(destReg, Imm(value)) :: CMP(src1, cmpReg) :: rest if cmpReg == destReg =>
+    //   CMP(src1, Imm(value)) :: peepholeOptOnAsm(rest)
 
-    case MOV(destReg, Imm(value)) :: CMP(cmpReg, src1) :: rest if cmpReg == destReg =>
-      CMP(src1, Imm(value)) :: peepholeOptOnAsm(rest)
+    // case MOV(destReg, Imm(value)) :: CMP(cmpReg, src1) :: rest if cmpReg == destReg =>
+    //   CMP(src1, Imm(value)) :: peepholeOptOnAsm(rest)
 
     // CHECK 6: remove redundant load following store 
     case (store @ ASM_STR(reg1, Imm(ofs1))) :: LDR(reg2, Imm(ofs2)) :: rest
