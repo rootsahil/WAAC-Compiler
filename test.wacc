@@ -10,7 +10,7 @@ println mul;
 int div = a / b;
 println div;
 int mod = a % b;
-println mod
+println 
 
 
 end

@@ -1,92 +1,37 @@
 package wacc
 
 import scala.collection.mutable
+import parsley.{Success, Failure}
+import scala.collection.mutable.ListBuffer
 
-object SemanticAnalyser {
+class SemanticAnalyser {
 
   // Analyzes the entire program for semantic correctness
-  def analyseProgram(prog: Program): Program = {
+  def analyseProgram(
+      prog: Program,
+      file: String,
+      visitedFiles: mutable.Set[String]
+  ): Program = {
     // Initialize top-level scope for variable and function declarations
     val topLevelTable =
-      ScopeMap(mutable.Map.empty, mutable.Map.empty, parent = None, inFunc = false)
+      ScopeMap(
+        mutable.Map.empty,
+        mutable.Map.empty,
+        parent = None,
+        inFunc = false
+      )
 
-    // Iterate through each function in the program
-    for (func <- prog.functions) {
-      val Func(retType, i @ Ident(StrName(funcName)), params, _) =
-        func: @unchecked
-      
-      val paramTypes = params.map { case Param(paramType, _) => 
-        mapToSem(Some(paramType))
-      }
+    val importedFuncs: ListBuffer[Func] =
+      computeImports(visitedFiles, prog.imports, file)
 
-      val retSemType = mapToSem(Some(retType))
+    val allFuncs = importedFuncs ++ prog.functions
 
-      // Check for double declarations of functions
-      if (topLevelTable.lookupFunc(funcName, paramTypes, retSemType).isDefined) {
-        ErrorHandler.reportSemantic(
-          DoubleDeclarationError(funcName, IdentType.FUNC, i.pos)
-        )
-      } else {
-        // Add the function to the symbol table and scope map
-        val qn = SymbolTable.addFunc(funcName, mapToSem(Some(retType)), params)
-        topLevelTable.insertFunc(funcName, paramTypes, retSemType, qn)
-      }
-    }
-
-    // Process each function for semantic analysis
-    val analysedFuncs = prog.functions.map { func =>
-      val Func(retType, funcId @ Ident(StrName(funcName)), params, funcBody) =
-        func: @unchecked
-
-      // Create a new scope for the function
-      val funcParent =
-        ScopeMap(mutable.Map.empty, mutable.Map.empty, Some(topLevelTable), inFunc = true)
-
-      // Analyze function parameters
-      val analysedParams = params.map { param =>
-        param match {
-          case p @ Param(paramType, pid @ Ident(StrName(paramName))) =>
-            // Check for double declarations of parameters
-            if (funcParent.lookupVar(s"v$paramName").isDefined) {
-              val iqn =
-                SymbolTable.addInvalidVar(paramName, mapToSem(Some(paramType)))
-              ErrorHandler.reportSemantic(
-                DoubleDeclarationError(paramName, IdentType.PARAM, pid.pos)
-              )
-              Param(paramType, Ident(QualName(iqn))(pid.pos))(p.pos)
-            } else {
-              // Add parameter to the symbol table and current function's scope
-              val qn = SymbolTable.addVar(paramName, mapToSem(Some(paramType)))
-              funcParent.insertVar(s"v$paramName", qn)
-              Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
-            }
-
-          case Param(_, otherExpr) => throw new IllegalStateException("Should not hit this case")
-        }
-      }
-
-      // Prepare to analyze the function body
-      val functionScope =
-        ScopeMap(mutable.Map.empty, mutable.Map.empty, Some(funcParent), inFunc = true)
-      val paramTypes = analysedParams.map { case Param(paramType, _) => 
-        mapToSem(Some(paramType))
-      }
-      val retSemType = mapToSem(Some(retType))
-      val qn = topLevelTable.lookupFunc(funcName, paramTypes, retSemType) match {
-        case Some(n) => n
-        case None => throw new IllegalStateException("Should not hit this case")
-      }
-      // Create a new function with analyzed parameters and body
-      Func(
-        retType,
-        Ident(QualName(qn))(funcId.pos),
-        analysedParams,
-        analyseStmt(funcBody, functionScope)
-      )(func.pos)
-    }
+    val analysedFuncs = analyseFuncs(allFuncs.toList, topLevelTable)
 
     // Return a new program with analyzed functions and statements
-    Program(analysedFuncs, analyseStmt(prog.stmt, topLevelTable))(prog.pos)
+    Program(prog.imports, analysedFuncs, analyseStmt(prog.stmt, topLevelTable))(
+      prog.pos
+    )
   }
 
   // Analyzes a statement for semantic correctness
@@ -110,7 +55,8 @@ object SemanticAnalyser {
       } else {
         // Add variable to the symbol table and current scope
         val qn = SymbolTable.addVar(name, mapToSem(Some(varType)))
-        val analaysedRvalue = analyseRvalue(value, currScopeMap, Some(mapToSem(Some(varType))))
+        val analaysedRvalue =
+          analyseRvalue(value, currScopeMap, Some(mapToSem(Some(varType))))
         currScopeMap.insertVar(s"v$name", qn)
         VarDeclStmt(
           varType,
@@ -152,10 +98,20 @@ object SemanticAnalyser {
     case i @ IfStmt(cond, thenBranch, elseBranch) =>
       val condAnalyse = analyseExpr(cond, currScopeMap)
       val thenScope =
-        ScopeMap(mutable.Map.empty, mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
+        ScopeMap(
+          mutable.Map.empty,
+          mutable.Map.empty,
+          Some(currScopeMap),
+          currScopeMap.inFunc
+        )
       val thenBranchAnalyse = analyseStmt(thenBranch, thenScope)
       val elseScope =
-        ScopeMap(mutable.Map.empty, mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
+        ScopeMap(
+          mutable.Map.empty,
+          mutable.Map.empty,
+          Some(currScopeMap),
+          currScopeMap.inFunc
+        )
       val elseBranchAnalyse = analyseStmt(elseBranch, elseScope)
       IfStmt(condAnalyse, thenBranchAnalyse, elseBranchAnalyse)(i.pos)
 
@@ -163,14 +119,24 @@ object SemanticAnalyser {
     case w @ WhileStmt(cond, body) =>
       val condAnalyse = analyseExpr(cond, currScopeMap)
       val loopScope =
-        ScopeMap(mutable.Map.empty, mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
+        ScopeMap(
+          mutable.Map.empty,
+          mutable.Map.empty,
+          Some(currScopeMap),
+          currScopeMap.inFunc
+        )
       val bodyAnalyse = analyseStmt(body, loopScope)
       WhileStmt(condAnalyse, bodyAnalyse)(w.pos)
 
     // Analyze block statements
     case b @ BlockStmt(subStmt) =>
       val blockScope =
-        ScopeMap(mutable.Map.empty, mutable.Map.empty, Some(currScopeMap), currScopeMap.inFunc)
+        ScopeMap(
+          mutable.Map.empty,
+          mutable.Map.empty,
+          Some(currScopeMap),
+          currScopeMap.inFunc
+        )
       BlockStmt(analyseStmt(subStmt, blockScope))(b.pos)
 
     // Handle skip statements
@@ -188,9 +154,7 @@ object SemanticAnalyser {
   def analyseExpr(expr: Expr, currScopeMap: ScopeMap): Expr = expr match {
     case i @ Ident(StrName(name)) =>
       // Check for undeclared variables or functions
-      if (
-        currScopeMap.lookupVar(s"v$name").isEmpty
-      ) {
+      if (currScopeMap.lookupVar(s"v$name").isEmpty) {
         val qn = SymbolTable.addInvalidVar(name, mapToSem(None))
         ErrorHandler.reportSemantic(UndeclaredError(name, IdentType.VAR, i.pos))
         Ident(QualName(qn))(i.pos)
@@ -301,7 +265,11 @@ object SemanticAnalyser {
   }
 
   // Analyze right-value expressions for correctness
-  def analyseRvalue(rv: Rvalue, currScopeMap: ScopeMap, retType: Option[SemType] = None): Rvalue = rv match {
+  def analyseRvalue(
+      rv: Rvalue,
+      currScopeMap: ScopeMap,
+      retType: Option[SemType] = None
+  ): Rvalue = rv match {
     case r @ RvalueExpr(expr) =>
       RvalueExpr(analyseExpr(expr, currScopeMap))(r.pos)
 
@@ -343,55 +311,220 @@ object SemanticAnalyser {
       FunctionCall(otherExprAnalyse, argsAnalyse)(f.pos)
   }
 
-  def getLvalueType(lv: Lvalue, currScopeMap: ScopeMap): Option[SemType] = lv match {
-    case LvalueIdent(ident) => getSemTypeFromExpr(ident, currScopeMap)
-    case LvalueArrayElem(arrayElem) => getSemTypeFromExpr(arrayElem, currScopeMap) 
-    case LvaluePairElem(pairElem) => getSemTypeFromPairElem(pairElem, currScopeMap) 
-  }
+  def getLvalueType(lv: Lvalue, currScopeMap: ScopeMap): Option[SemType] =
+    lv match {
+      case LvalueIdent(ident) => getSemTypeFromExpr(ident, currScopeMap)
+      case LvalueArrayElem(arrayElem) =>
+        getSemTypeFromExpr(arrayElem, currScopeMap)
+      case LvaluePairElem(pairElem) =>
+        getSemTypeFromPairElem(pairElem, currScopeMap)
+    }
 
   def getSemTypeFromPairElem(pe: PairElem, currScopeMap: ScopeMap) = pe match {
-    case Fst(lv) => getLvalueType(lv, currScopeMap) match {
-      case Some(KnownType.Pair(typ1, _)) => Some(typ1)
-      case _ => None
-    }
-    case Snd(lv) => getLvalueType(lv, currScopeMap) match {
-      case Some(KnownType.Pair(_, typ2)) => Some(typ2)
-      case _ => None
-    }
+    case Fst(lv) =>
+      getLvalueType(lv, currScopeMap) match {
+        case Some(KnownType.Pair(typ1, _)) => Some(typ1)
+        case _                             => None
+      }
+    case Snd(lv) =>
+      getLvalueType(lv, currScopeMap) match {
+        case Some(KnownType.Pair(_, typ2)) => Some(typ2)
+        case _                             => None
+      }
   }
 
-  def getSemTypeFromExpr(expr: Expr, currScopeMap: ScopeMap): Option[SemType] = expr match {
-    case Ident(StrName(name)) => 
-      val qn = currScopeMap.lookupVar(s"v$name") match {
-        case Some(qualN) => qualN
-        case None => ERROR_EXIT_CODE
-      }
-      SymbolTable.lookUpVar(qn)
-    case ArrayElem(base, indices) =>
-      getSemTypeFromExpr(base, currScopeMap).flatMap { typ =>
-        getArrayType(typ, indices.length)
-      }
-    case IntExpr(_) => Some(KnownType.Int)
-    case Bool(_) => Some(KnownType.Bool)
-    case Ch(_) => Some(KnownType.Char)
-    case Str(_) => Some(KnownType.String)
-    case PairLiteral => Some(AnyPairType)
-    case Neg(_) | Len(_) | Ord(_) | Add(_, _) | Sub(_, _) | Mul(_, _) | Div(_, _) | Mod(_, _) => Some(KnownType.Int) 
-    case Gt(_, _) | Gte(_, _) | Lt(_, _) | Lte(_, _) | And(_, _) | Or(_, _) | Not(_)  => Some(KnownType.Bool) 
-    case BAnd(_, _) | BOr(_, _) | BXor(_, _) | BNot(_) => Some(KnownType.Int)
-    case Chr(_) => Some(KnownType.Char)
-    case _ => Some(?)
-  }
+  def getSemTypeFromExpr(expr: Expr, currScopeMap: ScopeMap): Option[SemType] =
+    expr match {
+      case Ident(StrName(name)) =>
+        val qn = currScopeMap.lookupVar(s"v$name") match {
+          case Some(qualN) => qualN
+          case None        => ERROR_EXIT_CODE
+        }
+        SymbolTable.lookUpVar(qn)
+      case ArrayElem(base, indices) =>
+        getSemTypeFromExpr(base, currScopeMap).flatMap { typ =>
+          getArrayType(typ, indices.length)
+        }
+      case IntExpr(_)  => Some(KnownType.Int)
+      case Bool(_)     => Some(KnownType.Bool)
+      case Ch(_)       => Some(KnownType.Char)
+      case Str(_)      => Some(KnownType.String)
+      case PairLiteral => Some(AnyPairType)
+      case Neg(_) | Len(_) | Ord(_) | Add(_, _) | Sub(_, _) | Mul(_, _) |
+          Div(_, _) | Mod(_, _) =>
+        Some(KnownType.Int)
+      case Gt(_, _) | Gte(_, _) | Lt(_, _) | Lte(_, _) | And(_, _) | Or(_, _) |
+          Not(_) =>
+        Some(KnownType.Bool)
+      case BAnd(_, _) | BOr(_, _) | BXor(_, _) | BNot(_) => Some(KnownType.Int)
+      case Chr(_)                                        => Some(KnownType.Char)
+      case _                                             => Some(?)
+    }
 
   def getArrayType(typ: SemType, size: Int): Option[SemType] = {
     if (size < 0) {
       None
-    }
-    else {
+    } else {
       typ match {
-        case KnownType.Array(inner, _) if size > 0 => getArrayType(inner, size-1)
+        case KnownType.Array(inner, _) if size > 0 =>
+          getArrayType(inner, size - 1)
         case other => Some(other)
       }
     }
   }
+
+  def computeImports(
+      visited: mutable.Set[String],
+      imports: List[Import],
+      currFile: String
+  ): ListBuffer[Func] = {
+    val funcs = ListBuffer[Func]()
+    if (!visited.contains(currFile)) {
+      visited += currFile
+      for (Import(file) <- imports) {
+        if (!visited.contains(file)) {
+          val fileContent =
+            try {
+              scala.io.Source.fromFile(file).mkString
+            } catch {
+              case e: Exception =>
+                ErrorHandler.reportSyntactic(
+                  NoFileError(file)
+                )
+                ErrorHandler.printErrors(file)
+                sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
+            }
+
+          parser.parseFuncs(fileContent) match {
+            case Success(importProgram) =>
+              val p @ Program(imps, fs, stmt) = importProgram
+
+              // Recursively compute functions from imports
+              funcs ++= importProgram.functions
+              funcs ++= computeImports(visited, importProgram.imports, file)
+
+              val analyseFuncTable =
+                ScopeMap(
+                  mutable.Map.empty,
+                  mutable.Map.empty,
+                  parent = None,
+                  inFunc = false
+                )
+
+              val checkedFuncs = analyseFuncs(funcs.toList, analyseFuncTable)
+              checkedFuncs.foreach { cf =>
+                TypeChecker.checkTypeFunc(cf)
+              }
+              if (!ErrorHandler.noErrors()) {
+                ErrorHandler.printErrors(file)
+                sys.exit(SEMANTIC_ERROR_CODE) // Exit with error code 200
+              }
+
+            case Failure(msg) =>
+              ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
+              ErrorHandler.printErrors(file)
+              sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
+          }
+        }
+      }
+    }
+    funcs
+  }
+
+  def analyseFuncs(
+      allFuncs: List[Func],
+      analyseFuncTable: ScopeMap
+  ): List[Func] = {
+
+    allFuncs.map { func =>
+      val Func(retType, i @ Ident(StrName(funcName)), params, _) =
+        func: @unchecked
+
+      val paramTypes = params.map { case Param(paramType, _) =>
+        mapToSem(Some(paramType))
+      }
+
+      val retSemType = mapToSem(Some(retType))
+
+      // Check for double declarations of functions
+      if (
+        analyseFuncTable.lookupFunc(funcName, paramTypes, retSemType).isDefined
+      ) {
+        ErrorHandler.reportSemantic(
+          DoubleDeclarationError(funcName, IdentType.FUNC, i.pos)
+        )
+      } else {
+        // Add the function to the symbol table and scope map
+        val qn = SymbolTable.addFunc(funcName, mapToSem(Some(retType)), params)
+        analyseFuncTable.insertFunc(funcName, paramTypes, retSemType, qn)
+      }
+    }
+
+    // Process each function for semantic analysis
+    val analysedFuncs = allFuncs.map { func =>
+      val Func(retType, funcId @ Ident(StrName(funcName)), params, funcBody) =
+        func: @unchecked
+
+      // Create a new scope for the function
+      val funcParent =
+        ScopeMap(
+          mutable.Map.empty,
+          mutable.Map.empty,
+          Some(analyseFuncTable),
+          inFunc = true
+        )
+
+      // Analyze function parameters
+      val analysedParams = params.map { param =>
+        param match {
+          case p @ Param(paramType, pid @ Ident(StrName(paramName))) =>
+            // Check for double declarations of parameters
+            if (funcParent.lookupVar(s"v$paramName").isDefined) {
+              val iqn =
+                SymbolTable.addInvalidVar(paramName, mapToSem(Some(paramType)))
+              ErrorHandler.reportSemantic(
+                DoubleDeclarationError(paramName, IdentType.PARAM, pid.pos)
+              )
+              Param(paramType, Ident(QualName(iqn))(pid.pos))(p.pos)
+            } else {
+              // Add parameter to the symbol table and current function's scope
+              val qn = SymbolTable.addVar(paramName, mapToSem(Some(paramType)))
+              funcParent.insertVar(s"v$paramName", qn)
+              Param(paramType, Ident(QualName(qn))(pid.pos))(p.pos)
+            }
+
+          case Param(_, otherExpr) =>
+            throw new IllegalStateException("Should not hit this case")
+        }
+      }
+
+      // Prepare to analyze the function body
+      val functionScope =
+        ScopeMap(
+          mutable.Map.empty,
+          mutable.Map.empty,
+          Some(funcParent),
+          inFunc = true
+        )
+      val paramTypes = analysedParams.map { case Param(paramType, _) =>
+        mapToSem(Some(paramType))
+      }
+      val retSemType = mapToSem(Some(retType))
+      val qn =
+        analyseFuncTable.lookupFunc(funcName, paramTypes, retSemType) match {
+          case Some(n) => n
+          case None =>
+            throw new IllegalStateException("Should not hit this case")
+        }
+      // Create a new function with analyzed parameters and body
+      Func(
+        retType,
+        Ident(QualName(qn))(funcId.pos),
+        analysedParams,
+        analyseStmt(funcBody, functionScope)
+      )(func.pos)
+    }.toList
+    analysedFuncs
+  }
+
 }
