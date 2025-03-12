@@ -239,15 +239,11 @@ object ASTToIRGenerator {
       // Unify the types of the right-hand value and identifier
       tabR.unifyTempType(rhsOp, irt)
       // Create an assignment instruction
-<<<<<<< HEAD
-      val assign = IRAssign(irt.asInstanceOf[IRTemp], rhsOp)
-=======
       val assign = IRAssignment(irt, rhsOp)
       //  match {
       //   case tempVar: IRTemp => IRAssign(tempVar, rhsOp)
       //   case other           => IRAssignment(irt, rhsOp)
       // }
->>>>>>> origin/master
       // Return the instructions for the assignment
       (idInstrs ++ rhsInstrs :+ assign, tabR)
 

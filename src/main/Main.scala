@@ -11,16 +11,11 @@ val SEMANTIC_ERROR_CODE: Int = 200
 val WARNING_ERROR_CODE: Int = 201
 
 def main(args: Array[String]): Unit = {
-<<<<<<< HEAD
   // user should add the flag "--optimize-controlFlow" 
   // after the filePath to turn on this optimisation 
   val optimizeControlFlow = args.contains("--optimize-controlFlow")
-=======
-  // for optimisations, user should add the flag "--optimise-peephole"
-  // after the filePath to turn on this optimisation 
   val optimisePeephole = args.contains("--optimise-peephole")
   val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
->>>>>>> origin/master
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -56,7 +51,6 @@ def main(args: Array[String]): Unit = {
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
             originalIR.foreach{instr => println(instr)}
-<<<<<<< HEAD
             // println(s"\nIR:\n$ir")
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
@@ -69,15 +63,15 @@ def main(args: Array[String]): Unit = {
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
             if (optimizeControlFlow) {
               println("optimisation applied: control flow analysis.")
-              val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
+              // val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
               val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
-=======
+              ir = newIR
+              tempTable = newTable
+            }
+
             FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
               println(s"$k: $fir")
             }
-            
-            ir = originalIR
-            tempTable = originalTable
 
             if (optimisePeephole) {
               println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
@@ -86,7 +80,6 @@ def main(args: Array[String]): Unit = {
               val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
               newIR.foreach{instr => println(instr)}
               println("tempVarTable after optimisation:")
->>>>>>> origin/master
               newTable.printTable()
               ir = newIR
               tempTable = newTable
@@ -148,11 +141,11 @@ def main(args: Array[String]): Unit = {
           ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
           ErrorHandler.printErrors(filePath)
           sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
-      }
 
+      }
     case None =>
       // Handle the case where no file path is provided
       println(s"${args.toString()} is not a file path")
   }
-}
+  }
 
