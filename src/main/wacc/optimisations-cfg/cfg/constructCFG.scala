@@ -27,7 +27,7 @@ def constructCFG(irInstrs: List[IRInstr]): ControlFlowGraph = {
   val nodes: List[CFGNode] = blocks.map(block => CFGNode(block.id, block))
 
   // Make up two extra IDs for entry/exit, or you can pick negative numbers, etc.
-  val entryId = -1
+  val entryId = 0
   val exitId  = -2
 
   // 1. Create edge (entry -> B1).

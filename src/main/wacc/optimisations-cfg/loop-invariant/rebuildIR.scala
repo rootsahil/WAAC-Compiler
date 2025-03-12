@@ -51,7 +51,6 @@ def rebuildIR(
                 }
                 val instrs = node.block.instructions
                 processInstructions(instrs)
-                result ++= instrs
                 visited += node.blockId
             }}
             FuncIRMap.cleanAndUpdateFuncIRMap(usedLabel.toSet, usedTemps.toSet)
