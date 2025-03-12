@@ -125,12 +125,6 @@ class TempVarTable(startOffset: Option[Int] = None) {
         println(s"entry: $tn -> anon, $off, $typ")
     }
   }
-
-  // Update the internal table and offset
-  table.clear()
-  table ++= rebuiltTable
-  offset = currentOffset
-}
   def cleanTable(usedTemps: Set[Int]): Unit = {
   
   // Filter out unused temps
@@ -156,5 +150,5 @@ class TempVarTable(startOffset: Option[Int] = None) {
   table ++= rebuiltTable
   offset = currentOffset
 }
-
 }
+
