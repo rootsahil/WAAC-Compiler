@@ -93,6 +93,7 @@ def main(args: Array[String]): Unit = {
             if (optimisePeephole) {
               println("scanning assembly code for peephole optimisatioin")
               finalAsm = peepholeOptOnAsm(finalAsm)
+              // finalAsm.foreach { instr => println(instr) }
             }
 
             var asmCode = finalAsm

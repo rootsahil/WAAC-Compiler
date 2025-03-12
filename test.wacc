@@ -1,33 +1,16 @@
 
 begin
-  int a = 1;
-  int b = 2;
-  int c = 3;
-  int d = 4;
-  println d;
-
-  bool e = true;
-  bool f = false;
-  bool g = false;
-  bool h = true;
-  println g;
-
-  char i = 'i';
-  char j = 'j';
-  char k = 'k';
-  char l = 'l';
-  println l;
-
-  string m = "stringm";
-  string n = "stringn";
-  string o = "stringo";
-  string p = "stringp";
-  println o
-
-  string q = "stringq";
-  char r = 'r';
-  int s = 9;
-  string t = "stringt"
+int a = 20;
+int b = 10;
+int sum = a + b;
+int sub = a - b;
+println sub;
+int mul = a * b;
+println mul;
+int div = a / b;
+println div;
+int mod = a % b;
+println mod
 
 
 end
