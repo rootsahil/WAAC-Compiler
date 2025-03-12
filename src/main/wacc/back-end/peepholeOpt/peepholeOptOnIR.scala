@@ -35,7 +35,7 @@ def peepholeOptOnIR(
       val optimizedInstr = replaceTemps(instr, replacements.toMap)
       Some(optimizedInstr)
   }
-  table.cleanTable(unusedTemps.toSet)
+  // table.cleanTable(unusedTemps.toSet)
   (newIR, table)
 
 }
