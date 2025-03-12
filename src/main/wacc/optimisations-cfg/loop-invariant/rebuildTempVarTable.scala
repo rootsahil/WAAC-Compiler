@@ -12,6 +12,10 @@ def extractFromOperand(op: Operand): List[Int] = op match {
 def extractTempFromIRInstr(instr: IRInstr): (List[Int], List[IRLabel]) = instr match {
     case IRAssign(dst, src) => 
       (List(dst.id) ++ extractFromOperand(src), Nil)
+
+    case IRAssignment(dst, src) => 
+      (extractFromAtom(dst) ++ extractFromOperand(src), Nil)
+
     case IRNewPair(dst, fstOp, sndOp) =>
       (List(dst.id) ++ extractFromAtom(fstOp) ++ extractFromAtom(sndOp), Nil)
 

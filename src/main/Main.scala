@@ -73,10 +73,12 @@ def main(args: Array[String]): Unit = {
               println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
               println("tempVarTable before optimisation:")
               tempTable.printTable()
+              println(s"stack size of the old table: ${tempTable.getStackSize()}")
               val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
               newIR.foreach{instr => println(instr)}
               println("tempVarTable after optimisation:")
               newTable.printTable()
+              println(s"stack size of the new table: ${newTable.getStackSize()}")
               ir = newIR
               tempTable = newTable
             }

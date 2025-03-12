@@ -44,7 +44,11 @@ def peepholeOptOnIR(
   val finalIR = newIR.map{
     case instr => replaceTemps(instr, replacements.toMap)
   }
-  // table.cleanTable(unusedTemps.toSet)
+  val finalTemps: mutable.Set[Int] = mutable.Set()
+  finalIR.foreach{instr =>
+    val (temps, _) = extractTempFromIRInstr(instr)
+    finalTemps ++= temps}
+  table.cleanTableWithUsedTemps(finalTemps.toSet)
   (finalIR, table)
 
 }

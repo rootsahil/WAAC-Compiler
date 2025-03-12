@@ -16,13 +16,13 @@ if [[ $# -gt 1 ]]; then
   fi
 
   # Pass all arguments to the compiler
-  ./wacc-compiler "$@" --optimise-controlFlow
+  ./wacc-compiler "$@" --optimise-peephole
   exit $?
 fi
 
 if [[ $# -eq 1 && -f $1 ]]; then
   # Pass the contents of the file to the compiler
-  ./wacc-compiler "$1" --optimise-controlFlow
+  ./wacc-compiler "$1" --optimise-peephole
 
 
 
