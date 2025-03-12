@@ -1,0 +1,18 @@
+# if both arguments in division is an immediate, then do constant folding 
+# but still check for dividing by 0
+# if one of the second argument is an immediate that is a power of 2
+# it should do right shift instead of sdiv
+
+
+begin
+  # both arguments are immediates
+  int a = 24 / 8;
+  int b = 72 /8;
+  int c = 100/10;
+
+  # second argument is immediate
+  int d = 1024;
+  int e = d / 8;
+  e = d / 2;
+  e = d / 64
+end
