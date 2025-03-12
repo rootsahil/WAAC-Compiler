@@ -12,7 +12,6 @@ def main(args: Array[String]): Unit = {
   // user should add the flag "--optimize-controlFlow" 
   // after the filePath to turn on this optimisation 
   val optimizeControlFlow = args.contains("--optimize-controlFlow")
-  val optimisePeephole = args.contains("--optimize-peephole")
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -47,18 +46,6 @@ def main(args: Array[String]): Unit = {
             }
             ir = originalIR
             tempTable = originalTable
-
-            if (optimisePeephole) {
-              println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
-              println("tempVarTable before optimisation:")
-              tempTable.printTable()
-              val (newIR, newTable) = peepholeOptimise(ir, tempTable)
-              newIR.foreach{instr => println(instr)}
-              println("tempVarTable after optimisation:")
-              
-              ir = newIR
-              tempTable = newTable
-            }
 
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
             // val functionIRMap: Map[IRLabel, LinewTable.printTable()st[IRInstr]] =
