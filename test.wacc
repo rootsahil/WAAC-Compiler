@@ -1,11 +1,5 @@
 begin
-  int a = 2 * 8;
-  int b = 3;
-  int c = 8 * b;
-  int d = b * 1024;
-  int e = a * b;
-  println a;
-  println c;
-  println d;
-  println e
+  int a = 24 / 8;
+  int b = 24;
+  int c = b / 8
 end

@@ -50,6 +50,8 @@ def asmInstrToString(instr: AsmInstr): String = instr match {
 
   case LSL(dest, src, scale) =>
     s"lsl ${operandToString(dest)}, ${operandToString(src)}, ${operandToString(scale)}"
+  case LSR(dest, src, scale) =>
+    s"lsr ${operandToString(dest)}, ${operandToString(src)}, ${operandToString(scale)}"
 
   // loading and storing
   case LDR(dest, addr) =>
