@@ -25,6 +25,42 @@ def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
       if reg2 == arg2 && isPowerOfTwo(v2) =>
       peepholeOptOnAsm(loadSecond :: compare :: branch :: LSR(destReg, arg1, Imm(log2(v2))) :: rest)
 
+    // Optimize consecutive STR into STP
+     case ASM_STR(RegX(9), Imm(ofs1)) ::
+         MOV(reg2, Imm(v2)) :: ASM_STR(r2, Imm(ofs2)) :: rest
+        if ofs2 == ofs1 - 8 =>
+      peepholeOptOnAsm(
+        List(
+          MOV(tempRegX10, Imm(v2)),
+          STP(tempRegX10, tempRegX9, SpecialReg.FP, Some(Imm(ofs2)), Some(OfsMode.SignedOffset)))
+        ++ rest
+      )
+    // the second store is a string literal
+    case ASM_STR(RegX(9), Imm(ofs1)) ::
+         ADRP(RegX(9), label1):: ADDLabelLo(RegX(9), RegX(9), label2) :: ASM_STR(RegX(9), Imm(ofs2)) :: rest
+        if ofs2 == ofs1 - 8 =>
+      // Assign different registers for the values
+      peepholeOptOnAsm(
+        List(
+          ADRP(tempRegX10, label1),
+          ADDLabelLo(tempRegX10, tempRegX10, label2),
+          STP(tempRegX10, tempRegX9, SpecialReg.FP, Some(Imm(ofs2)), Some(OfsMode.SignedOffset)))
+        ++ rest
+      )
+    // both stores are string literals
+    case ADRP(RegX(9), label1):: ADDLabelLo(RegX(9), RegX(9), label2) :: ASM_STR(RegX(9), Imm(ofs1)) ::
+         ADRP(RegX(9), label3):: ADDLabelLo(RegX(9), RegX(9), label4) :: ASM_STR(RegX(9), Imm(ofs2)) :: rest
+        if ofs2 == ofs1 - 8 =>
+      // Assign different registers for the values
+      peepholeOptOnAsm(
+        List(
+          ADRP(tempRegX9, label1),
+          ADDLabelLo(tempRegX9, tempRegX9, label2),
+          ADRP(tempRegX10, label3),
+          ADDLabelLo(tempRegX10, tempRegX10, label4),
+          STP(tempRegX10, tempRegX9, SpecialReg.FP, Some(Imm(ofs2)), Some(OfsMode.SignedOffset)))
+        ++ rest
+      )
     // direct compare with immediate values -- reduce redundant load of immediate values to registers
     case MOV(destReg, Imm(value)) :: CMP(src1, cmpReg) :: rest if cmpReg == destReg =>
       CMP(src1, Imm(value)) :: peepholeOptOnAsm(rest)
@@ -44,22 +80,5 @@ def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
 
     case Nil => Nil
   }
-}
-
-// helper functions
-
-def extractReg(reg: Reg): BigInt = reg match {
-    case RegX(v) => v
-    case RegW(v) => v 
-    case _ => throw new RuntimeException("extract Reg called on special Reg")
-}
-
-def isPowerOfTwo(n: BigInt): Boolean = n > 0 && (n & (n - 1)) == 0
-def log2(n: BigInt): Int = (Math.log(n.toDouble) / Math.log(2)).toInt
-
-private def toRegX(reg: Reg): RegX = reg match {
-    case r: RegX => r
-    case RegW(v) => RegX(v)
-    case _ => throw new RuntimeException("toRegX called on special Reg")
 }
 

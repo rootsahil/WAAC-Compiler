@@ -1,5 +1,33 @@
+
 begin
-  int a = 24 / 8;
-  int b = 24;
-  int c = b / 8
+  int a = 1;
+  int b = 2;
+  int c = 3;
+  int d = 4;
+  println d;
+
+  bool e = true;
+  bool f = false;
+  bool g = false;
+  bool h = true;
+  println g;
+
+  char i = 'i';
+  char j = 'j';
+  char k = 'k';
+  char l = 'l';
+  println l;
+
+  string m = "stringm";
+  string n = "stringn";
+  string o = "stringo";
+  string p = "stringp";
+  println o
+
+  string q = "stringq";
+  char r = 'r';
+  int s = 9;
+  string t = "stringt"
+
+
 end

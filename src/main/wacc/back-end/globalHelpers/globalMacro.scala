@@ -117,6 +117,8 @@ val printReadTempRegW = RegW(1)
 val IOTempTwo = RegX(2)
 // temp
 val tempRegExprW = RegW(9)
+val tempRegX9 = RegX(9)
+val tempRegX10 = RegX(10)
 val tempRegExprX = RegX(9)
 val tempRegPtr = RegX(9)
 val rightOpTempRegX = RegX(10)

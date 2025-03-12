@@ -1,0 +1,30 @@
+begin
+  int a = 1;
+  int b = 2;
+  int c = 3;
+  int d = 4;
+  int res = a + b + c + d;
+
+  bool e = true;
+  bool f = false;
+  bool g = false;
+  bool h = true;
+  bool res2 = e || f || g || h;
+
+  char i = 'i';
+  char j = 'j';
+  println i;
+  println j;
+
+  string m = "stringm";
+  string n = "stringn";
+  println m;
+  println n;
+
+  string q = "stringq";
+  char r = 'r';
+  int s = 9;
+  string t = "stringt"
+
+
+end
