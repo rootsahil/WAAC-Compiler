@@ -1,20 +1,14 @@
-# find the max of two numbers
+# division by zero
 
 # Output:
-# max value = 17
-#
+# #runtime_error#
+
+# Exit:
+# 255
 
 # Program:
 
 begin
-  int i = 0 ;
-  int x = 10 ;
-  int y = 17 ;
-  while (y > 0 || x > 0) do
-    x = x - 1 ;
-    y = y - 1 ;
-    i = i + 1
-  done ;
-  print "max value = ";
-  println i
+  int x = 10 / 0 ;
+  println "should not reach here"
 end

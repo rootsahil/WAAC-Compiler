@@ -17,6 +17,9 @@ def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
       peepholeOptOnAsm(loadSecond :: LSL(destReg, toRegX(arg2), Imm(log2(v1))) :: rest)
 
     // CHECK 2: division of power of 2 -- replace with shift right
+    case MOV(reg1, Imm(v1)) :: MOV(reg2, Imm(0)):: compare :: branch :: SDIV(destReg, arg1, arg2) :: rest =>
+      MOV(reg1, Imm(v1)) :: MOV(reg2, Imm(0)) :: compare :: branch :: SDIV(destReg, arg1, arg2) :: peepholeOptOnAsm(rest)
+
     case MOV(reg1, Imm(v1)) :: (loadSecond @ MOV(reg2, Imm(v2))) :: compare :: branch :: SDIV(destReg, arg1, arg2) :: rest 
       if reg1 == arg1 && reg2 == arg2 =>
       peepholeOptOnAsm(loadSecond :: compare :: branch :: MOV(destReg, Imm(v1/v2)) :: rest)
