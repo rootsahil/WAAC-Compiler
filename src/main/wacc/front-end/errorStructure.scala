@@ -289,10 +289,13 @@ object ErrorHandler {
     }
 
     // Prints all recorded warnings
-    def printWarnings(): Unit = {
+    def printWarnings(warningsAsErrors: Boolean): Unit = {
         if (warningList.nonEmpty) {
             println("Warnings Found:")
             warningList.foreach(warn => println(warn.message))
+            if (warningsAsErrors)
+                println(s"Finished with exit code $WARNING_ERROR_CODE")
+                sys.exit(WARNING_ERROR_CODE)
         }
     }
 
