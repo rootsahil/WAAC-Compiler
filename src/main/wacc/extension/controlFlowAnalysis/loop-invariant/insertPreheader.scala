@@ -6,7 +6,7 @@ def insertPreheaders(
     allLoopInvariants: Map[CFGNodeID, Set[Invariant]],
     backEdges: Set[CFGEdge]
     ): (ControlFlowGraph, Map[CFGNodeID, CFGNode]) = {
-
+        
     val loopsNeedingPreheaders: Set[CFGNodeID] = allLoopInvariants.keys.toSet
 
     val newNodes = mutable.ListBuffer[CFGNode]() 
@@ -19,7 +19,7 @@ def insertPreheaders(
     // create the new nodes as preheaders
     loopsNeedingPreheaders.foreach { header =>
         val invariants = allLoopInvariants(header)
-        var preheaderInstrs = mutable.ListBuffer[IRInstr]()
+        val preheaderInstrs = mutable.ListBuffer[IRInstr]()
         //  Process the blocks where invariants are actually defined
         invariants.foreach { case Invariant(_, bb, index) =>
             val blockNode = cfg.nodes.find(_.blockId == bb).get
@@ -60,7 +60,7 @@ def insertPreheaders(
     }
 
     val blockToChangedLines =
-        allLoopInvariants.values.flatten.groupBy(_.bb).mapValues(_.map(_.index).toSet) 
+        allLoopInvariants.values.flatten.groupBy(_.bb).view.mapValues(_.map(_.index).toSet) 
     val updatedNodes = cfg.nodes.map { case CFGNode(id, block) =>
     if (blockToChangedLines.contains(id)) {
         // Get indices to remove for this block
@@ -77,7 +77,6 @@ def insertPreheaders(
         CFGNode(id, block)
     }
     }
-    println(s"blockToChangedLines: ${blockToChangedLines}")
     newNodes ++= updatedNodes
     // Return updated CFG
 

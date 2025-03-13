@@ -1,6 +1,8 @@
 package wacc 
+import PeepholeHelper._
 
-def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
+object PeepholeOptOnAsm {
+  def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
 
     instrs match {
     // CHECK 1: multiplication of power of 2 -- replace with shift left
@@ -86,3 +88,5 @@ def peepholeOptOnAsm(instrs: List[AsmInstr]): List[AsmInstr] = {
   }
 }
 
+
+}

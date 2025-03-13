@@ -5,6 +5,8 @@ import parsley.{Success, Failure}
 import wacc.AsmGenerator._
 import wacc.stringTable.generateDataSection
 import scala.collection.mutable
+import PeepholeOptOnAsm._
+import PeepholeOptOnIR._
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
@@ -65,12 +67,8 @@ def main(args: Array[String]): Unit = {
             ir = originalIR
             tempTable = originalTable
 
-            // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
-            // val functionIRMap: Map[IRLabel, LinewTable.printTable()st[IRInstr]] =
-            //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
             if (optimiseControlFlow) {
               println("optimisation applied: control flow analysis.")
-              // val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
               val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
               ir = newIR
               tempTable = newTable
@@ -85,14 +83,14 @@ def main(args: Array[String]): Unit = {
               println("tempVarTable before optimisation:")
               tempTable.printTable()
               println(
-                s"stack size of the old table: ${tempTable.getStackSize()}"
+                s"stack size of the old table: ${-tempTable.getStackSize()}"
               )
               val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
               newIR.foreach { instr => println(instr) }
               println("tempVarTable after optimisation:")
               newTable.printTable()
               println(
-                s"stack size of the new table: ${newTable.getStackSize()}"
+                s"stack size of the new table: ${-newTable.getStackSize()}"
               )
               ir = newIR
               tempTable = newTable
@@ -123,7 +121,6 @@ def main(args: Array[String]): Unit = {
             if (optimisePeephole) {
               println("scanning assembly code for peephole optimisatioin")
               finalAsm = peepholeOptOnAsm(finalAsm)
-              // finalAsm.foreach { instr => println(instr) }
             }
 
             var asmCode = finalAsm

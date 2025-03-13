@@ -574,11 +574,6 @@ object AsmGenerator {
             ) // Invalid destination
         }
         loadInstr ++ storeInstr // Return combined instructions
-
-      case _ =>
-        throw new RuntimeException(
-          s"Unsupported assignment expression: $expr"
-        ) // Unsupported expression type
     }
   }
 }

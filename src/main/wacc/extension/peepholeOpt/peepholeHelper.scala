@@ -1,6 +1,7 @@
 package wacc
 
 // helper functions
+object PeepholeHelper {
 
 def extractReg(reg: Reg): BigInt = reg match {
     case RegX(v) => v
@@ -11,7 +12,7 @@ def extractReg(reg: Reg): BigInt = reg match {
 def isPowerOfTwo(n: BigInt): Boolean = n > 0 && (n & (n - 1)) == 0
 def log2(n: BigInt): Int = (Math.log(n.toDouble) / Math.log(2)).toInt
 
-private def toRegX(reg: Reg): RegX = reg match {
+def toRegX(reg: Reg): RegX = reg match {
     case r: RegX => r
     case RegW(v) => RegX(v)
     case _ => throw new RuntimeException("toRegX called on special Reg")
@@ -138,4 +139,6 @@ def replaceTemps(instr: IRInstr, replacements: Map[Int, Int]): IRInstr = {
     // Default case: if it doesn't match, return as-is
     case other => other
   }
+}
+
 }

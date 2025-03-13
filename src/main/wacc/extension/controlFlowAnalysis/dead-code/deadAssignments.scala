@@ -24,6 +24,15 @@ def removeDeadAssignments(
             liveSet ++= varsInOperand(src)
           }
 
+        case IRAssignment(dst @ IRTemp(_), src) =>
+          if (!liveSet.contains(dst)) {
+            // Dead assignment: skip
+          } else {
+            reversedKeptInstrs.prepend(instr)
+            liveSet -= dst
+            liveSet ++= varsInOperand(src)
+          }
+
         // Keep all label definitions regardless of liveness
         case _: IRLabelDef =>
           reversedKeptInstrs.prepend(instr)

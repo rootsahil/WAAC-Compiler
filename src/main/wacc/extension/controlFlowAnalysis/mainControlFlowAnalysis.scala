@@ -26,6 +26,7 @@ def controlFlowAnalysis(ir: List[IRInstr], table: TempVarTable): (List[IRInstr],
   // 5) Compute block-level liveness
   println("\n==== [Phase 5] Computing Block-Level Liveness Analysis ====")
   val blockLiveness = computeBlockLiveness(cfg)
+  println(blockLiveness)
 
   // 6) Remove dead assignments
   cfg = removeDeadAssignments(cfg, blockLiveness)
