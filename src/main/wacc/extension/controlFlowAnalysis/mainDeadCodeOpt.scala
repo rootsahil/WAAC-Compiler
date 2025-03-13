@@ -45,21 +45,21 @@ def deadCodeAnalysis(
   if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
 
   // 5) Compute block-level liveness
-  println("\n==== [Phase 5] Computing Block-Level Liveness Analysis ====")
-  val blockLiveness = computeBlockLiveness(cfg)
-  analysisMode match {
-    case ANALYSIS_MODE_ON => println(blockLiveness)
-    case ANALYSIS_MODE_OFF => 
-  }
+  // println("\n==== [Phase 5] Computing Block-Level Liveness Analysis ====")
+  // val blockLiveness = computeBlockLiveness(cfg)
+  // analysisMode match {
+  //   case ANALYSIS_MODE_ON => println(blockLiveness)
+  //   case ANALYSIS_MODE_OFF => 
+  // }
 
-  // 6) Remove dead assignments
-  cfg = removeDeadAssignments(cfg, blockLiveness)
-  println("\n==== [Phase 6] CFG After Removing Dead Assignments ====")
-  analysisMode match {
-    case ANALYSIS_MODE_ON => prettyPrintCFG(cfg)
-    case ANALYSIS_MODE_OFF => 
-  }
-  if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
+  // // 6) Remove dead assignments
+  // cfg = removeDeadAssignments(cfg, blockLiveness)
+  // println("\n==== [Phase 6] CFG After Removing Dead Assignments ====")
+  // analysisMode match {
+  //   case ANALYSIS_MODE_ON => prettyPrintCFG(cfg)
+  //   case ANALYSIS_MODE_OFF => 
+  // }
+  // if (cfg.nodes.isEmpty) then return (List(), TempVarTable())
 
   // 7) Remove newly unreachable blocks
   cfg = removeUnreachableBlocks(cfg)
