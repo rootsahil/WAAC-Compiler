@@ -1,32 +1,22 @@
-<<<<<<< HEAD
-begin int factorial(int n) is if n == 1 then return 1 else int next = call factorial(n - 1); return n * next fi end int res = call factorial(2); println res
-=======
-# create and print a linked list using pairs
->>>>>>> origin/master
+# nested pair extractions are legal as long as the left hand-side type is known
 
 # Output:
-# list = {1, 2, 4, 11}
+# 2
 #
 
 # Program:
 
 begin
-  pair(int, pair) p = newpair(11, null) ;
-    pair(int, pair) q = newpair(4, p) ;
-    pair(int, pair) r = newpair(2, q) ;
-    pair(int, pair) s = newpair(1, r) ;
-    print "list = {" ;
-    pair(int, pair) x = s ;
-    pair(int, pair) y = snd x ;
-    int f = 0;
-    while y != null do
-      f = fst x ;
-      print f ;
-      print ", " ;
-      x = y ;
-      y = snd x
-    done ;
-    f = fst x ;
-    print f ;
-    println "}"
+  pair(int, int) p = newpair(2, 3) ;
+  pair(int, pair) q = newpair(1, p) ;
+  int x = fst snd q ;
+  println x
 end
+
+ IRAssign(IRTemp(2),IRTemp(1))
+             IRNewPair(IRTemp(3),IRInt(1),IRTemp(2))
+             IRAssign(IRTemp(4),IRTemp(3))
+             IRLoadSnd(IRTemp(5),IRTemp(4))
+             IRLoadFst(IRTemp(6),IRTemp(5))
+             IRAssign(IRTemp(7),IRTemp(6))
+             IRPrintln(IRTemp(7))

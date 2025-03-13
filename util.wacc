@@ -1,19 +1,5 @@
 import "util2.wacc"
-import "test.wacc"
-#begin 
-# int x1(int g) is int a = call x2(g, 'a'); return a 
-#int x1(int g) is int a = call x(true); return g
-#end 
-#int z = call x1(76543);
-#println z
-#end
-
 begin
-int x(bool r) is int a = call x2(r, 'a');return a end
-int f = call x(true); 
-println f
+int x(bool r) is int a = call x2('a');return a end
+skip
 end
-
-# transitive works 
-# calling an unimported function complains 
-# calling a function that is imported but that function calls you is also an error 

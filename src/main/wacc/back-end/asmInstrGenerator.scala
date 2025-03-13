@@ -32,7 +32,7 @@ object AsmGenerator {
 
     // Translate the function body into assembly instructions
     val bodyInstr = asmInstrGenerator(
-      funcIRInfo.bodyInstr,
+      funcIRInfo.bodyInstr.tail,
       funcIRInfo.bodyTable,
       Some(funcIRInfo.paramTable)
     )

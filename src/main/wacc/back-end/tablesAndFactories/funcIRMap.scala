@@ -56,4 +56,22 @@ object FuncIRMap {
     val FuncIRInfo(_, _, _, paramTable) = funcIRMap(nameLab)
     paramTable
   }
+  def printFuncIRMap(): Unit = {
+    if (funcIRMap.isEmpty) {
+      println("FuncIRMap is empty.")
+    } else {
+      println("=== FuncIRMap Contents ===")
+      funcIRMap.foreach { case (label, FuncIRInfo(retType, bodyInstr, bodyTable, paramTable)) =>
+        println(s"Function Label: $label")
+
+        println("  Body Instructions:")
+        if (bodyInstr.nonEmpty) {
+          bodyInstr.foreach(instr => println(s"    - $instr"))
+        } else {
+          println("    (No instructions)")
+        }
+        println("-" * 50)
+      }
+    }
+  }
 }

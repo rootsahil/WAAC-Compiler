@@ -25,7 +25,7 @@ object ArrayIRHelper{
         case 1 => allocate1DArray(exprs, table, paramTable)
         case _ => allocateMDArray(exprs, table) 
       }
-    val assignInstr = IRAssign(tempVar, temp)
+    val assignInstr = IRAssignment(tempVar, temp)
     (instr :+ assignInstr, newTable)
   }
 

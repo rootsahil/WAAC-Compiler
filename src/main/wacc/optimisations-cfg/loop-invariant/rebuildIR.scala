@@ -22,7 +22,7 @@ def rebuildIR(
         }
     }
 
-    (preheaderMap, mergedLoops) match {
+    val resInstr = (preheaderMap, mergedLoops) match {
         case (None, None) =>
             sortedNodes.foreach{ node =>
             val nodeID = node.blockId
@@ -31,9 +31,8 @@ def rebuildIR(
                 processInstructions(instrs)
                 visited += node.blockId
             }}
-            // FuncIRMap.cleanAndUpdateFuncIRMap(usedLabel.toSet, usedTemps.toSet)
             // table.cleanTableWithUsedTemps(usedTemps.toSet)
-            return (result.toList, table)
+            result.toList
         case (Some(preheaderMap), Some(mergedLoops)) =>
             sortedNodes.foreach{ node =>
             val nodeID = node.blockId
@@ -52,10 +51,16 @@ def rebuildIR(
                 processInstructions(instrs)
                 visited += node.blockId
             }}
-            // FuncIRMap.cleanAndUpdateFuncIRMap(usedLabel.toSet, usedTemps.toSet)
             // table.cleanTableWithUsedTemps(usedTemps.toSet)
-            return (result.toList, table)
+            result.toList
         case _ => throw new RuntimeException("Invalid arguments for rebuildIR")
         }
+    val finalTemps: mutable.Set[Int] = mutable.Set()
+    resInstr.foreach{instr =>
+        val (temps, _) = extractTempFromIRInstr(instr)
+        finalTemps ++= temps}
+    // table.cleanTableWithUsedTemps(finalTemps.toSet)
+    (resInstr, table)
+
 }
 

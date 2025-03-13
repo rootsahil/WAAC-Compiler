@@ -9,13 +9,19 @@ import scala.collection.mutable
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
 val WARNING_ERROR_CODE: Int = 201
+val VALID_ERROR_CODE: Int = 0
 
 def main(args: Array[String]): Unit = {
-  // user should add the flag "--optimize-controlFlow" 
-  // after the filePath to turn on this optimisation 
-  val optimizeControlFlow = args.contains("--optimize-controlFlow")
-  val optimisePeephole = args.contains("--optimise-peephole")
-  val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
+  // user should add the flag "--optimise-controlFlow" or "--optimise-peephole" or "--optimise-all"
+  // after the filePath to turn on these optimisation
+  val optimiseControlFlow =
+    args.contains("--optimise-controlFlow") || args.contains("--optimise-all")
+  val optimisePeephole =
+    args.contains("--optimise-peephole") || args.contains("--optimise-all")
+  val warningsAsErrors =
+    args.contains("-Werror") || args.contains("--warnings-as-errors")
+  val disableWarnings =
+    args.contains("-Wnone") || args.contains("--disable-warnings")
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -25,43 +31,44 @@ def main(args: Array[String]): Unit = {
       println(s"Reading from: $filePath")
       println("File content:")
       println(fileContent)
+      println()
 
       // Pass the file content to the parser
       parser.parse(fileContent) match {
         case Success(program) =>
           // Analyze the program semantically
-          val checkedProgram = new SemanticAnalyser().analyseProgram(program, filePath, mutable.Set.empty)
+          val checkedProgram = new SemanticAnalyser().analyseProgram(
+            program,
+            filePath,
+            mutable.Set.empty
+          )
 
           // Check the types in the analyzed program
           TypeChecker.checkTypeProgram(checkedProgram)
 
           // Check for errors in the analysis
           if (ErrorHandler.noErrors()) {
-            FactChecker.generateWarningsProgram(checkedProgram)
-            ErrorHandler.printWarnings()
-
-            if (warningsAsErrors) {
-              sys.exit(WARNING_ERROR_CODE)
+            if (!disableWarnings) {
+              FactChecker.generateWarningsProgram(checkedProgram)
+              ErrorHandler.printWarnings(warningsAsErrors)
             }
 
-            println(s"Parsing succeeded: $checkedProgram")
-            println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
+            // println(s"Parsing succeeded: $checkedProgram")
+            // println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             var ir: List[IRInstr] = List()
             var tempTable: TempVarTable = TempVarTable()
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
-            originalIR.foreach{instr => println(instr)}
-            // println(s"\nIR:\n$ir")
-            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
-              println(s"$k: $fir")
-            }
+
+            originalIR.foreach { instr => println(instr) }
+            FuncIRMap.printFuncIRMap()
             ir = originalIR
             tempTable = originalTable
 
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
             // val functionIRMap: Map[IRLabel, LinewTable.printTable()st[IRInstr]] =
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
-            if (optimizeControlFlow) {
+            if (optimiseControlFlow) {
               println("optimisation applied: control flow analysis.")
               // val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
               val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
@@ -69,18 +76,24 @@ def main(args: Array[String]): Unit = {
               tempTable = newTable
             }
 
-            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
-              println(s"$k: $fir")
-            }
+            FuncIRMap.printFuncIRMap()
 
             if (optimisePeephole) {
-              println("optimisation applied: peephole optimisation for reducing redundant load and stores.")
+              println(
+                "optimisation applied: peephole optimisation for reducing redundant load and stores."
+              )
               println("tempVarTable before optimisation:")
               tempTable.printTable()
+              println(
+                s"stack size of the old table: ${tempTable.getStackSize()}"
+              )
               val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
-              newIR.foreach{instr => println(instr)}
+              newIR.foreach { instr => println(instr) }
               println("tempVarTable after optimisation:")
               newTable.printTable()
+              println(
+                s"stack size of the new table: ${newTable.getStackSize()}"
+              )
               ir = newIR
               tempTable = newTable
             }
@@ -119,7 +132,7 @@ def main(args: Array[String]): Unit = {
 
             asmCode = data + prologueToFile + asmCode + NEW_LINE
 
-            println(s"\nAssembly:\n$asmCode")
+            // println(s"\nAssembly:\n$asmCode")
 
             // Determine output file path inside output_assembly
             val outputFilePath =
@@ -133,6 +146,7 @@ def main(args: Array[String]): Unit = {
           } else {
             // Print errors if any are found
             ErrorHandler.printErrors(filePath)
+            println(s"Finished with exit code $SEMANTIC_ERROR_CODE")
             sys.exit(SEMANTIC_ERROR_CODE) // Exit with error code 200
           }
 
@@ -140,12 +154,13 @@ def main(args: Array[String]): Unit = {
           // Report any syntactic errors found during parsing
           ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
           ErrorHandler.printErrors(filePath)
+          println(s"Finished with exit code $SYNTAX_ERROR_CODE")
           sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
-
       }
+      println(s"Finished with exit code $VALID_ERROR_CODE")
+
     case None =>
       // Handle the case where no file path is provided
       println(s"${args.toString()} is not a file path")
   }
-  }
-
+}
