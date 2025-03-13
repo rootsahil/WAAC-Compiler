@@ -11,10 +11,10 @@ val SEMANTIC_ERROR_CODE: Int = 200
 val WARNING_ERROR_CODE: Int = 201
 
 def main(args: Array[String]): Unit = {
-  // user should add the flag "--optimize-controlFlow" 
-  // after the filePath to turn on this optimisation 
-  val optimizeControlFlow = args.contains("--optimize-controlFlow")
-  val optimisePeephole = args.contains("--optimise-peephole")
+  // user should add the flag "--optimise-controlFlow" or "--optimise-peephole" or "--optimise-all"
+  // after the filePath to turn on these optimisation 
+  val optimiseControlFlow = args.contains("--optimise-controlFlow") || args.contains("--optimise-all")
+  val optimisePeephole = args.contains("--optimise-peephole") || args.contains("--optimise-all")
   val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
   // Check if a file path is provided as an argument
   args.headOption match {
@@ -59,7 +59,7 @@ def main(args: Array[String]): Unit = {
             // // Retrieve function IRs from FuncIRMap as Map[IRLabel, List[IRInstr]]
             // val functionIRMap: Map[IRLabel, LinewTable.printTable()st[IRInstr]] =
             //   FuncIRMap.funcIRMap.map { case (label, info) => label -> info.bodyInstr }.toMap
-            if (optimizeControlFlow) {
+            if (optimiseControlFlow) {
               println("optimisation applied: control flow analysis.")
               // val functionIR = FuncIRMap.funcIRMap.values.toList.flatMap(_.bodyInstr)
               val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
