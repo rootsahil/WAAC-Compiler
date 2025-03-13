@@ -46,7 +46,7 @@ def localConstantFold(cfg: ControlFlowGraph): (ControlFlowGraph, Boolean) = {
         val rightVal = rightLit match {
           case IRInt(n) => Some(n)
           case IRBool(b) => Some(b)
-          case _ => throw new RuntimeException("Unexpected literal type")
+          case _ => None
         }
         println(s"$leftVal, $rightVal")
         val result = foldBinary(op, leftVal, rightVal)
@@ -60,7 +60,7 @@ def localConstantFold(cfg: ControlFlowGraph): (ControlFlowGraph, Boolean) = {
         val leftVal = leftLit match {
           case IRInt(n) => Some(n)
           case IRBool(b) => Some(b)
-          case _ => throw new RuntimeException("Unexpected literal type")
+          case _ => None
         }
         val rightVal = constMap(rightT)
         val result = foldBinary(op, leftVal, rightVal)
@@ -71,8 +71,10 @@ def localConstantFold(cfg: ControlFlowGraph): (ControlFlowGraph, Boolean) = {
       case IRJumpTrue(cond, label) =>
         cond match {
           case x @ IRTemp(_) if constMap.contains(x) =>
-            val boolVal = constMap(x).get.asInstanceOf[Boolean]
-            IRJumpTrue(IRBool(boolVal), label)
+            constMap(x) match {
+              case Some(bv) => IRJumpTrue(IRBool(bv.asInstanceOf[Boolean]), label)
+              case None => IRJumpTrue(cond, label)
+            }
           case _ => IRJumpTrue(cond, label)
         }
 
