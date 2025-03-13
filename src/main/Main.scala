@@ -17,12 +17,10 @@ val VALID_ERROR_CODE: Int = 0
 def main(args: Array[String]): Unit = {
   // user should add the flag "--optimise-controlFlow" or "--optimise-peephole" or "--optimise-all"
   // after the filePath to turn on these optimisation
-  val optimiseControlFlow =
-    args.contains("--optimise-controlFlow") || args.contains("--optimise-all")
   val optimiseLoop = 
-    args.contains("--optimise-loop")
+    args.contains("--optimise-loop") || args.contains("--optimise-all")
   val optimiseDeadCode = 
-    args.contains("--optimise-deadCode")
+    args.contains("--optimise-deadCode") || args.contains("--optimise-all")
   val analysisMode =  if (args.contains("--printAnalysis")) then ANALYSIS_MODE_ON else ANALYSIS_MODE_OFF
   val optimisePeephole =
     args.contains("--optimise-peephole") || args.contains("--optimise-all")
@@ -80,14 +78,14 @@ def main(args: Array[String]): Unit = {
             ir = originalIR
             tempTable = originalTable
 
-            if (optimiseDeadCode || optimiseControlFlow) {
+            if (optimiseDeadCode) {
               println("Optimisation Applied: Dead Code Analysis.")
               val (newIR, newTable) = deadCodeAnalysis(ir, tempTable, analysisMode)
               ir = newIR
               tempTable = newTable
             }
 
-            if (optimiseLoop || optimiseControlFlow) {
+            if (optimiseLoop) {
               println("Optimisation Applied: Loop Analysis.")
               val (newIR, newTable) = loopAnalysis(ir, tempTable, analysisMode)
               ir = newIR
