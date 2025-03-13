@@ -15,6 +15,7 @@ def main(args: Array[String]): Unit = {
   // after the filePath to turn on this optimisation 
   val optimisePeephole = args.contains("--optimise-peephole")
   val warningsAsErrors = args.contains("-Werror") || args.contains("--warnings-as-errors")
+  val disableWarnings = args.contains("-Wnone") || args.contains("--disable-warnings")
   // Check if a file path is provided as an argument
   args.headOption match {
     case Some(filePath) =>
@@ -36,8 +37,10 @@ def main(args: Array[String]): Unit = {
 
           // Check for errors in the analysis
           if (ErrorHandler.noErrors()) {
-            FactChecker.generateWarningsProgram(checkedProgram)
-            ErrorHandler.printWarnings()
+            if (!disableWarnings) {
+              FactChecker.generateWarningsProgram(checkedProgram)
+              ErrorHandler.printWarnings()
+            }
 
             if (warningsAsErrors) {
               sys.exit(WARNING_ERROR_CODE)
