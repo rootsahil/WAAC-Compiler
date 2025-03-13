@@ -7,6 +7,7 @@ import wacc.stringTable.generateDataSection
 import scala.collection.mutable
 import PeepholeOptOnAsm._
 import PeepholeOptOnIR._
+import AnalysisMode.*
 
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
@@ -18,6 +19,11 @@ def main(args: Array[String]): Unit = {
   // after the filePath to turn on these optimisation
   val optimiseControlFlow =
     args.contains("--optimise-controlFlow") || args.contains("--optimise-all")
+  val optimiseLoop = 
+    args.contains("--optimise-loop")
+  val optimiseDeadCode = 
+    args.contains("--optimise-deadCode")
+  val analysisMode =  if (args.contains("--printAnalysis")) then ANALYSIS_MODE_ON else ANALYSIS_MODE_OFF
   val optimisePeephole =
     args.contains("--optimise-peephole") || args.contains("--optimise-all")
   val warningsAsErrors =
@@ -62,36 +68,57 @@ def main(args: Array[String]): Unit = {
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
 
-            originalIR.foreach { instr => println(instr) }
-            FuncIRMap.printFuncIRMap()
+            analysisMode match {
+              case ANALYSIS_MODE_OFF => 
+              case ANALYSIS_MODE_ON => 
+                println("Orignial IR: ")
+                originalIR.foreach { instr => println(instr) }
+                println("IRFuncMap:")
+                FuncIRMap.printFuncIRMap()
+            }
+            
             ir = originalIR
             tempTable = originalTable
 
-            if (optimiseControlFlow) {
-              println("optimisation applied: control flow analysis.")
-              val (newIR, newTable) = controlFlowAnalysis(ir, tempTable)
+            if (optimiseDeadCode || optimiseControlFlow) {
+              println("Optimisation Applied: Dead Code Analysis.")
+              val (newIR, newTable) = deadCodeAnalysis(ir, tempTable, analysisMode)
               ir = newIR
               tempTable = newTable
             }
 
-            FuncIRMap.printFuncIRMap()
+            if (optimiseLoop || optimiseControlFlow) {
+              println("Optimisation Applied: Loop Analysis.")
+              val (newIR, newTable) = loopAnalysis(ir, tempTable, analysisMode)
+              ir = newIR
+              tempTable = newTable
+            }
 
             if (optimisePeephole) {
               println(
-                "optimisation applied: peephole optimisation for reducing redundant load and stores."
+                "Optimisation Applied: Peephole Optimisation."
               )
-              println("tempVarTable before optimisation:")
-              tempTable.printTable()
-              println(
-                s"stack size of the old table: ${-tempTable.getStackSize()}"
-              )
+              analysisMode match {
+                case ANALYSIS_MODE_OFF => 
+                case ANALYSIS_MODE_ON => 
+                println("TempVarTable Before Optimisation:")
+                tempTable.printTable()
+                println(
+                  s"stack size of the old table: ${-tempTable.getStackSize()}"
+                )
+              }
               val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
-              newIR.foreach { instr => println(instr) }
-              println("tempVarTable after optimisation:")
-              newTable.printTable()
-              println(
-                s"stack size of the new table: ${-newTable.getStackSize()}"
-              )
+              analysisMode match {
+                case ANALYSIS_MODE_OFF => 
+                case ANALYSIS_MODE_ON => 
+                println("Optimised IR:")
+                newIR.foreach { instr => println(instr) }
+                println("TempVarTable After Optimisation:")
+                newTable.printTable()
+                println(
+                  s"stack size of the new table: ${-newTable.getStackSize()}"
+                )
+              }
               ir = newIR
               tempTable = newTable
             }
@@ -119,7 +146,7 @@ def main(args: Array[String]): Unit = {
             var finalAsm = instrs ++ functions
 
             if (optimisePeephole) {
-              println("scanning assembly code for peephole optimisatioin")
+              println("Scanning assembly code for peephole optimisatiom.")
               finalAsm = peepholeOptOnAsm(finalAsm)
             }
 
