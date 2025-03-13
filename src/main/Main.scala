@@ -9,6 +9,7 @@ import scala.collection.mutable
 val SYNTAX_ERROR_CODE: Int = 100
 val SEMANTIC_ERROR_CODE: Int = 200
 val WARNING_ERROR_CODE: Int = 201
+val VALID_ERROR_CODE: Int = 0
 
 def main(args: Array[String]): Unit = {
   // for optimisations, user should add the flag "--optimise-peephole"
@@ -25,6 +26,7 @@ def main(args: Array[String]): Unit = {
       println(s"Reading from: $filePath")
       println("File content:")
       println(fileContent)
+      println()
 
       // Pass the file content to the parser
       parser.parse(fileContent) match {
@@ -39,23 +41,19 @@ def main(args: Array[String]): Unit = {
           if (ErrorHandler.noErrors()) {
             if (!disableWarnings) {
               FactChecker.generateWarningsProgram(checkedProgram)
-              ErrorHandler.printWarnings()
+              ErrorHandler.printWarnings(warningsAsErrors)
             }
 
-            if (warningsAsErrors) {
-              sys.exit(WARNING_ERROR_CODE)
-            }
-
-            println(s"Parsing succeeded: $checkedProgram")
-            println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
+            // println(s"Parsing succeeded: $checkedProgram")
+            // println(s"Symbol Table: vars: ${SymbolTable.printSymbols()}")
             var ir: List[IRInstr] = List()
             var tempTable: TempVarTable = TempVarTable()
             val (originalIR, originalTable) =
               ASTToIRGenerator.generateIRProgram(checkedProgram)
             originalIR.foreach{instr => println(instr)}
-            FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
-              println(s"$k: $fir")
-            }
+            // FuncIRMap.funcIRMap.foreach { case (k, FuncIRInfo(_, fir, _, _)) =>
+            //   println(s"$k: $fir")
+            // }
             
             ir = originalIR
             tempTable = originalTable
@@ -106,7 +104,7 @@ def main(args: Array[String]): Unit = {
 
             asmCode = data + prologueToFile + asmCode + NEW_LINE
 
-            println(s"\nAssembly:\n$asmCode")
+            // println(s"\nAssembly:\n$asmCode")
 
             // Determine output file path inside output_assembly
             val outputFilePath =
@@ -120,6 +118,7 @@ def main(args: Array[String]): Unit = {
           } else {
             // Print errors if any are found
             ErrorHandler.printErrors(filePath)
+            println(s"Finished with exit code $SEMANTIC_ERROR_CODE")
             sys.exit(SEMANTIC_ERROR_CODE) // Exit with error code 200
           }
 
@@ -127,8 +126,10 @@ def main(args: Array[String]): Unit = {
           // Report any syntactic errors found during parsing
           ErrorHandler.reportSyntactic(GenericSyntaxError(msg))
           ErrorHandler.printErrors(filePath)
+          println(s"Finished with exit code $SYNTAX_ERROR_CODE")
           sys.exit(SYNTAX_ERROR_CODE) // Exit with error code 100
       }
+    println(s"Finished with exit code $VALID_ERROR_CODE")
 
     case None =>
       // Handle the case where no file path is provided
