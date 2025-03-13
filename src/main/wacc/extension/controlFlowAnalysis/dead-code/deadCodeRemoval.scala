@@ -24,36 +24,39 @@ def removeDeadIfBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
     val blockInstrs = node.block.instructions
 
     blockInstrs.lastOption match {
-      // Always True => remove "F" edge
+      // Always True => remove "F" edge & eliminate jump instruction
       case Some(IRJumpTrue(IRBool(true), lbl)) =>
-        // Filter out the F-edge from this block
         val keepEdges = cfg.edges.filterNot(e => e.from == node.blockId && e.label.contains("F"))
-        // Add only the edges that come from other blocks or the T-edge from this one
         newEdges ++= keepEdges.filterNot(e => newEdges.contains(e))
-        newNodes += node
 
-      // Always False => remove "T" edge
+        // Remove the last instruction (dead jump)
+        val newInstrs = blockInstrs.dropRight(1)
+        newNodes += node.copy(block = node.block.copy(instructions = newInstrs))
+
+      // Always False => remove "T" edge & eliminate jump instruction
       case Some(IRJumpTrue(IRBool(false), lbl)) =>
-        // Filter out the T-edge
         val keepEdges = cfg.edges.filterNot(e => e.from == node.blockId && e.label.contains("T"))
         newEdges ++= keepEdges.filterNot(e => newEdges.contains(e))
-        newNodes += node
 
-      // If it’s an unknown condition or not IRJumpTrue => keep as is
+        // Remove the last instruction (dead jump)
+        val newInstrs = blockInstrs.dropRight(1)
+        newNodes += node.copy(block = node.block.copy(instructions = newInstrs))
+
+      // Unknown condition or not an IRJumpTrue => keep as is
       case _ =>
-        // Keep all edges from this block
         val blockEdges = cfg.edges.filter(e => e.from == node.blockId)
         newEdges ++= blockEdges.filterNot(e => newEdges.contains(e))
         newNodes += node
     }
   }
 
-  // Build a new CFG
+  // Build a new CFG with updated nodes and edges
   cfg.copy(
     nodes = newNodes.distinct.toList,
     edges = newEdges.distinct.toList
   )
 }
+
 
 /**
  * Removes any blocks that are no longer reachable from the entry node.

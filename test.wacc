@@ -1,5 +1,9 @@
 begin
-  int x = 10 ;
-  x = 20 ;
-  exit x
+  int a = 13;
+  if a == 13
+  then
+    println "incorrect"
+  else
+    println "correct"
+  fi
 end

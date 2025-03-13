@@ -26,8 +26,13 @@ def computeGenKill(cfg: ControlFlowGraph): Map[CFGNodeID, DataFlowSets] = {
       val killSet: mutable.Set[IRTemp]    = mutable.Set()
       node.block.instructions.zipWithIndex.foreach { case (instr, index) =>
         instr match {
-        case IRAssign(target, _)     => 
+        case IRAssign(target, _)  => 
             val newDef = Definition(index, target)
+            allDefs.filter(_ == target).foreach(d => killSet += target)
+            genSet += newDef
+            allDefs += target
+        case  IRAssignment(target@IRTemp(_), _)  =>
+          val newDef = Definition(index, target)
             allDefs.filter(_ == target).foreach(d => killSet += target)
             genSet += newDef
             allDefs += target
