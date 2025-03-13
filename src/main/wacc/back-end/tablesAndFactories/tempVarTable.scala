@@ -101,7 +101,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
       case (sourceTemp: IRTemp, targetTemp: IRTemp) =>
         (table.get(sourceTemp.id), table.get(targetTemp.id)) match {
           case (Some(sourceInfo), Some(targetInfo)) =>
-            if (targetInfo.typ == ?) {
+            if (targetInfo.typ == ? || targetInfo.typ == AnyPairType) {
               table.update(targetTemp.id, targetInfo.copy(typ = sourceInfo.typ))
             }
           case (None, _) =>

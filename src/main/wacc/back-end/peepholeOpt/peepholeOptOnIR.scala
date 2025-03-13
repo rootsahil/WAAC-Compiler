@@ -28,9 +28,9 @@ def peepholeOptOnIR(
         val srcType = table.lookupType(s).get
         val destType = table.lookupType(d).get
 
-        if (srcType != ?) {
+        if (srcType != ? || srcType != AnyPairType) {
           table.unifyTempType(s, d)
-        } else if (srcType == ? && destType != ?) {
+        } else if (srcType == ? && destType != ? || srcType == AnyPairType && destType != AnyPairType ) {
           table.unifyTempType(d, s)
         }
         None  // Skip redundant assignments
