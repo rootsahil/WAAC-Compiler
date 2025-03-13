@@ -47,7 +47,7 @@ process_valid_tests() {
     echo "========== Processing $file ==========" 
 
     # Compile with optimization (peephole)
-    if ! ./compile "$file" --optimise-controlFlow; then
+    if ! ./compile "$file" --optimise-loop --printAssembly --printAnalysis -Wnone ; then
       echo "❌ Optimized compilation failed for $file" 
       failure_count=$((failure_count + 1))
       test_failed=1
@@ -65,7 +65,7 @@ process_valid_tests() {
     fi
 
     # Compile without optimization
-    if ! ./compile "$file"; then
+    if ! ./compile "$file"  --optimise-none --printAssembly --printAnalysis -Wnone ; then
       echo "❌ Compilation failed for $file" 
       failure_count=$((failure_count + 1))
       test_failed=1

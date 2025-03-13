@@ -1,0 +1,9 @@
+begin
+  int a = 5;
+  int b = 10;
+  if (a+5) > b then
+    println "A"
+  else
+    println "B"
+  fi
+end

@@ -46,7 +46,12 @@ def loopAnalysis(
   val naturalLoops = findNaturalLoops(cfg, backEdges)
   val mergedLoops = mergeLoops(naturalLoops)
   if (mergedLoops.isEmpty) {
-    println("There are no loops in this program, control flow analysis ends.")
+    analysisMode match {
+      case ANALYSIS_MODE_ON =>
+        println("There are no loops in this program.")
+        println("==== Loop Analysis Complete! ====")
+      case ANALYSIS_MODE_OFF =>
+    }
     return rebuildIR(cfg, table, None, None)
   }
   analysisMode match {
@@ -63,7 +68,12 @@ def loopAnalysis(
     header -> findLoopInvariants(loopBB, reachingDefs, cfg)
   }
   if (allLoopInvariants.values.flatMap(identity).isEmpty) {
-    println("There are no loop invariants, control flow analysis ends.")
+    analysisMode match {
+      case ANALYSIS_MODE_ON =>
+        println("There are no loop invariants.")
+        println("==== Loop Analysis Complete! ====")
+      case ANALYSIS_MODE_OFF =>
+    }
     return rebuildIR(cfg, table, None, None)
   } else {
     analysisMode match {
@@ -88,7 +98,10 @@ def loopAnalysis(
   val (newIR, newTable) =
     rebuildIR(newcfg, table, Some(preheaderMap), Some(mergedLoops))
   analysisMode match {
-    case ANALYSIS_MODE_ON  => newIR.foreach(instr => println(instr))
+    case ANALYSIS_MODE_ON  => 
+      println("Optimised Final IR:\n")
+      newIR.foreach(instr => println(instr))
+      println("==== Loop Analysis Complete! ====")
     case ANALYSIS_MODE_OFF =>
   }
 

@@ -17,18 +17,28 @@ val VALID_ERROR_CODE: Int = 0
 def main(args: Array[String]): Unit = {
   // user should add the flag "--optimise-controlFlow" or "--optimise-peephole" or "--optimise-all"
   // after the filePath to turn on these optimisation
-  val optimiseLoop = 
-    args.contains("--optimise-loop") || args.contains("--optimise-all")
-  val optimiseDeadCode = 
-    args.contains("--optimise-deadCode") || args.contains("--optimise-all")
-  val analysisMode =  if (args.contains("--printAnalysis")) then ANALYSIS_MODE_ON else ANALYSIS_MODE_OFF
+  var optimiseAll = args.contains(ALL_FLAG) && !args.contains(OPTIMISE_NONE)
+  val optimiseLoop =
+    args.contains(LOOP_FLAG)
+  val optimiseDeadCode =
+    args.contains(DEAD_CODE_FLAG)
+  val analysisMode =
+    if (args.contains(ANALYSIS_FLAG)) then ANALYSIS_MODE_ON
+    else ANALYSIS_MODE_OFF
+  val printAssembly = args.contains(ASSEMBLY_FLAG)
   val optimisePeephole =
-    args.contains("--optimise-peephole") || args.contains("--optimise-all")
+    args.contains(PEEPHOLE_FLAG)
   val warningsAsErrors =
-    args.contains("-Werror") || args.contains("--warnings-as-errors")
+    args.contains(WARN_TO_ERROR_SHORT) || args.contains(WARN_TO_ERROR_LONG)
   val disableWarnings =
-    args.contains("-Wnone") || args.contains("--disable-warnings")
+    args.contains(NO_WARN_SHORT) || args.contains(NO_WARN_LONG)
+  if (args.contains(OPTIMISE_NONE)) {
+    optimiseAll = false
+  }
   // Check if a file path is provided as an argument
+  if (optimiseLoop || optimisePeephole || optimiseDeadCode) {
+    optimiseAll = false
+  }
   args.headOption match {
     case Some(filePath) =>
       // Read the content of the specified file
@@ -67,56 +77,54 @@ def main(args: Array[String]): Unit = {
               ASTToIRGenerator.generateIRProgram(checkedProgram)
 
             analysisMode match {
-              case ANALYSIS_MODE_OFF => 
-              case ANALYSIS_MODE_ON => 
+              case ANALYSIS_MODE_OFF =>
+              case ANALYSIS_MODE_ON =>
                 println("Orignial IR: ")
                 originalIR.foreach { instr => println(instr) }
                 println("IRFuncMap:")
                 FuncIRMap.printFuncIRMap()
             }
-            
+
             ir = originalIR
             tempTable = originalTable
 
-            if (optimiseDeadCode) {
+            if (optimiseDeadCode || optimiseAll) {
               println("Optimisation Applied: Dead Code Analysis.")
-              val (newIR, newTable) = deadCodeAnalysis(ir, tempTable, analysisMode)
+              val (newIR, newTable) =
+                deadCodeAnalysis(ir, tempTable, analysisMode)
               ir = newIR
               tempTable = newTable
             }
 
-            if (optimiseLoop) {
+            if (optimiseLoop || optimiseAll) {
               println("Optimisation Applied: Loop Analysis.")
               val (newIR, newTable) = loopAnalysis(ir, tempTable, analysisMode)
               ir = newIR
               tempTable = newTable
-              println("==== Loop Analysis Complete! ====")
             }
 
-            if (optimisePeephole) {
-              println(
-                "Optimisation Applied: Peephole Optimisation."
-              )
+            if (optimisePeephole || optimiseAll) {
+              println("Optimisation Applied: Peephole Optimisation.")
               analysisMode match {
-                case ANALYSIS_MODE_OFF => 
-                case ANALYSIS_MODE_ON => 
-                println("TempVarTable Before Optimisation:")
-                tempTable.printTable()
-                println(
-                  s"stack size of the old table: ${-tempTable.getStackSize()}"
-                )
+                case ANALYSIS_MODE_OFF =>
+                case ANALYSIS_MODE_ON =>
+                  println("TempVarTable Before Optimisation:")
+                  tempTable.printTable()
+                  println(
+                    s"stack size of the old table: ${-tempTable.getStackSize()}"
+                  )
               }
               val (newIR, newTable) = peepholeOptOnIR(ir, tempTable)
               analysisMode match {
-                case ANALYSIS_MODE_OFF => 
-                case ANALYSIS_MODE_ON => 
-                println("Optimised IR:")
-                newIR.foreach { instr => println(instr) }
-                println("TempVarTable After Optimisation:")
-                newTable.printTable()
-                println(
-                  s"stack size of the new table: ${-newTable.getStackSize()}"
-                )
+                case ANALYSIS_MODE_OFF =>
+                case ANALYSIS_MODE_ON =>
+                  println("Optimised IR:")
+                  newIR.foreach { instr => println(instr) }
+                  println("TempVarTable After Optimisation:")
+                  newTable.printTable()
+                  println(
+                    s"stack size of the new table: ${-newTable.getStackSize()}"
+                  )
               }
               ir = newIR
               tempTable = newTable
@@ -144,8 +152,7 @@ def main(args: Array[String]): Unit = {
 
             var finalAsm = instrs ++ functions
 
-            if (optimisePeephole) {
-              println("Scanning assembly code for peephole optimisatiom.")
+            if (optimisePeephole || optimiseAll) {
               finalAsm = peepholeOptOnAsm(finalAsm)
             }
 
@@ -154,8 +161,9 @@ def main(args: Array[String]): Unit = {
               .mkString("\n")
 
             asmCode = data + prologueToFile + asmCode + NEW_LINE
-
-            // println(s"\nAssembly:\n$asmCode")
+            if (printAssembly) {
+              println(s"\nAssembly:\n$asmCode")
+            }
 
             // Determine output file path inside output_assembly
             val outputFilePath =
