@@ -2,9 +2,8 @@ package wacc
 
 import scala.collection.mutable
 
-
 def computeDominator(cfg: ControlFlowGraph): DomMap = {
-  // Define the virtual start node. 
+  // Define the virtual start node.
   val startNodeId = -1
 
   // Initialize the dominator map.
@@ -32,10 +31,11 @@ def computeDominator(cfg: ControlFlowGraph): DomMap = {
       // Otherwise, take the intersection of the dominators for all predecessors.
       val intersectDoms: Set[Int] =
         if (preds.isEmpty) Set.empty[Int]
-        else preds
-          .map(p => domMap.getOrElse(p, allBlockIds))
-          .reduceOption(_ intersect _)
-          .getOrElse(allBlockIds)
+        else
+          preds
+            .map(p => domMap.getOrElse(p, allBlockIds))
+            .reduceOption(_ intersect _)
+            .getOrElse(allBlockIds)
 
       val newDom = intersectDoms + node.blockId
 

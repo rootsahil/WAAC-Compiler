@@ -92,6 +92,7 @@ def main(args: Array[String]): Unit = {
               val (newIR, newTable) = loopAnalysis(ir, tempTable, analysisMode)
               ir = newIR
               tempTable = newTable
+              println("==== Loop Analysis Complete! ====")
             }
 
             if (optimisePeephole) {

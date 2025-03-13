@@ -5,7 +5,7 @@ def usedVars(instr: IRInstr): Set[IRTemp] = instr match {
   case IRAssign(_, src) =>
     varsInOperand(src)
 
-case IRExit(code) =>
+  case IRExit(code) =>
     varsInOperand(code)
   // Pair creation/access
   case IRNewPair(_, fstOp, sndOp) =>
@@ -35,7 +35,7 @@ case IRExit(code) =>
     args.flatMap(varsInOperand).toSet
 
   case IRCall(_, fnLabel) => Set.empty[IRTemp]
-    // no variable used if fnLabel is just a label, but if it's a variable, handle that
+  // no variable used if fnLabel is just a label, but if it's a variable, handle that
 
   case IRReturn(value) =>
     varsInOperand(value)
@@ -65,19 +65,22 @@ def varsInOperand(op: Operand): Set[IRTemp] = op match {
   case IRUnOp(_, exp) =>
     varsInOperand(exp)
   // For constants, or other non-variable operands:
-  case IRInt(_) | IRBool(_) | IRChar(_) | IRNull |
-       IRLabel(_) | IRStringLabel(_) |
-       IRParam(_) => Set.empty
+  case IRInt(_) | IRBool(_) | IRChar(_) | IRNull | IRLabel(_) |
+      IRStringLabel(_) | IRParam(_) =>
+    Set.empty
   // If you have more Atom/Expr variants, handle them here
 }
 
-def computeBlockUseDef(cfg: ControlFlowGraph): Map[Int, (Set[IRTemp], Set[IRTemp])] = {
+def computeBlockUseDef(
+    cfg: ControlFlowGraph
+): Map[Int, (Set[IRTemp], Set[IRTemp])] = {
   // This will store blockId -> (USE[b], DEF[b])
-  val useDefMap = scala.collection.mutable.Map[Int, (Set[IRTemp], Set[IRTemp])]()
+  val useDefMap =
+    scala.collection.mutable.Map[Int, (Set[IRTemp], Set[IRTemp])]()
 
   for (node <- cfg.nodes) {
     val block = node.block
-    val bID   = block.id
+    val bID = block.id
 
     // We'll build up these sets:
     var useSet = Set.empty[IRTemp]
@@ -88,7 +91,7 @@ def computeBlockUseDef(cfg: ControlFlowGraph): Map[Int, (Set[IRTemp], Set[IRTemp
     block.instructions.foreach { instr =>
       instr match {
         case IRAssign(dst, src) =>
-          // If the variable 'dst' is not yet in defSet, 
+          // If the variable 'dst' is not yet in defSet,
           // then any usage of 'dst' in src doesn't mean we add 'dst' to USE (since it's about the RHS).
           // We add to USE only the variables used in 'src' if they haven't been defined yet in this block.
           val used = usedVars(instr)
@@ -100,7 +103,7 @@ def computeBlockUseDef(cfg: ControlFlowGraph): Map[Int, (Set[IRTemp], Set[IRTemp
           defSet = defSet + dst
 
         case other =>
-          // For instructions that don't define a new variable, just add used variables to the USE set 
+          // For instructions that don't define a new variable, just add used variables to the USE set
           // if they haven't been overshadowed.
           val used = usedVars(other).filterNot(defSet.contains)
           useSet = useSet ++ used
@@ -114,12 +117,14 @@ def computeBlockUseDef(cfg: ControlFlowGraph): Map[Int, (Set[IRTemp], Set[IRTemp
   useDefMap.toMap
 }
 
-def computeBlockLiveness(cfg: ControlFlowGraph): Map[Int, (Set[IRTemp], Set[IRTemp])] = {
+def computeBlockLiveness(
+    cfg: ControlFlowGraph
+): Map[Int, (Set[IRTemp], Set[IRTemp])] = {
   // 1) Compute the block-level USE and DEF sets
   val useDefMap = computeBlockUseDef(cfg) // blockId -> (USE[b], DEF[b])
 
   // 2) Initialize inMap, outMap
-  val inMap  = scala.collection.mutable.Map[Int, Set[IRTemp]]()
+  val inMap = scala.collection.mutable.Map[Int, Set[IRTemp]]()
   val outMap = scala.collection.mutable.Map[Int, Set[IRTemp]]()
 
   // Start them all empty
@@ -140,7 +145,7 @@ def computeBlockLiveness(cfg: ControlFlowGraph): Map[Int, (Set[IRTemp], Set[IRTe
       val successors = cfg.edges.filter(_.from == bID).map(_.to)
 
       // old in/out sets for comparison
-      val oldIn  = inMap(bID)
+      val oldIn = inMap(bID)
       val oldOut = outMap(bID)
 
       // 1) OUT[b] = union of IN[s] for all successors s

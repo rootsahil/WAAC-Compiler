@@ -1,0 +1,7 @@
+begin
+  if true then
+    println 42
+  else
+    println 0
+  fi
+end

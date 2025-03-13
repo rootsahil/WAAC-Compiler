@@ -2,16 +2,17 @@ package wacc
 
 // FactChecker object handles the generation of warnings related to program structure and variable use
 object FactChecker {
-  
+
   // Main entry point for generating warnings in the program
   def generateWarningsProgram(prog: Program): Unit = {
-    val Program(_, funcs, stmt) = prog // Destructure the Program to extract functions and statements
+    val Program(_, funcs, stmt) =
+      prog // Destructure the Program to extract functions and statements
 
     // Generate warnings for each function in the program
     funcs.foreach { case func =>
       generateWarningsFunc(func)
     }
-    
+
     // Generate warnings for the main program statement
     generateWarningsStmt(stmt)
 
@@ -47,7 +48,7 @@ object FactChecker {
         )
       case _ => () // Do nothing for unsupported parameter types
     }
-    
+
     // Generate warnings for the function's statements
     generateWarningsStmt(stmt)
   }
@@ -59,7 +60,7 @@ object FactChecker {
       stmts.foreach { case stmt =>
         generateWarningsStmt(stmt)
       }
-    
+
     case VarDeclStmt(_, i @ Ident(QualName(qn)), value) =>
       // Declare variable and add it to the fact map
       FactMap.addFact(
@@ -68,14 +69,16 @@ object FactChecker {
           used = false,
           declaredPos = i.pos,
           idt = IdentType.VAR, // Identify as a variable
-          value = generateWarningsRvalue(value) // Generate warnings for assigned value
+          value = generateWarningsRvalue(
+            value
+          ) // Generate warnings for assigned value
         )
       )
-    
+
     case AssignmentStmt(LvalueIdent(Ident(QualName(qn))), rhs) =>
       // Handle assignment to a variable
       FactMap.updateValue(qn, generateWarningsRvalue(rhs))
-    
+
     case AssignmentStmt(l @ LvaluePairElem(pe), rhs) =>
       // Handle assignment to a pair element
       val qn = getIdentFromLvalue(l) // Retrieve qualified name
@@ -85,7 +88,7 @@ object FactChecker {
         generateWarningsRvalue(rhs), // Generate warning for assigned value
         l.pos // Use current position for error reporting
       )
-    
+
     case AssignmentStmt(
           LvalueArrayElem(a @ ArrayElem(Ident(QualName(qn)), indices)),
           rhs
@@ -112,24 +115,28 @@ object FactChecker {
     // Freeing dynamically allocated memory
     case f @ FreeStmt(expr) =>
       eval(expr) match {
-        case Some(NullValue) => 
-          ErrorHandler.reportWarning(NullPointerWarning(f.pos)) // Report null pointer warning
+        case Some(NullValue) =>
+          ErrorHandler.reportWarning(
+            NullPointerWarning(f.pos)
+          ) // Report null pointer warning
         case _ => // Do nothing
       }
 
     // Handle function returns and exits
     case ReturnStmt(expr) => eval(expr)
-    case ExitStmt(expr) => eval(expr)
+    case ExitStmt(expr)   => eval(expr)
 
     // Handle print statements
-    case PrintStmt(expr) => eval(expr)
+    case PrintStmt(expr)   => eval(expr)
     case PrintlnStmt(expr) => eval(expr)
 
     // Handle conditional branching in if-statements
     case IfStmt(cond, thenBranch, elseBranch) =>
       eval(cond) match {
-        case Some(ConstBool(true)) => 
-          generateWarningsStmt(thenBranch) // If condition true, process then branch
+        case Some(ConstBool(true)) =>
+          generateWarningsStmt(
+            thenBranch
+          ) // If condition true, process then branch
         case _ =>
           generateWarningsStmt(elseBranch) // Otherwise, process else branch
       }
@@ -137,8 +144,10 @@ object FactChecker {
     // Handle loops with while-statements
     case WhileStmt(cond, body) =>
       eval(cond) match {
-        case Some(ConstBool(true)) => 
-          generateWarningsStmt(body) // Continue processing loop body if condition true
+        case Some(ConstBool(true)) =>
+          generateWarningsStmt(
+            body
+          ) // Continue processing loop body if condition true
         case _ => // Do nothing if condition false
       }
 
@@ -160,13 +169,14 @@ object FactChecker {
     case LvalueIdent(Ident(QualName(qn))) =>
       FactMap.lookUpValue(qn) // Look up the value of a variable
     case LvalueArrayElem(arrayElem) => eval(arrayElem) // Evaluate array element
-    case LvaluePairElem(pe) => generateWarningsPairElem(pe) // Handle pair elements
+    case LvaluePairElem(pe) =>
+      generateWarningsPairElem(pe) // Handle pair elements
     case _ => None // Default case
   }
 
   // Generate warnings and evaluate rvalue expressions
   def generateWarningsRvalue(rvalue: Rvalue): Option[ValueInfo] = rvalue match {
-    case RvalueExpr(expr) => eval(expr) // Evaluate expression directly
+    case RvalueExpr(expr)    => eval(expr) // Evaluate expression directly
     case ArrayLiteral(elems) =>
       // Evaluate each element in the array literal
       val evalElems = elems.map { elem =>
@@ -177,7 +187,7 @@ object FactChecker {
     case NewPair(first, second) =>
       // Create a new pair and evaluate its elements
       Some(PairInfo(eval(first), eval(second)))
-      
+
     case PairElement(pairElem) =>
       // Handle pair element extraction
       val lval = pairElem match {
@@ -185,7 +195,9 @@ object FactChecker {
         case Snd(lv) => lv // Get the second element
       }
       FactMap.setUsed(getIdentFromLvalue(lval)) // Mark this lvalue as used
-      generateWarningsPairElem(pairElem) // Generate warnings for the pair element
+      generateWarningsPairElem(
+        pairElem
+      ) // Generate warnings for the pair element
 
     case FunctionCall(Ident(QualName(qn)), args) =>
       // Handle function calls
@@ -206,7 +218,9 @@ object FactChecker {
         generateWarningsLvalue(value) match {
           case Some(PairInfo(f, _)) => f // Return first element
           case _ =>
-            ErrorHandler.reportWarning(NullPointerWarning(f.pos)) // Report null pointer warning
+            ErrorHandler.reportWarning(
+              NullPointerWarning(f.pos)
+            ) // Report null pointer warning
             None
         }
       case s @ Snd(value) =>
@@ -214,7 +228,9 @@ object FactChecker {
         generateWarningsLvalue(value) match {
           case Some(PairInfo(_, s)) => s // Return second element
           case _ =>
-            ErrorHandler.reportWarning(NullPointerWarning(s.pos)) // Report null pointer warning
+            ErrorHandler.reportWarning(
+              NullPointerWarning(s.pos)
+            ) // Report null pointer warning
             None
         }
     }
@@ -222,9 +238,9 @@ object FactChecker {
 
   // Evaluate expressions to determine their values or produce warnings
   def eval(expr: Expr): Option[ValueInfo] = expr match {
-    case IntExpr(x) => Some(ConstInt(x)) // Handle integer literals
-    case Bool(x) => Some(ConstBool(x)) // Handle boolean literals
-    case Ch(x) => Some(ConstChar(x)) // Handle character literals
+    case IntExpr(x)          => Some(ConstInt(x)) // Handle integer literals
+    case Bool(x)             => Some(ConstBool(x)) // Handle boolean literals
+    case Ch(x)               => Some(ConstChar(x)) // Handle character literals
     case Ident(QualName(qn)) =>
       // Handle identifiers, marking them as used
       FactMap.setUsed(qn)
@@ -256,7 +272,7 @@ object FactChecker {
                     currLength = innerLength // Update the length
                     retElem = o // Set return element to the current sub-array
                   case Some(v) => retElem = v // Directly return element
-                  case None => None // Handle error for invalid access
+                  case None    => None // Handle error for invalid access
                 }
               case _ => // Ignore non-constant index cases
             }
@@ -274,13 +290,14 @@ object FactChecker {
     case Not(x) =>
       eval(x) match {
         case (Some(ConstBool(a))) => Some(ConstBool(!a)) // Negate boolean value
-        case _ => None // Return None for invalid operations
+        case _                    => None // Return None for invalid operations
       }
 
     // Handle negation of integers
     case n @ Neg(x) =>
       eval(x) match {
-        case (Some(ConstInt(a))) => checkOverflow(Some(ConstInt(-a)), n.pos) // Check for overflow
+        case (Some(ConstInt(a))) =>
+          checkOverflow(Some(ConstInt(-a)), n.pos) // Check for overflow
         case _ => None // Return None for invalid operations
       }
 
@@ -288,14 +305,14 @@ object FactChecker {
       // Convert character to its corresponding integer value
       eval(x) match {
         case (Some(ConstChar(a))) => Some(ConstInt(a.toInt))
-        case _ => None // Return None for invalid operations
+        case _                    => None // Return None for invalid operations
       }
 
     case Chr(x) =>
       // Convert integer to its corresponding character value
       eval(x) match {
         case (Some(ConstInt(a))) => Some(ConstChar(a.toChar))
-        case _ => None // Return None for invalid operations
+        case _                   => None // Return None for invalid operations
       }
 
     // Handle multiplication
@@ -310,9 +327,12 @@ object FactChecker {
     case d @ Div(x, y) =>
       (eval(x), eval(y)) match {
         case (_, Some(ConstInt(0))) =>
-          ErrorHandler.reportWarning(DivByZeroWarning(d.pos)) // Report division by zero warning
+          ErrorHandler.reportWarning(
+            DivByZeroWarning(d.pos)
+          ) // Report division by zero warning
           None
-        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstInt(a / b)) // Return the result of division
+        case (Some(ConstInt(a)), Some(ConstInt(b))) =>
+          Some(ConstInt(a / b)) // Return the result of division
         case _ => None // Return None for invalid operations
       }
 
@@ -320,9 +340,12 @@ object FactChecker {
     case m @ Mod(x, y) =>
       (eval(x), eval(y)) match {
         case (_, Some(ConstInt(0))) =>
-          ErrorHandler.reportWarning(DivByZeroWarning(m.pos)) // Report division by zero warning
+          ErrorHandler.reportWarning(
+            DivByZeroWarning(m.pos)
+          ) // Report division by zero warning
           None
-        case (Some(ConstInt(a)), Some(ConstInt(b))) => Some(ConstInt(a % b)) // Return result of modulo
+        case (Some(ConstInt(a)), Some(ConstInt(b))) =>
+          Some(ConstInt(a % b)) // Return result of modulo
         case _ => None // Return None for invalid inputs
       }
 
@@ -422,7 +445,8 @@ object FactChecker {
     // Handle bitwise NOT
     case BNot(x) =>
       eval(x) match {
-        case (Some(ConstInt(a))) => Some(ConstInt(~a)) // Return inverted integer value
+        case (Some(ConstInt(a))) =>
+          Some(ConstInt(~a)) // Return inverted integer value
         case _ => None // Return None for invalid operations
       }
 
@@ -432,17 +456,26 @@ object FactChecker {
 
   // Helper function to extract the qualified name from an Lvalue
   def getIdentFromLvalue(lv: Lvalue): QualifiedName = lv match {
-    case LvalueIdent(Ident(QualName(qn))) => qn // Directly return the qualified name for an identifier
-    case LvalueArrayElem(ArrayElem(Ident(QualName(qn)), _)) => qn // Return qualified name for array elements
-    case LvaluePairElem(Fst(lv)) => getIdentFromLvalue(lv) // Recursively get from first pair element
-    case LvaluePairElem(Snd(lv)) => getIdentFromLvalue(lv) // Recursively get from second pair element
-    case _ => throw IllegalStateException("Should not get here") // Error handling for unexpected cases
+    case LvalueIdent(Ident(QualName(qn))) =>
+      qn // Directly return the qualified name for an identifier
+    case LvalueArrayElem(ArrayElem(Ident(QualName(qn)), _)) =>
+      qn // Return qualified name for array elements
+    case LvaluePairElem(Fst(lv)) =>
+      getIdentFromLvalue(lv) // Recursively get from first pair element
+    case LvaluePairElem(Snd(lv)) =>
+      getIdentFromLvalue(lv) // Recursively get from second pair element
+    case _ =>
+      throw IllegalStateException(
+        "Should not get here"
+      ) // Error handling for unexpected cases
   }
 
   // Helper function to extract the list of positions from a pair element
   def getPeList(lv: Lvalue): List[PEE] = lv match {
-    case LvaluePairElem(Fst(lv)) => PEE.FST :: getPeList(lv) // Append FST to position list
-    case LvaluePairElem(Snd(lv)) => PEE.SND :: getPeList(lv) // Append SND to position list
+    case LvaluePairElem(Fst(lv)) =>
+      PEE.FST :: getPeList(lv) // Append FST to position list
+    case LvaluePairElem(Snd(lv)) =>
+      PEE.SND :: getPeList(lv) // Append SND to position list
     case _ => Nil // Base case, return an empty list
   }
 
@@ -453,7 +486,9 @@ object FactChecker {
   ): Option[ConstInt] = {
     value match {
       case Some(ConstInt(v)) if (v < MIN_INT || v > MAX_INT) =>
-        ErrorHandler.reportWarning(OverflowWarning(pos)) // Report overflow warning if value is out of bounds
+        ErrorHandler.reportWarning(
+          OverflowWarning(pos)
+        ) // Report overflow warning if value is out of bounds
         None // Return None to indicate overflow
       case o => o // Return the original value if valid
     }

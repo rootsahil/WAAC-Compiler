@@ -31,12 +31,17 @@ val ZERO_DIM = 0
 val ONE_DIM = 1
 val COUNT_INIT = 0
 val SIXTEEN_BYTES = 16
+val OFFSET_SIXTEEN = -16 
 val ONE_BYTE = 1
 val FOUR_BYTES = 4
 val EIGHT_BYTES = 8
 val INIT_FUNC_OFFSET = -24
 val MIN_INT = -2147483648
 val MAX_INT = 2147483647
+
+// Use -1 for dummy entry and -2 for dummy exit.
+val DUMMY_ENTRY = -1
+val DUMMY_EXIT = -2
 
 // Labels
 val exitLabel = Label("exit")

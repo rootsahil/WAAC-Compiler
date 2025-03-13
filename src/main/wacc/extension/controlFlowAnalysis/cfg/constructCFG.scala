@@ -1,31 +1,37 @@
 package wacc
 
-case class CFGNode(blockId: CFGNodeID, block: BasicBlock)  // or you can just store BasicBlock
-case class CFGEdge(from: CFGNodeID, to: CFGNodeID, label: Option[String]) // store block IDs and optional label
+case class CFGNode(
+    blockId: CFGNodeID,
+    block: BasicBlock
+) // or you can just store BasicBlock
+case class CFGEdge(
+    from: CFGNodeID,
+    to: CFGNodeID,
+    label: Option[String]
+) // store block IDs and optional label
 
 case class ControlFlowGraph(
-  entryNode: CFGNodeID,
-  exitNode: CFGNodeID,
-  nodes: List[CFGNode],
-  edges: List[CFGEdge]
+    entryNode: CFGNodeID,
+    exitNode: CFGNodeID,
+    nodes: List[CFGNode],
+    edges: List[CFGEdge]
 )
 
 def constructCFG(irInstrs: List[IRInstr]): ControlFlowGraph = {
   val leaders = identifyLeaders(irInstrs)
-  val blocks  = partitionIntoBasicBlocks(irInstrs, leaders)
+  val blocks = partitionIntoBasicBlocks(irInstrs, leaders)
 
-  // Use -1 for dummy entry and -2 for dummy exit.
-  val entryId = -1
-  val exitId  = -2
+  val entryId = DUMMY_ENTRY
+  val exitId = DUMMY_EXIT
 
   // Create dummy entry and exit blocks.
   val entryBlock = BasicBlock(entryId, List())
-  val exitBlock  = BasicBlock(exitId, List())
+  val exitBlock = BasicBlock(exitId, List())
 
   // Create CFG nodes for dummy entry, real blocks, and dummy exit.
   val entryNode = CFGNode(entryId, entryBlock)
   val realNodes = blocks.map(b => CFGNode(b.id, b))
-  val exitNode  = CFGNode(exitId, exitBlock)
+  val exitNode = CFGNode(exitId, exitBlock)
 
   // Build the complete node list.
   val nodesBuf = entryNode :: (realNodes ::: List(exitNode))
@@ -38,16 +44,16 @@ def constructCFG(irInstrs: List[IRInstr]): ControlFlowGraph = {
 
   // Build a mapping from label names to block IDs from real blocks.
   val labelToBlock: Map[String, Int] = blocks.flatMap { block =>
-    block.instructions.headOption.collect {
-      case IRLabelDef(IRLabel(lbl)) => (lbl, block.id)
+    block.instructions.headOption.collect { case IRLabelDef(IRLabel(lbl)) =>
+      (lbl, block.id)
     }
   }.toMap
 
   // 2. For each real block, add edges according to its last instruction.
   for (i <- blocks.indices) {
-    val block    = blocks(i)
-    val blockId  = block.id
-    val instrs   = block.instructions
+    val block = blocks(i)
+    val blockId = block.id
+    val instrs = block.instructions
 
     if (instrs.nonEmpty) {
       instrs.last match {
@@ -85,9 +91,9 @@ def constructCFG(irInstrs: List[IRInstr]): ControlFlowGraph = {
 
   // Build and return the CFG.
   ControlFlowGraph(
-    entryNode = entryNode.blockId,  // Use .blockId, not .id
-    exitNode  = exitNode.blockId,
-    nodes     = nodesBuf,
-    edges     = edgesBuf.toList
+    entryNode = entryNode.blockId, // Use .blockId, not .id
+    exitNode = exitNode.blockId,
+    nodes = nodesBuf,
+    edges = edgesBuf.toList
   )
 }

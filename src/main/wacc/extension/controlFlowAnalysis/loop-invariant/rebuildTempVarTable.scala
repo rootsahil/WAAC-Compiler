@@ -1,19 +1,25 @@
 package wacc
 
+// helper function that extracts IRTemp from an IRAtom if it is an IRTemp
 def extractFromAtom(atom: IRAtom): List[Int] = atom match {
-    case IRTemp(value) => List(value)
-    case _ => Nil
-  }
-def extractFromOperand(op: Operand): List[Int] = op match {
-    case IRTemp(value) => List(value)
-    case _ => Nil
-  }
+  case IRTemp(value) => List(value)
+  case _             => Nil
+}
 
-def extractTempFromIRInstr(instr: IRInstr): (List[Int], List[IRLabel]) = instr match {
-    case IRAssign(dst, src) => 
+// helper function that extracts IRTemp from an IROperand if it is an IRTemp
+def extractFromOperand(op: Operand): List[Int] = op match {
+  case IRTemp(value) => List(value)
+  case _             => Nil
+}
+
+// helper function that extract IRTemp from IRInstr
+def extractTempFromIRInstr(instr: IRInstr): (List[Int], List[IRLabel]) =
+  instr match {
+    // matches all the IRInstr cases and extract IRTemp if included
+    case IRAssign(dst, src) =>
       (List(dst.id) ++ extractFromOperand(src), Nil)
 
-    case IRAssignment(dst, src) => 
+    case IRAssignment(dst, src) =>
       (extractFromAtom(dst) ++ extractFromOperand(src), Nil)
 
     case IRNewPair(dst, fstOp, sndOp) =>
@@ -44,7 +50,7 @@ def extractTempFromIRInstr(instr: IRInstr): (List[Int], List[IRLabel]) = instr m
       (List(dst.id), Nil)
 
     case IRArrayInit1D(arr, _, srcVal) =>
-     ( List(arr.id) ++ extractFromAtom(srcVal), Nil)
+      (List(arr.id) ++ extractFromAtom(srcVal), Nil)
 
     case IRArrayInitMD(arr, _, srcVal) =>
       (List(arr.id) ++ extractFromAtom(srcVal), Nil)
@@ -110,11 +116,11 @@ def extractTempFromIRInstr(instr: IRInstr): (List[Int], List[IRLabel]) = instr m
       (extractFromAtom(pairTemp), Nil)
 
     case IRJumpTrue(cond, label) =>
-       ( extractFromOperand(cond), List(label))
+      (extractFromOperand(cond), List(label))
 
     case IRLabelDef(label) =>
-        (Nil, List(label))
+      (Nil, List(label))
 
     case IRJump(label) =>
-        (Nil, List(label))
+      (Nil, List(label))
   }

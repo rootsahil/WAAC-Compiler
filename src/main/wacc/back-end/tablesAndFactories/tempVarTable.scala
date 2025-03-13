@@ -135,7 +135,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
   // Recalculate offsets and rebuild the table
   var currentOffset = startOffset match {
     case Some(n) => n
-    case None    => -16
+    case None    => OFFSET_SIXTEEN
   }
   val rebuiltTable = mutable.Map[Int, TempInfo]()
 
@@ -161,7 +161,7 @@ class TempVarTable(startOffset: Option[Int] = None) {
     // Recalculate offsets and rebuild the table
     var currentOffset = startOffset match {
       case Some(n) => n
-      case None    => -16
+      case None    => OFFSET_SIXTEEN
     }
     val rebuiltTable = mutable.Map[Int, TempInfo]()
 

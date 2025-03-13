@@ -1,12 +1,14 @@
 begin
-  int i = 0 ;
-  int x = 10 ;
-  int y = 17 ;
-  while (y > 0 || x > 0) do
-    x = x - 1 ;
-    y = y - 1 ;
-    i = i + 1
-  done ;
-  print "max value = ";
-  println i
+  bool flag = true;
+  if flag then
+    println 1
+  else
+    println 2
+  fi;
+  flag = false;
+  if flag then
+    println 3
+  else
+    println 4
+  fi
 end

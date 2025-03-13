@@ -1,0 +1,21 @@
+begin
+  if true then
+    println "A"
+  else
+    println "B"
+  fi;
+  if false then
+    println "C"
+  else
+    println "D"
+  fi;
+  if true then
+    if false then
+      println "E"
+    else
+      println "F"
+    fi
+  else
+    println "G"
+  fi
+end
