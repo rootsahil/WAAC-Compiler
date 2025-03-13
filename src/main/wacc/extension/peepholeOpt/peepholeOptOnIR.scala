@@ -1,6 +1,7 @@
 package wacc
 import scala.collection.mutable
 
+object PeepholeOptOnIR {
 def peepholeOptOnIR(
     ir: List[IRInstr], table: TempVarTable
     ): (List[IRInstr], TempVarTable) = {
@@ -17,13 +18,11 @@ def peepholeOptOnIR(
         None
       } else if (replacements.contains(dest)) {
         replacements += (src -> replacements(dest))
-        println(s"replacement add $src -> ${replacements(dest)}")
         unusedTemps += src
         None
       } else {
         // Record the replacement for future references
         replacements += (dest -> originalSrc)
-        println(s"replacement add $dest -> $originalSrc")
         unusedTemps += dest
         val srcType = table.lookupType(s).get
         val destType = table.lookupType(d).get
@@ -39,7 +38,7 @@ def peepholeOptOnIR(
     case instr => Some(instr)
   }
   val finalIR = newIR.map{
-    case instr => replaceTemps(instr, replacements.toMap)
+    case instr => PeepholeHelper.replaceTemps(instr, replacements.toMap)
   }
   val finalTemps: mutable.Set[Int] = mutable.Set()
   finalIR.foreach{instr =>
@@ -47,4 +46,5 @@ def peepholeOptOnIR(
     finalTemps ++= temps}
   table.cleanTableWithUsedTemps(finalTemps.toSet)
   (finalIR, table)
+}
 }

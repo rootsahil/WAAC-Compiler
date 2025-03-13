@@ -4,9 +4,8 @@ import scala.collection.mutable
 
 
 def computeDominator(cfg: ControlFlowGraph): DomMap = {
-  // Define the virtual start node. Adjust this if your CFG uses a different start.
+  // Define the virtual start node. 
   val startNodeId = -1
-  println(s"Start Node: $startNodeId")
 
   // Initialize the dominator map.
   // The start node is only dominated by itself.
@@ -28,7 +27,6 @@ def computeDominator(cfg: ControlFlowGraph): DomMap = {
     for (node <- cfg.nodes if node.blockId != startNodeId) {
       // Convert the list of predecessors to a Set[Int]
       val preds: Set[Int] = getPredeccesors(node.blockId, cfg).toSet
-      println(s"Node: ${node.blockId}, Predecessors: $preds")
 
       // If there are no predecessors, then the node is only dominated by itself.
       // Otherwise, take the intersection of the dominators for all predecessors.

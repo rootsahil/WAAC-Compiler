@@ -8,7 +8,7 @@ def partitionIntoBasicBlocks(ir: List[IRInstr], leaders: Set[Int]): List[BasicBl
   // Convert to H'ashSet for O(1) lookups and O(n) conversion 
   val leadersSet = leaders.toSet  
 
-  var currentInstructions = scala.collection.mutable.ListBuffer[IRInstr]()
+  val currentInstructions = scala.collection.mutable.ListBuffer[IRInstr]()
   var currentBlockStart = 0
 
   // Loop n times so O(n)

@@ -117,7 +117,4 @@ def extractTempFromIRInstr(instr: IRInstr): (List[Int], List[IRLabel]) = instr m
 
     case IRJump(label) =>
         (Nil, List(label))
-
-    case _ =>
-      (Nil, Nil)
   }

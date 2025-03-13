@@ -61,7 +61,11 @@ def removeDeadIfBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
 def removeUnreachableBlocks(cfg: ControlFlowGraph): ControlFlowGraph = {
   val visited = scala.collection.mutable.Set[CFGNodeID]()
   // Start from the first real block (BB0) instead of the dummy entry node (-1)
-  val realEntry = cfg.nodes.find(_.blockId == cfg.entryNode).getOrElse(return cfg)
+  val realEntry = cfg.nodes.find(_.blockId == cfg.entryNode) match {
+    case Some(node) => node
+    case None       => return cfg // Warning: Avoid return, handle differently
+  }
+
   val worklist = scala.collection.mutable.Queue[CFGNodeID](realEntry.blockId)
 
   while (worklist.nonEmpty) {
@@ -175,7 +179,10 @@ private def isTrivialJumpBlock(block: BasicBlock, cfg: ControlFlowGraph): Option
       // 3b. Find the block ID we jump to
       val maybeTargetId = labelToBlockId(lbl, cfg)
       // If we can't find the label, or can't get a block ID, fail
-      val targetId = maybeTargetId.getOrElse(return None)
+      val targetId = maybeTargetId match {
+        case Some(tid) => tid
+        case None           => return None
+      }
 
       // 4. Make sure no "back-edge" from a higher block ID
       val predecessors = cfg.edges.filter(_.to == block.id).map(_.from)
