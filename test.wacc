@@ -1,28 +1,18 @@
-# create and print a linked list using pairs
+# create and modify string as array of characters
 
 # Output:
-# list = {1, 2, 4, 11}
+# hello world!
+# Hello world!
+# Hi!
 #
 
 # Program:
 
 begin
-  pair(int, pair) p = newpair(11, null) ;
-    pair(int, pair) q = newpair(4, p) ;
-    pair(int, pair) r = newpair(2, q) ;
-    pair(int, pair) s = newpair(1, r) ;
-    print "list = {" ;
-    pair(int, pair) x = s ;
-    pair(int, pair) y = snd x ;
-    int f = 0;
-    while y != null do
-      f = fst x ;
-      print f ;
-      print ", " ;
-      x = y ;
-      y = snd x
-    done ;
-    f = fst x ;
-    print f ;
-    println "}"
+  char[] str = ['h','e','l','l','o',' ','w','o','r','l','d','!'] ;
+  println str ;
+  str[0] = 'H' ;
+  println str ;
+  str = ['H','i','!'] ;
+  println str
 end
