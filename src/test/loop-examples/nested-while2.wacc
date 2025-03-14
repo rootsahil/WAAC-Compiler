@@ -9,10 +9,10 @@ begin
  int a = 1;
  int b = 2;
  int i = 0;
- while i < 50 do 
+ while i < 1000000000 do 
  int c = a + b;
  int e = i + 1;
- while i <40 do 
+ while i < 500000000 do 
  int d = e; 
  i = i + 1
  done;

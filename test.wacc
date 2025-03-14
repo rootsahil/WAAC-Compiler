@@ -1,40 +1,19 @@
-# multiple string assignments and comparisons
-
-# Output:
-# s1 is Hi
-# s2 is Hello
-# They are not the same string.
-# Now make s1 = s2
-# s1 is Hello
-# s2 is Hello
-# They are the same string.
-#
-
-# Program:
+# this is a nested while loop 
+# c = a + b can be hoisted from the outerloop 
+# d = c can be hoisted from the innerloop 
+# test that the innerloop treats the outerloop's invariant as invariant 
+# test that both invariants can be hoisted to the outermost level
 
 begin
-  string s1 = "Hi" ;
-  string s2 = "Hello" ;
-  print "s1 is " ;
-  println s1 ;
-  print "s2 is " ;
-  println s2 ;
-  if s1 == s2 then
-    println "They are the same string."
-  else
-    println "They are not the same string."
-  fi ;
-
-  println "Now make s1 = s2" ;
-  s1 = s2 ;
-
-  print "s1 is " ;
-  println s1 ;
-  print "s2 is " ;
-  println s2 ;
-  if s1 == s2 then
-    println "They are the same string."
-  else
-    println "They are not the same string."
-  fi
-end
+ int a = 1;
+ int b = 2;
+ int i = 0;
+ while i < 1000 do 
+ int c = a + b;
+ while i < 900 do 
+ int d = c;
+ i = i + 1
+ done;
+ i =  i + 1
+ done
+end 
